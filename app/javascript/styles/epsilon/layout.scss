@@ -856,7 +856,7 @@ body.theme-system {
     // matching "END EPSILON EXPERIMENT : ACTION-BAR TIGHT GROUP" marker).
     // ==========================================
     .status__action-bar {
-      justify-content: flex-start !important;
+      justify-content: space-between !important;
       gap: 34px !important;
     }
 

@@ -5,6 +5,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Mentions privées : le bouton « ⋯ » repoussé au bord droit** — l'action-bar des conversations n'a pas les wrappers natifs (donc pas de marge auto qui pousse le menu) ; le groupement serré `flex-start` la tassait à gauche, retour à `space-between` — sans effet sur le fil, où la marge auto du dernier wrapper prime (`styles/epsilon/layout.scss`).
+
 ## [0.10.1] - 2026-11-10
 
 ### Fixed
