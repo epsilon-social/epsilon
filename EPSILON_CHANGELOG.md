@@ -5,6 +5,8 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-11-17
+
 ### Changed
 
 - **Admin : la raison d'inscription reste visible après validation** — la liste `/admin/accounts` masquait la bulle une fois le compte approuvé (condition `user_pending?` native) ; condition retirée, le texte est conservé en base et la fiche détaillée l'affichait déjà (`admin/accounts/_account.html.haml`, balisé).
