@@ -49,7 +49,66 @@
     }
   }
 
-  &--concealed .epsilon-compose-overlay__content {
+  // Close cross on the blurred scrim, top-right. `fixed` so it stays put
+  // while the overlay scrolls. Top offset = the overlay's safe-area padding
+  // PLUS a margin, so it never crowds the iOS status bar / clock.
+  &__close {
+    position: fixed;
+    top: calc(max(16px, env(safe-area-inset-top, 0px)) + 8px);
+    right: calc(16px + env(safe-area-inset-right, 0px));
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    border-radius: var(--eps-radius-pill);
+
+    // The scrim is always dark (both themes): white-on-white-tint reads
+    // everywhere.
+    background: rgb(255 255 255 / 15%);
+    color: #fff;
+    cursor: pointer;
+    animation: epsilon-compose-scrim-in 0.34s ease both;
+    -webkit-tap-highlight-color: transparent;
+
+    .icon {
+      width: 24px;
+      height: 24px;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background: rgb(255 255 255 / 26%);
+      }
+    }
+
+    &:active {
+      transform: scale(0.92);
+    }
+
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+
+      &:active {
+        transform: none;
+      }
+    }
+  }
+
+  &--concealed .epsilon-compose-overlay__content,
+  &--concealed .epsilon-compose-overlay__close {
     display: none;
   }
 }
@@ -72,10 +131,20 @@
   .epsilon-compose-overlay {
     --eps-compose-scrim: rgb(0 0 0 / 72%);
   }
+
+  .epsilon-compose-overlay__close {
+    background: #fff;
+    color: #000;
+  }
 }
 
 html[data-contrast='high'] .epsilon-compose-overlay {
   --eps-compose-scrim: rgb(0 0 0 / 72%);
+
+  .epsilon-compose-overlay__close {
+    background: #fff;
+    color: #000;
+  }
 }
 
 @keyframes epsilon-compose-scrim-in {

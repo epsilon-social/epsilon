@@ -4,12 +4,20 @@ import PropTypes from 'prop-types';
 
 import classNames from 'classnames';
 
+import { defineMessages, useIntl } from 'react-intl';
+
 import { useLocation, useHistory } from 'react-router-dom';
 
+import CloseIcon from '@/material-icons/400-24px/close.svg?react';
 import { resetCompose, mountCompose, unmountCompose } from 'mastodon/actions/compose';
+import { Icon } from 'mastodon/components/icon';
 import ComposeFormContainer from 'mastodon/features/compose/containers/compose_form_container';
 import { emitWebOverlay } from 'mastodon/features/epsilon/native_bridge/emit';
 import { useAppSelector, useAppDispatch } from 'mastodon/store';
+
+const messages = defineMessages({
+  close: { id: 'lightbox.close', defaultMessage: 'Close' },
+});
 
 const EpsilonComposeContext = createContext({
   open: false,
@@ -21,9 +29,16 @@ const EpsilonComposeContext = createContext({
 export const useEpsilonCompose = () => useContext(EpsilonComposeContext);
 
 const EpsilonComposeOverlay = ({ onClose, concealed }) => {
+  const intl = useIntl();
+
   const handleContentClick = useCallback((e) => {
     e.stopPropagation();
   }, []);
+
+  const handleCloseClick = useCallback((e) => {
+    e.stopPropagation();
+    onClose();
+  }, [onClose]);
 
   return (
     <div
@@ -32,6 +47,15 @@ const EpsilonComposeOverlay = ({ onClose, concealed }) => {
       })}
       onClick={onClose}
     >
+      <button
+        type='button'
+        className='epsilon-compose-overlay__close'
+        aria-label={intl.formatMessage(messages.close)}
+        onClick={handleCloseClick}
+      >
+        <Icon id='close' icon={CloseIcon} />
+      </button>
+
       <div
         className='epsilon-compose-overlay__content'
         role='dialog'

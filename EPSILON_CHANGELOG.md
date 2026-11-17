@@ -5,6 +5,16 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Unreleased]
 
+## [0.10.3] - 2026-11-17
+
+### Added
+
+- **Modale compose : croix de fermeture sur le fond flou** — pastille ronde en haut à droite (fixe au scroll, sous la safe-area iOS + marge, blanc translucide sur le scrim sombre, blanc plein en contraste élevé) ; le clic ailleurs sur le fond ferme toujours (`features/epsilon/compose_modal/index.jsx`, `styles/epsilon/epsilon_compose_modal.scss`).
+
+### Changed
+
+- **Compose : les options actives passent en bleu** — sondage ajouté, avertissement de contenu activé… le bouton correspondant s'affiche en bleu marque sur pastille teintée 15 % (l'état `active` natif était aplati par le thème) ; états normal/hover inchangés, modale et compose inline (`styles/epsilon/layout.scss`).
+
 ## [0.10.2] - 2026-11-17
 
 ### Changed

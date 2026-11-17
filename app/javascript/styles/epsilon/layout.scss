@@ -2111,8 +2111,39 @@ body.theme-system {
       color: var(--eps-text-primary) !important;
       transition: all var(--eps-dur-base) ease !important;
 
-      &:hover {
-        background: var(--eps-border-hover) !important;
+      @media (hover: hover) {
+        &:hover {
+          background: var(--eps-border-hover) !important;
+        }
+      }
+
+      &:active {
+        transform: scale(0.92);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        &:active {
+          transform: none;
+        }
+      }
+
+      &.active {
+        background: color-mix(
+          in srgb,
+          var(--eps-brand-primary) 15%,
+          transparent
+        ) !important;
+        color: var(--eps-brand-primary) !important;
+
+        @media (hover: hover) {
+          &:hover {
+            background: color-mix(
+              in srgb,
+              var(--eps-brand-primary) 24%,
+              transparent
+            ) !important;
+          }
+        }
       }
 
       i {
