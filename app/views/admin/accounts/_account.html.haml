@@ -54,7 +54,8 @@
               \-
             - if epsilon_infos.any?
               %small= t('admin.epsilon.account_reviews.infos')
-    - if !account.unavailable? && account.user_pending? && account.user&.invite_request&.text.present?
+    -# EPSILON : SIGNUP REASON ALWAYS VISIBLE (native hides it once approved)
+    - if !account.unavailable? && account.user&.invite_request&.text.present?
       .batch-table__row__content__quote
         %p= account.user&.invite_request&.text
     -# EPSILON : SIGNUP REVIEW DETAILS

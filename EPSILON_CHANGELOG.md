@@ -5,6 +5,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Admin : la raison d'inscription reste visible après validation** — la liste `/admin/accounts` masquait la bulle une fois le compte approuvé (condition `user_pending?` native) ; condition retirée, le texte est conservé en base et la fiche détaillée l'affichait déjà (`admin/accounts/_account.html.haml`, balisé).
+
 ### Fixed
 
 - **Mentions privées : le bouton « ⋯ » repoussé au bord droit** — l'action-bar des conversations n'a pas les wrappers natifs (donc pas de marge auto qui pousse le menu) ; le groupement serré `flex-start` la tassait à gauche, retour à `space-between` — sans effet sur le fil, où la marge auto du dernier wrapper prime (`styles/epsilon/layout.scss`).
