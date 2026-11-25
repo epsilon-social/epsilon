@@ -89,6 +89,11 @@ class Settings::Epsilon::XConnectionsController < Settings::BaseController
     end
 
     connection = ::Epsilon::XConnection.find_or_initialize_by(account: current_account)
+
+    # Linking IS the intent: both directions start enabled (product decision,
+    # 25/11/2026). A re-link keeps whatever the user had chosen.
+    connection.assign_attributes(send_enabled: true, receive_enabled: true) if connection.new_record?
+
     connection.assign_attributes(
       x_user_id: x_user_id,
       access_token: payload['access_token'],

@@ -88,6 +88,8 @@ RSpec.describe 'Settings X connection (OAuth linking)' do
       expect(connection.refresh_token).to eq 'refresh-1'
       expect(connection.oauth2?).to be true
       expect(connection.status_active?).to be true
+      expect(connection.send_enabled).to be true
+      expect(connection.receive_enabled).to be true
     end
 
     it 'rejects a state mismatch without creating anything' do
