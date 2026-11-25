@@ -32,6 +32,10 @@ module Epsilon
         end
       rescue Client::ApiError => e
         handle_api_error(e)
+      rescue TokenRefresher::RefreshError => e
+        raise e unless @connection.reload.status_revoked?
+
+        Rails.logger.error("[EPSILON X] Connection ##{@connection.id} revoked, polling dropped")
       end
 
       private

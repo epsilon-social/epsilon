@@ -31,6 +31,12 @@ module Epsilon
         return if over_caps?
 
         deliver!(status)
+      rescue TokenRefresher::RefreshError => e
+        # Revoked => connection already flagged, nothing to retry. Transient
+        # refresh failures bubble up for the normal Sidekiq retry.
+        raise e unless @connection.reload.status_revoked?
+
+        Rails.logger.error("[EPSILON X] Connection ##{@connection.id} revoked, dropping send for status ##{status_id}")
       end
 
       private

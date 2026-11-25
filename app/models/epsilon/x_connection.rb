@@ -37,13 +37,29 @@ module Epsilon
 
     validates :x_user_id, presence: true, uniqueness: true
 
-    scope :sendable, -> { status_active.where(send_enabled: true) }
-    scope :receivable, -> { status_active.where(receive_enabled: true) }
+    # Suspended (banned) accounts are excluded from both directions: sending
+    # is naturally dead (they cannot post), but without this guard the
+    # receive poller would keep paying reads and attempting imports for them.
+    scope :sendable, -> { status_active.where(send_enabled: true).joins(:account).merge(Account.without_suspended) }
+    scope :receivable, -> { status_active.where(receive_enabled: true).joins(:account).merge(Account.without_suspended) }
     scope :sendable_for, ->(account_id) { sendable.where(account_id: account_id) }
 
-    # POC (chapter 1): the single test connection authenticates with static
-    # OAuth 1.0a keys from the environment. Chapter 2 replaces this with
-    # per-user OAuth 2.0 tokens stored (encrypted) on the row.
+    # Chapter 2+: per-user OAuth 2.0 tokens stored encrypted on the row,
+    # refreshed lazily (X access tokens live 2 h). Chapter-1 POC fallback:
+    # a connection without stored tokens authenticates with the static
+    # OAuth 1.0a env keys.
+    def oauth2?
+      access_token.present?
+    end
+
+    def client
+      if oauth2?
+        Epsilon::X::Client.new(bearer: Epsilon::X::TokenRefresher.new(self).fresh_token!)
+      else
+        Epsilon::X::Client.new(oauth1_credentials)
+      end
+    end
+
     def oauth1_credentials
       {
         consumer_key: ENV.fetch('EPSILON_X_TEST_API_KEY'),
@@ -51,10 +67,6 @@ module Epsilon
         token: ENV.fetch('EPSILON_X_TEST_ACCESS_TOKEN'),
         token_secret: ENV.fetch('EPSILON_X_TEST_ACCESS_SECRET'),
       }
-    end
-
-    def client
-      Epsilon::X::Client.new(oauth1_credentials)
     end
 
     # X Premium ('blue') and Verified Organizations ('business') accounts can

@@ -29,8 +29,15 @@ module Epsilon
         end
       end
 
+      # Two auth modes:
+      # - OAuth 2.0 user-context bearer (chapter 2+): Client.new(bearer: token)
+      # - OAuth 1.0a static keys (chapter-1 POC):     Client.new(consumer_key:, ...)
       def initialize(credentials)
-        @signature = OAuthSignature.new(**credentials)
+        if credentials[:bearer]
+          @bearer = credentials.fetch(:bearer)
+        else
+          @signature = OAuthSignature.new(**credentials)
+        end
       end
 
       # POST /2/tweets — the billed write: 0.015 $, or 0.20 $ when the text
@@ -73,7 +80,7 @@ module Epsilon
       # retired. Images only in chapter 1.
       def upload_media(io, content_type)
         url  = "#{API_BASE}/2/media/upload"
-        auth = @signature.header('POST', url)
+        auth = auth_header('POST', url)
 
         response = http_client.auth(auth).post(
           url,
@@ -91,16 +98,20 @@ module Epsilon
 
       def post_json(path, payload)
         url  = "#{API_BASE}#{path}"
-        auth = @signature.header('POST', url)
+        auth = auth_header('POST', url)
 
         parse!(http_client.auth(auth).post(url, json: payload))
       end
 
       def get_json(path, params)
         url  = "#{API_BASE}#{path}"
-        auth = @signature.header('GET', url, params)
+        auth = auth_header('GET', url, params)
 
         parse!(http_client.auth(auth).get(url, params: params))
+      end
+
+      def auth_header(method, url, query_params = {})
+        @bearer ? "Bearer #{@bearer}" : @signature.header(method, url, query_params)
       end
 
       def parse!(response)
