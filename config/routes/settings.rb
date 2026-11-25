@@ -73,4 +73,11 @@ namespace :settings do
   resources :sessions, only: [:destroy]
   resources :featured_tags, only: [:index, :create, :destroy]
   resources :login_activities, only: [:index]
+
+  # ==========================================
+  # EPSILON : X BRIDGE — OAuth linking flow (chapter 2, allowlist-gated)
+  resource :x_connection, only: [:new, :destroy], controller: 'epsilon/x_connections' do
+    get :callback
+  end
+  # ==========================================
 end

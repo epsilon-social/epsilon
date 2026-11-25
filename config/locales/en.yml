@@ -2748,6 +2748,13 @@ en:
     otp_required: To use security keys please enable two-factor authentication first.
     registered_on: Registered on %{date}
   epsilon:
+    x_connections:
+      already_linked: This X account is already linked to another Epsilon account.
+      denied: X authorization was declined.
+      exchange_failed: Linking with X failed. Please try again.
+      linked: 'X account linked: @%{handle}'
+      state_mismatch: Security check failed. Please try again.
+      unlinked: X account unlinked.
     moderation:
       system:
         report: |

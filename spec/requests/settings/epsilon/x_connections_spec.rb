@@ -1,0 +1,137 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+
+RSpec.describe 'Settings X connection (OAuth linking)' do
+  let(:user) { Fabricate(:user) }
+
+  let(:token_endpoint) { "#{Epsilon::X::Client::API_BASE}/2/oauth2/token" }
+  let(:me_endpoint)    { %r{#{Epsilon::X::Client::API_BASE}/2/users/me}o }
+
+  around do |example|
+    ClimateControl.modify(
+      EPSILON_X_CLIENT_ID: 'client-id',
+      EPSILON_X_CLIENT_SECRET: 'client-secret',
+      EPSILON_X_ALLOWED_USERNAMES: user.account.username
+    ) do
+      example.run
+    end
+  end
+
+  before { sign_in user }
+
+  describe 'GET /settings/x_connection/new' do
+    it 'redirects to the X authorize URL with PKCE and state' do
+      get new_settings_x_connection_path
+
+      expect(response).to have_http_status(302)
+      location = response.headers['Location']
+      expect(location).to start_with 'https://x.com/i/oauth2/authorize?'
+      expect(location).to include 'code_challenge_method=S256'
+      expect(location).to include 'client_id=client-id'
+      expect(location).to include CGI.escape('tweet.write')
+    end
+
+    it 'is not found for accounts outside the allowlist' do
+      other = Fabricate(:user)
+      sign_in other
+
+      get new_settings_x_connection_path
+
+      expect(response).to have_http_status(404)
+    end
+
+    it 'never reaches the X authorize page for suspended accounts' do
+      user.account.suspend!
+
+      get new_settings_x_connection_path
+
+      expect(response).to have_http_status(302)
+      expect(response.headers['Location']).to_not include('x.com')
+    end
+  end
+
+  describe 'GET /settings/x_connection/callback' do
+    def start_flow_and_extract_state
+      get new_settings_x_connection_path
+      Rack::Utils.parse_query(URI.parse(response.headers['Location']).query)['state']
+    end
+
+    it 'exchanges the code, identifies the X account and stores the connection' do
+      state = start_flow_and_extract_state
+
+      stub_request(:post, token_endpoint).to_return(
+        status: 200,
+        body: { access_token: 'access-1', refresh_token: 'refresh-1', expires_in: 7200 }.to_json
+      )
+      stub_request(:get, me_endpoint).to_return(
+        status: 200,
+        body: { data: { id: '424242', username: 'juliencros00', verified_type: 'none', protected: false } }.to_json
+      )
+
+      get callback_settings_x_connection_path, params: { code: 'auth-code', state: state }
+
+      expect(response).to redirect_to(settings_profile_path)
+
+      connection = Epsilon::XConnection.find_by(account: user.account)
+      expect(connection).to be_present
+      expect(connection.x_user_id).to eq 424_242
+      expect(connection.x_username).to eq 'juliencros00'
+      expect(connection.access_token).to eq 'access-1'
+      expect(connection.refresh_token).to eq 'refresh-1'
+      expect(connection.oauth2?).to be true
+      expect(connection.status_active?).to be true
+    end
+
+    it 'rejects a state mismatch without creating anything' do
+      start_flow_and_extract_state
+
+      get callback_settings_x_connection_path, params: { code: 'auth-code', state: 'forged' }
+
+      expect(response).to redirect_to(settings_profile_path)
+      expect(flash[:error]).to be_present
+      expect(Epsilon::XConnection.where(account: user.account)).to_not exist
+    end
+
+    it 'handles user denial gracefully' do
+      get callback_settings_x_connection_path, params: { error: 'access_denied' }
+
+      expect(response).to redirect_to(settings_profile_path)
+      expect(flash[:error]).to be_present
+    end
+
+    it 'refuses an X account already linked elsewhere and revokes the orphan tokens' do
+      Fabricate('Epsilon::XConnection', x_user_id: 424_242)
+      state = start_flow_and_extract_state
+
+      stub_request(:post, token_endpoint).to_return(
+        status: 200,
+        body: { access_token: 'access-1', refresh_token: 'refresh-1', expires_in: 7200 }.to_json
+      )
+      stub_request(:get, me_endpoint).to_return(
+        status: 200,
+        body: { data: { id: '424242', username: 'juliencros00' } }.to_json
+      )
+      revoke_stub = stub_request(:post, "#{Epsilon::X::Client::API_BASE}/2/oauth2/revoke").to_return(status: 200, body: '{}')
+
+      get callback_settings_x_connection_path, params: { code: 'auth-code', state: state }
+
+      expect(flash[:error]).to be_present
+      expect(Epsilon::XConnection.where(account: user.account)).to_not exist
+      expect(revoke_stub).to have_been_requested
+    end
+  end
+
+  describe 'DELETE /settings/x_connection' do
+    it 'revokes the token and destroys the connection' do
+      Fabricate('Epsilon::XConnection', account: user.account, access_token: 'access-1', refresh_token: 'refresh-1')
+      revoke_stub = stub_request(:post, "#{Epsilon::X::Client::API_BASE}/2/oauth2/revoke").to_return(status: 200, body: '{}')
+
+      delete settings_x_connection_path
+
+      expect(response).to redirect_to(settings_profile_path)
+      expect(revoke_stub).to have_been_requested
+      expect(Epsilon::XConnection.where(account: user.account)).to_not exist
+    end
+  end
+end

@@ -2747,6 +2747,13 @@ fr:
     otp_required: Pour utiliser les clés de sécurité, veuillez d'abord activer l'authentification à deux facteurs.
     registered_on: Inscrit le %{date}
   epsilon:
+      x_connections:
+        already_linked: Ce compte X est déjà lié à un autre compte Epsilon.
+        denied: L'autorisation X a été refusée.
+        exchange_failed: La liaison avec X a échoué. Réessayez.
+        linked: 'Compte X lié : @%{handle}'
+        state_mismatch: Échec de la vérification de sécurité. Réessayez.
+        unlinked: Compte X délié.
       moderation:
         system:
           report: |
