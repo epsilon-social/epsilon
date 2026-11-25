@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_03_094612) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_23_141507) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -817,6 +817,41 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_03_094612) do
     t.index ["device_token"], name: "index_epsilon_signup_fingerprints_on_device_token", where: "(device_token IS NOT NULL)"
     t.index ["fingerprint_hash"], name: "index_epsilon_signup_fingerprints_on_fingerprint_hash", where: "(fingerprint_hash IS NOT NULL)"
     t.index ["user_id"], name: "index_epsilon_signup_fingerprints_on_user_id", unique: true
+  end
+
+  create_table "epsilon_x_connections", force: :cascade do |t|
+    t.text "access_token"
+    t.bigint "account_id", null: false
+    t.datetime "created_at", null: false
+    t.text "last_error"
+    t.bigint "last_received_tweet_id"
+    t.integer "receive_daily_cap", default: 10, null: false
+    t.boolean "receive_enabled", default: false, null: false
+    t.text "refresh_token"
+    t.integer "send_daily_cap", default: 10, null: false
+    t.boolean "send_enabled", default: false, null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "token_expires_at"
+    t.datetime "updated_at", null: false
+    t.datetime "x_checked_at"
+    t.boolean "x_protected", default: false, null: false
+    t.bigint "x_user_id", null: false
+    t.string "x_username", default: "", null: false
+    t.string "x_verified_type", default: "", null: false
+    t.index ["account_id"], name: "index_epsilon_x_connections_on_account_id", unique: true
+    t.index ["x_user_id"], name: "index_epsilon_x_connections_on_x_user_id", unique: true
+  end
+
+  create_table "epsilon_x_post_links", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "direction", null: false
+    t.bigint "epsilon_x_connection_id", null: false
+    t.bigint "status_id"
+    t.bigint "tweet_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["direction", "status_id"], name: "index_epsilon_x_post_links_on_direction_and_status_id", unique: true, where: "(status_id IS NOT NULL)"
+    t.index ["direction", "tweet_id"], name: "index_epsilon_x_post_links_on_direction_and_tweet_id", unique: true
+    t.index ["epsilon_x_connection_id"], name: "index_epsilon_x_post_links_on_epsilon_x_connection_id"
   end
 
   create_table "fasp_backfill_requests", force: :cascade do |t|
@@ -1892,6 +1927,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_03_094612) do
   add_foreign_key "epsilon_live_questions", "accounts"
   add_foreign_key "epsilon_live_questions", "live_sessions"
   add_foreign_key "epsilon_phone_verifications", "users"
+  add_foreign_key "epsilon_x_connections", "accounts", on_delete: :cascade
+  add_foreign_key "epsilon_x_post_links", "epsilon_x_connections", on_delete: :cascade
+  add_foreign_key "epsilon_x_post_links", "statuses", on_delete: :nullify
   add_foreign_key "fasp_backfill_requests", "fasp_providers"
   add_foreign_key "fasp_debug_callbacks", "fasp_providers"
   add_foreign_key "fasp_follow_recommendations", "accounts", column: "recommended_account_id"
