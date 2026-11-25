@@ -1,0 +1,221 @@
+# frozen_string_literal: true
+
+module Epsilon
+  module X
+    # Imports new tweets from one linked X account onto its Epsilon account.
+    #
+    # Imported statuses are created through the standard PostStatusService:
+    # they go through AI moderation and categorization like any local post —
+    # content coming from X does not bypass Epsilon rules (it may well end up
+    # pending_ai or rejected, which is the expected behaviour).
+    class ReceiveWorker
+      include Sidekiq::Worker
+
+      sidekiq_options queue: 'epsilon_x', retry: 1
+
+      # Epsilon statuses cap at 9 000 chars; an X Premium tweet can reach
+      # 25 000. Rare, but PostStatusService would reject it outright.
+      EPSILON_MAX_CHARS = 9_000
+
+      def perform(connection_id)
+        return unless Epsilon::X.enabled?
+
+        @connection = Epsilon::XConnection.receivable.find_by(id: connection_id)
+        return if @connection.nil?
+
+        refresh_profile! if @connection.profile_stale?
+
+        if @connection.last_received_tweet_id.nil?
+          initialize_cursor!
+        else
+          import_new_tweets!
+        end
+      rescue Client::ApiError => e
+        handle_api_error(e)
+      end
+
+      private
+
+      # First run after linking: anchor the cursor on the most recent tweet
+      # WITHOUT importing anything. There is never a history backfill — only
+      # tweets posted after the link flows through the bridge (the Migration
+      # product covers history, with backdating, separately).
+      def initialize_cursor!
+        response = @connection.client.user_tweets(@connection.x_user_id, max_results: 5)
+        tweets   = response['data'] || []
+        budget.track!(@connection, :received, operations: tweets.size) if tweets.any?
+
+        newest_id = tweets.first&.dig('id') || 1
+        @connection.update!(last_received_tweet_id: newest_id)
+
+        Rails.logger.info("[EPSILON X] Connection ##{@connection.id} cursor initialized at #{newest_id}, no backfill")
+      end
+
+      def import_new_tweets!
+        return if budget.over_global_cap?
+
+        response = @connection.client.user_tweets(@connection.x_user_id, since_id: @connection.last_received_tweet_id)
+        tweets   = response['data'] || []
+        return if tweets.empty?
+
+        # Every returned tweet is billed, imported or not.
+        budget.track!(@connection, :received, operations: tweets.size)
+
+        media_index = (response.dig('includes', 'media') || []).index_by { |media| media['media_key'] }
+        poll_index  = (response.dig('includes', 'polls') || []).index_by { |poll| poll['id'] }
+
+        # The API returns newest first; import oldest first so the cursor can
+        # advance monotonically and a cap break resumes where it stopped.
+        tweets.reverse_each do |tweet|
+          if budget.received_today(@connection) >= @connection.receive_daily_cap
+            Rails.logger.warn("[EPSILON X] Receive cap reached for connection ##{@connection.id}, resuming next run")
+            break
+          end
+
+          import_tweet!(tweet, media_index, poll_index)
+        end
+      end
+
+      def import_tweet!(tweet, media_index, poll_index)
+        tweet_id = tweet['id'].to_i
+
+        # Anti-loop (tweets we sent) + idempotence (tweets already imported).
+        if Epsilon::XPostLink.exists?(tweet_id: tweet_id)
+          advance_cursor!(tweet_id)
+          return
+        end
+
+        poll = tweet_poll(tweet, poll_index)
+        epsilon_poll = importable_poll(poll)
+        text      = import_text(tweet, poll, as_text: epsilon_poll.nil?)
+        media_ids = epsilon_poll ? [] : import_media(tweet, media_index)
+        return advance_cursor!(tweet_id) if text.blank? && media_ids.empty?
+
+        status = PostStatusService.new.call(
+          @connection.account,
+          text: text,
+          media_ids: media_ids,
+          poll: epsilon_poll,
+          # Protected X timeline => followers-only on Epsilon (no leak).
+          visibility: @connection.import_visibility,
+          # X's sensitivity flag maps to Mastodon's sensitive flag.
+          sensitive: tweet['possibly_sensitive'] == true,
+          language: presentable_language(tweet['lang'])
+        )
+
+        Epsilon::XPostLink.create!(connection: @connection, direction: :received, status_id: status.id, tweet_id: tweet_id)
+        advance_cursor!(tweet_id)
+
+        Rails.logger.info("[EPSILON X] Imported tweet ##{tweet_id} as status ##{status.id}")
+      rescue ActiveRecord::RecordNotUnique
+        advance_cursor!(tweet_id)
+      end
+
+      def advance_cursor!(tweet_id)
+        @connection.update!(last_received_tweet_id: tweet_id) if tweet_id > @connection.last_received_tweet_id.to_i
+      end
+
+      def tweet_poll(tweet, poll_index)
+        poll_ids = tweet.dig('attachments', 'poll_ids') || []
+        poll_ids.filter_map { |id| poll_index[id] }.first
+      end
+
+      # An open X poll becomes a REAL Epsilon poll (X constraints are a strict
+      # subset of Mastodon's: <= 4 options, 25 chars, single-choice). A closed
+      # or near-expiry poll falls back to hard text. Votes are never synced.
+      def importable_poll(poll)
+        return nil if poll.nil? || poll['voting_status'] != 'open'
+
+        remaining = (Time.zone.parse(poll['end_datetime'].to_s) - Time.current).to_i
+        return nil if remaining < 5.minutes.to_i
+
+        {
+          options: (poll['options'] || []).map { |option| option['label'].to_s },
+          expires_in: remaining,
+          multiple: false,
+        }
+      rescue ArgumentError, TypeError
+        nil
+      end
+
+      # Hard-text fallback for closed polls (as_text) — the question is the
+      # tweet text, choices listed below.
+      def import_text(tweet, poll, as_text:)
+        text = expand_text(tweet)
+
+        if poll && as_text
+          header  = tweet['lang'].to_s.start_with?('fr') ? 'Sondage publié sur X :' : 'Poll published on X:'
+          options = (poll['options'] || []).map { |option| "· #{option['label']}" }
+          text    = [text, [header, *options].join("\n")].compact_blank.join("\n\n")
+        end
+
+        text.truncate(EPSILON_MAX_CHARS, omission: '…')
+      end
+
+      # Tweets carry t.co shorteners; swap in the expanded URL, and drop the
+      # trailing t.co that points at the tweet's own attached media.
+      def expand_text(tweet)
+        text = tweet['text'].to_s
+
+        (tweet.dig('entities', 'urls') || []).each do |entity|
+          replacement = entity['display_url'].to_s.start_with?('pic.') ? '' : entity['expanded_url'].to_s
+          text = text.gsub(entity['url'].to_s, replacement)
+        end
+
+        text.strip
+      end
+
+      def import_media(tweet, media_index)
+        keys = tweet.dig('attachments', 'media_keys') || []
+
+        keys.filter_map { |key| media_index[key] }
+          .select { |media| media['type'] == 'photo' && media['url'].present? }
+          .first(4)
+          .filter_map { |media| download_attachment(media) }
+      end
+
+      def download_attachment(media)
+        response = HTTP.timeout(connect: 10, read: 30).get(media['url'])
+        return nil unless response.status.success?
+
+        attachment = nil
+
+        Tempfile.create(binmode: true) do |file|
+          file.write(response.body.to_s)
+          file.rewind
+          attachment = @connection.account.media_attachments.create!(file: file, description: media['alt_text'])
+        end
+
+        attachment.id
+      rescue HTTP::Error, ActiveRecord::RecordInvalid => e
+        Rails.logger.warn("[EPSILON X] Media import failed (#{media['media_key']}): #{e.message}")
+        nil
+      end
+
+      # Weekly users/me refresh (~0.01 $): keeps premium status current for
+      # the send-side truncation and follows handle renames.
+      def refresh_profile!
+        @connection.refresh_profile!(@connection.client.me)
+      rescue Client::ApiError => e
+        Rails.logger.warn("[EPSILON X] Profile refresh failed for ##{@connection.id}: #{e.message}")
+      end
+
+      def presentable_language(lang)
+        lang.presence unless ['und', 'zxx'].include?(lang)
+      end
+
+      def handle_api_error(error)
+        if error.unauthorized?
+          @connection.mark_error!(error.message)
+          Rails.logger.error("[EPSILON X] Connection ##{@connection.id} unauthorized, disabled")
+        else
+          raise error
+        end
+      end
+
+      def budget
+        @budget ||= Budget.new
+      end
+    end
+  end
+end

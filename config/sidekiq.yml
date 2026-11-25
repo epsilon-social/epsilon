@@ -7,6 +7,8 @@
   - [mailers, 2]
   - [epsilon_ai_moderation, 2]
   - [epsilon_ai_remoderation, 1]
+  # EPSILON : X BRIDGE — crosspost send/receive jobs (chapter 1 POC)
+  - [epsilon_x, 1]
   - [pull]
   - [scheduler]
   - [fasp]
@@ -23,6 +25,13 @@
     epsilon_ai_remoderation_scheduler:
       interval: 15 minutes
       class: Epsilon::AiRemoderationScheduler
+      queue: scheduler
+    # EPSILON : X BRIDGE — polls linked X accounts for new tweets to import (no-op unless EPSILON_X_BRIDGE_ENABLED)
+    # 5 min = good UX without rate-limit pressure (app cap 10k req/15min = ~3,300 connections at this cadence).
+    # Future per-plan ladder (1/5/15 min) documented alongside the spec.
+    epsilon_x_receive_poll_scheduler:
+      interval: 5 minutes
+      class: Epsilon::X::ReceivePollScheduler
       queue: scheduler
     # EPSILON : AI MODERATION RETENTION — hard-deletes rejected statuses past their appeal window
     epsilon_rejected_content_purge_scheduler:
