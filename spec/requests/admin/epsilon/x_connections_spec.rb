@@ -95,7 +95,10 @@ RSpec.describe 'Admin X bridge (access grants & connections)' do
       grant = Epsilon::XAccessGrant.find_by(account: account)
       expect(grant).to be_present
       expect(grant.granted_by_account).to eq admin.account
-      expect(Epsilon::X.allowed_account?(account)).to be true
+
+      ClimateControl.modify EPSILON_X_BRIDGE_ENABLED: 'true' do
+        expect(Epsilon::X.allowed_account?(account)).to be true
+      end
     end
 
     it 'rejects unknown usernames' do

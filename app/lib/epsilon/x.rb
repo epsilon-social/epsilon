@@ -11,7 +11,13 @@ module Epsilon
     # Chapter-2 beta gate: linking is open only to accounts holding an
     # admin-managed access grant (every connection costs real money).
     # Replaced by paid plans in chapter 3.
+    #
+    # Guarded by enabled? so the kill-switch silences the WHOLE bridge
+    # (workers, settings UI, OAuth flow) — and so an instance that has not
+    # configured/migrated the bridge yet never even queries its tables
+    # (the navigation calls this on every settings page render).
     def self.allowed_account?(account)
+      return false unless enabled?
       return false if account.nil?
 
       ::Epsilon::XAccessGrant.exists?(account_id: account.id)

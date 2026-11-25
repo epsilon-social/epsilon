@@ -9,7 +9,7 @@ RSpec.describe 'Settings X connection (OAuth linking)' do
   let(:me_endpoint)    { %r{#{Epsilon::X::Client::API_BASE}/2/users/me}o }
 
   around do |example|
-    ClimateControl.modify EPSILON_X_CLIENT_ID: 'client-id', EPSILON_X_CLIENT_SECRET: 'client-secret' do
+    ClimateControl.modify EPSILON_X_BRIDGE_ENABLED: 'true', EPSILON_X_CLIENT_ID: 'client-id', EPSILON_X_CLIENT_SECRET: 'client-secret' do
       example.run
     end
   end
@@ -29,6 +29,14 @@ RSpec.describe 'Settings X connection (OAuth linking)' do
       expect(location).to include 'code_challenge_method=S256'
       expect(location).to include 'client_id=client-id'
       expect(location).to include CGI.escape('tweet.write')
+    end
+
+    it 'is not found when the global kill-switch is off, even with a grant' do
+      ClimateControl.modify EPSILON_X_BRIDGE_ENABLED: nil do
+        get new_settings_x_connection_path
+      end
+
+      expect(response).to have_http_status(404)
     end
 
     it 'is not found for accounts without an access grant' do
