@@ -1,0 +1,65 @@
+- content_for :page_title do
+  = t('epsilon.x_connections.title')
+
+- content_for :heading do
+  %h1= t('epsilon.x_connections.title')
+
+.epsilon-connections-page
+  %p.lead= t('epsilon.x_connections.lead')
+
+  .epsilon-connection-card{ class: ('epsilon-connection-card--linked' if @connection) }
+    .epsilon-connection-card__icon
+      %svg{ viewBox: '0 0 24 24', xmlns: 'http://www.w3.org/2000/svg', 'aria-hidden': 'true' }
+        %path{ fill: 'currentColor', d: 'M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z' }
+      - if @connection
+        %span.epsilon-connection-card__dot{ title: t('epsilon.x_connections.linked_as', handle: @connection.x_username) }
+    .epsilon-connection-card__body
+      %h3= t('epsilon.x_connections.x_heading')
+      - if @connection.nil?
+        %p= t('epsilon.x_connections.not_linked')
+      - else
+        %p
+          = t('epsilon.x_connections.linked_as', handle: @connection.x_username)
+          - if @connection.premium?
+            — #{t('epsilon.x_connections.premium')}
+    - if @connection.nil?
+      .epsilon-connection-card__action
+        = link_to t('epsilon.x_connections.link'), new_settings_x_connection_path, class: 'button'
+
+  - if @connection.present?
+    - if @connection.status_active?
+      = simple_form_for @connection, url: settings_x_connection_path, method: :put do |form|
+        .fields-group
+          = form.input :send_enabled,
+                       as: :boolean,
+                       wrapper: :with_label,
+                       label: t('epsilon.x_connections.send_label'),
+                       hint: t('epsilon.x_connections.send_hint')
+
+        .fields-group
+          = form.input :receive_enabled,
+                       as: :boolean,
+                       wrapper: :with_label,
+                       label: t('epsilon.x_connections.receive_label'),
+                       hint: t('epsilon.x_connections.receive_hint')
+
+        .actions
+          = form.button :button, t('generic.save_changes'), type: :submit
+
+      %p.muted-hint
+        = t('epsilon.x_connections.counters',
+            sent: @sent_today,
+            send_cap: @connection.send_daily_cap,
+            received: @received_today,
+            receive_cap: @connection.receive_daily_cap)
+    - else
+      %p.lead= t('epsilon.x_connections.broken')
+      = link_to t('epsilon.x_connections.relink'), new_settings_x_connection_path, class: 'button'
+
+    %hr.spacer/
+
+    = link_to t('epsilon.x_connections.unlink'),
+              settings_x_connection_path,
+              method: :delete,
+              data: { confirm: t('epsilon.x_connections.unlink_confirm') },
+              class: 'button negative'

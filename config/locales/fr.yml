@@ -2749,11 +2749,28 @@ fr:
   epsilon:
       x_connections:
         already_linked: Ce compte X est déjà lié à un autre compte Epsilon.
+        broken: L'autorisation X n'est plus valide. Reliez votre compte.
+        counters: 'Aujourd''hui : %{sent}/%{send_cap} envoyés · %{received}/%{receive_cap} importés'
         denied: L'autorisation X a été refusée.
         exchange_failed: La liaison avec X a échoué. Réessayez.
+        lead: Reliez vos publications entre Epsilon et vos comptes externes, dans un sens comme dans l'autre.
+        link: Lier mon compte X
         linked: 'Compte X lié : @%{handle}'
+        linked_as: 'Compte lié : @%{handle}'
+        not_linked: Aucun compte X n'est lié pour le moment.
+        premium: Compte Premium — vos posts ne sont jamais tronqués
+        receive_hint: Vos nouveaux posts X sont importés toutes les 5 minutes et passent par la modération normale.
+        receive_label: Importer mes posts X sur Epsilon
+        relink: Relier le compte
+        send_hint: Posts publics originaux uniquement — réponses, boosts, citations et posts sensibles restent sur Epsilon.
+        send_label: Publier mes posts Epsilon sur X
         state_mismatch: Échec de la vérification de sécurité. Réessayez.
+        title: Comptes liés
+        unlink: Délier ce compte X
+        unlink_confirm: Délier ce compte X ? Le pont s'arrête immédiatement ; le contenu déjà publié reste.
         unlinked: Compte X délié.
+        updated: Préférences du pont enregistrées.
+        x_heading: X (Twitter)
       moderation:
         system:
           report: |

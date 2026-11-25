@@ -9,6 +9,15 @@ class Settings::Epsilon::XConnectionsController < Settings::BaseController
   before_action :require_not_suspended!
   before_action :require_allowed!
 
+  def show
+    @connection = ::Epsilon::XConnection.find_by(account: current_account)
+    return if @connection.nil?
+
+    budget          = ::Epsilon::X::Budget.new
+    @sent_today     = budget.sent_today(@connection)
+    @received_today = budget.received_today(@connection)
+  end
+
   def new
     verifier = SecureRandom.urlsafe_base64(64)
     state    = SecureRandom.hex(16)
@@ -21,6 +30,13 @@ class Settings::Epsilon::XConnectionsController < Settings::BaseController
       state: state,
       code_challenge: code_challenge(verifier)
     ), allow_other_host: true
+  end
+
+  def update
+    connection = ::Epsilon::XConnection.find_by!(account: current_account)
+    connection.update!(connection_params)
+
+    redirect_to settings_x_connection_path, notice: t('epsilon.x_connections.updated')
   end
 
   def callback
@@ -51,7 +67,7 @@ class Settings::Epsilon::XConnectionsController < Settings::BaseController
 
     Rails.logger.info("[EPSILON X] @#{current_account.username} unlinked X account @#{connection.x_username}")
 
-    redirect_to settings_profile_path, notice: t('epsilon.x_connections.unlinked')
+    redirect_to settings_x_connection_path, notice: t('epsilon.x_connections.unlinked')
   end
 
   private
@@ -86,7 +102,7 @@ class Settings::Epsilon::XConnectionsController < Settings::BaseController
 
     Rails.logger.info("[EPSILON X] @#{current_account.username} linked X account @#{connection.x_username} (connection ##{connection.id})")
 
-    redirect_to settings_profile_path, notice: t('epsilon.x_connections.linked', handle: connection.x_username)
+    redirect_to settings_x_connection_path, notice: t('epsilon.x_connections.linked', handle: connection.x_username)
   end
 
   def valid_state?(stored_state)
@@ -101,7 +117,11 @@ class Settings::Epsilon::XConnectionsController < Settings::BaseController
     callback_settings_x_connection_url
   end
 
+  def connection_params
+    params.require(:epsilon_x_connection).permit(:send_enabled, :receive_enabled)
+  end
+
   def oauth_failed(reason)
-    redirect_to settings_profile_path, flash: { error: t("epsilon.x_connections.#{reason}") }
+    redirect_to settings_x_connection_path, flash: { error: t("epsilon.x_connections.#{reason}") }
   end
 end

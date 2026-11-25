@@ -71,7 +71,7 @@ RSpec.describe 'Settings X connection (OAuth linking)' do
 
       get callback_settings_x_connection_path, params: { code: 'auth-code', state: state }
 
-      expect(response).to redirect_to(settings_profile_path)
+      expect(response).to redirect_to(settings_x_connection_path)
 
       connection = Epsilon::XConnection.find_by(account: user.account)
       expect(connection).to be_present
@@ -88,7 +88,7 @@ RSpec.describe 'Settings X connection (OAuth linking)' do
 
       get callback_settings_x_connection_path, params: { code: 'auth-code', state: 'forged' }
 
-      expect(response).to redirect_to(settings_profile_path)
+      expect(response).to redirect_to(settings_x_connection_path)
       expect(flash[:error]).to be_present
       expect(Epsilon::XConnection.where(account: user.account)).to_not exist
     end
@@ -96,7 +96,7 @@ RSpec.describe 'Settings X connection (OAuth linking)' do
     it 'handles user denial gracefully' do
       get callback_settings_x_connection_path, params: { error: 'access_denied' }
 
-      expect(response).to redirect_to(settings_profile_path)
+      expect(response).to redirect_to(settings_x_connection_path)
       expect(flash[:error]).to be_present
     end
 
@@ -122,6 +122,36 @@ RSpec.describe 'Settings X connection (OAuth linking)' do
     end
   end
 
+  describe 'GET /settings/x_connection' do
+    it 'shows the link button when nothing is linked' do
+      get settings_x_connection_path
+
+      expect(response).to have_http_status(200)
+      expect(response.body).to include 'Link my X account'
+    end
+
+    it 'shows the linked handle and the direction toggles once linked' do
+      Fabricate('Epsilon::XConnection', account: user.account, x_username: 'juliencros00')
+
+      get settings_x_connection_path
+
+      expect(response.body).to include 'juliencros00'
+      expect(response.body).to include 'epsilon_x_connection[send_enabled]'
+    end
+  end
+
+  describe 'PUT /settings/x_connection' do
+    it 'updates the direction toggles' do
+      connection = Fabricate('Epsilon::XConnection', account: user.account, send_enabled: false, receive_enabled: false)
+
+      put settings_x_connection_path, params: { epsilon_x_connection: { send_enabled: '1', receive_enabled: '1' } }
+
+      expect(response).to redirect_to(settings_x_connection_path)
+      expect(connection.reload.send_enabled).to be true
+      expect(connection.reload.receive_enabled).to be true
+    end
+  end
+
   describe 'DELETE /settings/x_connection' do
     it 'revokes the token and destroys the connection' do
       Fabricate('Epsilon::XConnection', account: user.account, access_token: 'access-1', refresh_token: 'refresh-1')
@@ -129,7 +159,7 @@ RSpec.describe 'Settings X connection (OAuth linking)' do
 
       delete settings_x_connection_path
 
-      expect(response).to redirect_to(settings_profile_path)
+      expect(response).to redirect_to(settings_x_connection_path)
       expect(revoke_stub).to have_been_requested
       expect(Epsilon::XConnection.where(account: user.account)).to_not exist
     end

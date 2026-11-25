@@ -2750,11 +2750,28 @@ en:
   epsilon:
     x_connections:
       already_linked: This X account is already linked to another Epsilon account.
+      broken: The X authorization is no longer valid. Link your account again.
+      counters: 'Today: %{sent}/%{send_cap} sent · %{received}/%{receive_cap} imported'
       denied: X authorization was declined.
       exchange_failed: Linking with X failed. Please try again.
+      lead: Bridge your posts between Epsilon and your external accounts, in either direction.
+      link: Link my X account
       linked: 'X account linked: @%{handle}'
+      linked_as: 'Linked account: @%{handle}'
+      not_linked: No X account is linked yet.
+      premium: Premium account — your posts are never truncated
+      receive_hint: Your new X posts are imported every 5 minutes and go through the standard moderation.
+      receive_label: Import my X posts to Epsilon
+      relink: Link again
+      send_hint: Public original posts only — replies, boosts, quotes and sensitive posts stay on Epsilon.
+      send_label: Publish my Epsilon posts on X
       state_mismatch: Security check failed. Please try again.
+      title: Linked accounts
+      unlink: Unlink this X account
+      unlink_confirm: Unlink this X account? The bridge stops immediately; already published content stays.
       unlinked: X account unlinked.
+      updated: Bridge preferences saved.
+      x_heading: X (Twitter)
     moderation:
       system:
         report: |

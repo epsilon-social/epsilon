@@ -1,0 +1,144 @@
+// Linked external accounts settings page (X bridge, chapter 2; LinkedIn and
+// others will join as sibling cards). Two resting states: grey tile while
+// nothing is linked, full-brand tile with a status dot once linked. Motion
+// stays critically damped (no overshoot) and collapses under reduced motion.
+
+.epsilon-connection-card {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 20px;
+  margin-bottom: 24px;
+  background: var(--eps-surface);
+  border: 1px solid var(--eps-border);
+  border-radius: var(--eps-radius);
+  transition:
+    border-color 160ms ease-out,
+    transform 160ms ease-out;
+
+  &__icon {
+    position: relative;
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    color: var(--eps-text-secondary);
+    background: var(--eps-surface-hover);
+    border: 1px solid var(--eps-border);
+    border-radius: 14px;
+    transition:
+      color 160ms ease-out,
+      background 160ms ease-out,
+      border-color 160ms ease-out;
+
+    svg {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  &__dot {
+    position: absolute;
+    top: -3px;
+    inset-inline-end: -3px;
+    width: 12px;
+    height: 12px;
+    background: var(--eps-success, #3ba55d);
+    border-radius: var(--eps-radius-pill);
+
+    // The ring makes the dot read as sitting ON the tile, whatever the theme.
+    box-shadow: 0 0 0 3px var(--eps-surface-solid);
+  }
+
+  &__body {
+    flex: 1 1 auto;
+    min-width: 0;
+
+    h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--eps-text-primary);
+    }
+
+    p {
+      margin: 2px 0 0;
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--eps-text-secondary);
+    }
+  }
+
+  &__action {
+    flex: 0 0 auto;
+  }
+
+  // Linked: the tile drops the grey and takes the X brand (black tile,
+  // white glyph) — identical in both themes, the ring keeps it separated.
+  &--linked &__icon {
+    color: #fff;
+    background: #000;
+    border-color: transparent;
+  }
+}
+
+// Buttons on this page: Epsilon brand pills instead of the native Mastodon
+// highlight (the admin stylesheet hardcodes its purple, escaping the
+// --color-* remap). Press feedback is instant (:active = pointer-down).
+.epsilon-connections-page {
+  .button {
+    padding: 8px 20px;
+    background: var(--eps-brand-primary);
+    border-radius: var(--eps-radius-pill);
+    transition:
+      transform 100ms ease-out,
+      filter 160ms ease-out,
+      background 160ms ease-out;
+
+    // Native a:focus resets border-radius to 4px on anchors — restore the pill.
+    &:focus {
+      border-radius: var(--eps-radius-pill);
+    }
+
+    &:focus:not(:focus-visible) {
+      outline: none;
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &.negative {
+      background: var(--eps-danger, #c0392b);
+    }
+  }
+}
+
+@media (hover: hover) {
+  .epsilon-connection-card:hover {
+    border-color: var(--eps-border-hover);
+  }
+
+  .epsilon-connections-page .button:hover {
+    filter: brightness(92%);
+    background: var(--eps-brand-primary);
+
+    &.negative {
+      background: var(--eps-danger, #c0392b);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .epsilon-connection-card,
+  .epsilon-connection-card__icon,
+  .epsilon-connections-page .button {
+    transition: none;
+  }
+
+  .epsilon-connections-page .button:active {
+    transform: none;
+  }
+}

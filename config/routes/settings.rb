@@ -76,7 +76,7 @@ namespace :settings do
 
   # ==========================================
   # EPSILON : X BRIDGE — OAuth linking flow (chapter 2, allowlist-gated)
-  resource :x_connection, only: [:new, :destroy], controller: 'epsilon/x_connections' do
+  resource :x_connection, only: [:show, :new, :update, :destroy], controller: 'epsilon/x_connections' do
     get :callback
   end
   # ==========================================
