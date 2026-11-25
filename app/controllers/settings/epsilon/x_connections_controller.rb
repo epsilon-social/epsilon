@@ -105,6 +105,12 @@ class Settings::Epsilon::XConnectionsController < Settings::BaseController
     connection.save!
     connection.refresh_profile!(me_payload)
 
+    # Initialize the receive cursor NOW (seconds), not at the next 5-min poll:
+    # people link then immediately tweet to test — a tweet posted in that
+    # window used to be swallowed as the no-backfill anchor. Semantics become
+    # "everything posted after linking arrives".
+    ::Epsilon::X::ReceiveWorker.perform_async(connection.id)
+
     Rails.logger.info("[EPSILON X] @#{current_account.username} linked X account @#{connection.x_username} (connection ##{connection.id})")
 
     redirect_to settings_x_connection_path, notice: t('epsilon.x_connections.linked', handle: connection.x_username)

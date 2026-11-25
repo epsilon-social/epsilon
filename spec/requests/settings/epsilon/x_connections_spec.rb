@@ -81,15 +81,17 @@ RSpec.describe 'Settings X connection (OAuth linking)' do
       expect(response).to redirect_to(settings_x_connection_path)
 
       connection = Epsilon::XConnection.find_by(account: user.account)
-      expect(connection).to be_present
-      expect(connection.x_user_id).to eq 424_242
-      expect(connection.x_username).to eq 'juliencros00'
-      expect(connection.access_token).to eq 'access-1'
-      expect(connection.refresh_token).to eq 'refresh-1'
-      expect(connection.oauth2?).to be true
-      expect(connection.status_active?).to be true
-      expect(connection.send_enabled).to be true
-      expect(connection.receive_enabled).to be true
+      expect(connection).to have_attributes(
+        x_user_id: 424_242,
+        x_username: 'juliencros00',
+        access_token: 'access-1',
+        refresh_token: 'refresh-1',
+        oauth2?: true,
+        status_active?: true,
+        send_enabled: true,
+        receive_enabled: true
+      )
+      expect(Epsilon::X::ReceiveWorker).to have_enqueued_sidekiq_job(connection.id)
     end
 
     it 'rejects a state mismatch without creating anything' do
