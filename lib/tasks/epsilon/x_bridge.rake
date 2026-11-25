@@ -32,6 +32,8 @@ namespace :epsilon do
         abort 'Could not resolve the X account from the credentials' if x_user_id.blank?
       end
 
+      Epsilon::XAccessGrant.find_or_create_by!(account: account)
+
       connection = Epsilon::XConnection.create!(
         account: account,
         x_user_id: x_user_id,

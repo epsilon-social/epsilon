@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_23_141507) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_25_174216) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -817,6 +817,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_141507) do
     t.index ["device_token"], name: "index_epsilon_signup_fingerprints_on_device_token", where: "(device_token IS NOT NULL)"
     t.index ["fingerprint_hash"], name: "index_epsilon_signup_fingerprints_on_fingerprint_hash", where: "(fingerprint_hash IS NOT NULL)"
     t.index ["user_id"], name: "index_epsilon_signup_fingerprints_on_user_id", unique: true
+  end
+
+  create_table "epsilon_x_access_grants", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.datetime "created_at", null: false
+    t.bigint "granted_by_account_id"
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_epsilon_x_access_grants_on_account_id", unique: true
   end
 
   create_table "epsilon_x_connections", force: :cascade do |t|
@@ -1927,6 +1935,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_141507) do
   add_foreign_key "epsilon_live_questions", "accounts"
   add_foreign_key "epsilon_live_questions", "live_sessions"
   add_foreign_key "epsilon_phone_verifications", "users"
+  add_foreign_key "epsilon_x_access_grants", "accounts", column: "granted_by_account_id", on_delete: :nullify
+  add_foreign_key "epsilon_x_access_grants", "accounts", on_delete: :cascade
   add_foreign_key "epsilon_x_connections", "accounts", on_delete: :cascade
   add_foreign_key "epsilon_x_post_links", "epsilon_x_connections", on_delete: :cascade
   add_foreign_key "epsilon_x_post_links", "statuses", on_delete: :nullify

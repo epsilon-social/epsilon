@@ -1,0 +1,42 @@
+- content_for :page_title do
+  = t('admin.epsilon.x_connections.title')
+
+.epsilon-xadmin
+  %p.epsilon-xadmin__lead= t('admin.epsilon.x_connections.lead')
+
+  .epsilon-xadmin-card.epsilon-xadmin-card--grant
+    %h4= t('admin.epsilon.x_connections.grant_heading')
+    %p.epsilon-xadmin__hint= t('admin.epsilon.x_connections.grant_hint')
+    = form_tag admin_epsilon_x_connections_path, method: :post, class: 'epsilon-xadmin__inline-form' do
+      = text_field_tag :username, nil, placeholder: t('admin.epsilon.x_connections.username_placeholder')
+      %button.button= t('admin.epsilon.x_connections.grant')
+
+  = form_tag admin_epsilon_x_connections_path, method: :get, class: 'epsilon-xadmin__inline-form epsilon-xadmin__search' do
+    = text_field_tag :q, params[:q], placeholder: t('admin.epsilon.x_connections.search_placeholder')
+    %button.button.button--muted= t('admin.epsilon.x_connections.search_submit')
+
+  - if @grants.empty?
+    %p.epsilon-xadmin__hint= t('admin.epsilon.x_connections.empty')
+  - else
+    .epsilon-xadmin__list
+      - @grants.each do |grant|
+        - connection = @connections[grant.account_id]
+        .epsilon-xadmin-row
+          .epsilon-xadmin-row__who
+            = admin_account_link_to(grant.account)
+            %span.epsilon-xadmin-row__meta= t('admin.epsilon.x_connections.granted_line', date: l(grant.created_at.to_date), by: grant.granted_by_account ? "@#{grant.granted_by_account.username}" : '—')
+          .epsilon-xadmin-row__x
+            - if connection
+              %span.epsilon-xadmin-chip @#{connection.x_username}
+            - else
+              %span.epsilon-xadmin-row__meta= t('admin.epsilon.x_connections.not_linked')
+          .epsilon-xadmin-row__state
+            - if connection.nil?
+              %span.epsilon-xadmin-pill.epsilon-xadmin-pill--waiting= t('admin.epsilon.x_connections.state_unlinked')
+            - elsif connection.status_active?
+              %span.epsilon-xadmin-pill.epsilon-xadmin-pill--active= t('admin.epsilon.x_connections.state_active', send: connection.send_enabled ? '✓' : '✗', receive: connection.receive_enabled ? '✓' : '✗')
+            - else
+              %span.epsilon-xadmin-pill.epsilon-xadmin-pill--broken= t("admin.epsilon.x_connections.state_#{connection.status}")
+          = link_to t('admin.epsilon.x_connections.details'), admin_epsilon_x_connection_path(grant.account_id), class: 'button button--muted epsilon-xadmin-row__action'
+
+    = paginate @grants

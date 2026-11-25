@@ -84,10 +84,12 @@
   }
 }
 
-// Buttons on this page: Epsilon brand pills instead of the native Mastodon
+// Buttons on these pages: Epsilon brand pills instead of the native Mastodon
 // highlight (the admin stylesheet hardcodes its purple, escaping the
 // --color-* remap). Press feedback is instant (:active = pointer-down).
-.epsilon-connections-page {
+// Shared by the settings page and the X bridge admin pages.
+.epsilon-connections-page,
+.epsilon-xadmin {
   .button {
     padding: 8px 20px;
     background: var(--eps-brand-primary);
@@ -113,6 +115,12 @@
     &.negative {
       background: var(--eps-danger, #c0392b);
     }
+
+    &.button--muted {
+      color: var(--eps-text-primary);
+      background: var(--eps-surface-hover);
+      border: 1px solid var(--eps-border);
+    }
   }
 }
 
@@ -121,12 +129,17 @@
     border-color: var(--eps-border-hover);
   }
 
-  .epsilon-connections-page .button:hover {
+  .epsilon-connections-page .button:hover,
+  .epsilon-xadmin .button:hover {
     filter: brightness(92%);
     background: var(--eps-brand-primary);
 
     &.negative {
       background: var(--eps-danger, #c0392b);
+    }
+
+    &.button--muted {
+      background: var(--eps-surface-hover);
     }
   }
 }
@@ -134,11 +147,13 @@
 @media (prefers-reduced-motion: reduce) {
   .epsilon-connection-card,
   .epsilon-connection-card__icon,
-  .epsilon-connections-page .button {
+  .epsilon-connections-page .button,
+  .epsilon-xadmin .button {
     transition: none;
   }
 
-  .epsilon-connections-page .button:active {
+  .epsilon-connections-page .button:active,
+  .epsilon-xadmin .button:active {
     transform: none;
   }
 }

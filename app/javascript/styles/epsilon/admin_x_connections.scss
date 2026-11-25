@@ -1,0 +1,198 @@
+// X bridge admin pages (tester grants list + per-account detail), restyled
+// to the Epsilon card language: surfaces instead of native admin tables,
+// one clearly-labelled grant card vs a lightweight search bar, status pills
+// with a colored dot, breathing room between sections.
+
+.epsilon-xadmin {
+  max-width: 960px;
+
+  &__lead {
+    margin-bottom: 20px;
+    color: var(--eps-text-secondary);
+  }
+
+  &__hint {
+    margin: 0 0 12px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--eps-text-secondary);
+  }
+
+  &__inline-form {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+
+    input[type='text'] {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 10px 16px;
+      font-size: 15px;
+      color: var(--eps-text-primary);
+      background: var(--eps-surface-solid);
+      border: 1px solid var(--eps-border);
+      border-radius: var(--eps-radius-pill);
+      transition: border-color 160ms ease-out;
+
+      &:focus {
+        border-color: var(--eps-border-hover);
+        outline: none;
+      }
+    }
+  }
+
+  &__search {
+    margin: 20px 0;
+  }
+
+  // One enclosing card for the whole tester list; rows are internal lines
+  // separated by hairline dividers.
+  &__list {
+    margin-bottom: 24px;
+    overflow: hidden;
+    background: var(--eps-surface);
+    border: 1px solid var(--eps-border);
+    border-radius: var(--eps-radius);
+  }
+
+  &__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  &__error {
+    padding: 12px 16px;
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--eps-text-primary);
+    background: rgba(192, 57, 43, 8%);
+    border: 1px solid rgba(192, 57, 43, 25%);
+    border-radius: 14px;
+  }
+
+  .actions {
+    margin-top: 16px;
+  }
+}
+
+.epsilon-xadmin-card {
+  padding: 20px;
+  margin-bottom: 16px;
+  background: var(--eps-surface);
+  border: 1px solid var(--eps-border);
+  border-radius: var(--eps-radius);
+
+  h4 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--eps-text-primary);
+  }
+
+  &--header {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &--footer {
+    display: flex;
+    justify-content: flex-start;
+  }
+}
+
+.epsilon-xadmin-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 20px;
+  transition: background 160ms ease-out;
+
+  & + & {
+    border-top: 1px solid var(--eps-border);
+  }
+
+  &__who {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__meta {
+    font-size: 13px;
+    color: var(--eps-text-secondary);
+  }
+
+  &__x,
+  &__state {
+    display: flex;
+    align-items: center;
+  }
+}
+
+.epsilon-xadmin-chip {
+  padding: 4px 12px;
+  font-size: 13px;
+  color: var(--eps-text-primary);
+  background: var(--eps-surface-hover);
+  border: 1px solid var(--eps-border);
+  border-radius: var(--eps-radius-pill);
+}
+
+.epsilon-xadmin-pill {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  padding: 4px 12px;
+  font-size: 13px;
+  color: var(--eps-text-primary);
+  background: var(--eps-surface-hover);
+  border-radius: var(--eps-radius-pill);
+
+  &::before {
+    width: 8px;
+    height: 8px;
+    content: '';
+    background: var(--eps-text-secondary);
+    border-radius: var(--eps-radius-pill);
+  }
+
+  &--active::before {
+    background: var(--eps-success, #3ba55d);
+  }
+
+  &--broken::before {
+    background: var(--eps-danger, #c0392b);
+  }
+}
+
+@media (hover: hover) {
+  .epsilon-xadmin-row:hover {
+    background: var(--eps-surface-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .epsilon-xadmin-row,
+  .epsilon-xadmin .epsilon-xadmin__inline-form input[type='text'] {
+    transition: none;
+  }
+}
+
+@media (width <= 760px) {
+  .epsilon-xadmin-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .epsilon-xadmin-card--header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

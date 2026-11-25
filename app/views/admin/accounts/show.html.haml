@@ -42,6 +42,12 @@
 
     %hr.spacer/
 
+  -# EPSILON : X BRIDGE — tester access grant/revoke from the account page
+  - if @account.local? && current_user.can?(:manage_users)
+    = render 'admin/epsilon/x_connections/account_section', account: @account
+
+    %hr.spacer/
+
   - unless @warnings.empty?
 
     %h3= t 'admin.accounts.previous_strikes'

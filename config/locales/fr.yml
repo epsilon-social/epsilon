@@ -29,6 +29,48 @@ fr:
     self_follow_error: Suivre votre propre compte n'est pas autorisé
   admin:
     epsilon:
+      x_connections:
+        access_revoked: Accès au pont de @%{username} révoqué.
+        account: Compte
+        connection_heading: 'Compte X lié : @%{handle}'
+        details: Détails
+        empty: Aucun accès au pont accordé pour le moment.
+        grant: Accorder l'accès
+        grant_heading: Accorder l'accès à un testeur
+        grant_hint: Le compte voit immédiatement la page « Comptes liés » dans ses paramètres et peut lier son compte X.
+        grant_to: Accorder l'accès au pont à @%{username}
+        granted: Accès au pont accordé à @%{username}.
+        granted_at: Accordé le
+        granted_by: Accordé par
+        granted_line: accordé le %{date} par %{by}
+        last_error: 'Dernière erreur : %{error}'
+        lead: Qui peut lier un compte X (testeurs de la beta), et l'état de chaque pont lié.
+        no_access: Ce compte n'a pas accès au pont X.
+        no_such_account: Aucun compte local « %{username} ».
+        not_linked: non lié
+        not_linked_yet: Accès accordé, mais aucun compte X lié pour le moment.
+        premium: Compte X Premium (pas de troncature)
+        protected: Compte X protégé (imports en abonnés uniquement)
+        receive_daily_cap: Plafond d'imports par jour
+        revoke_access: Révoquer l'accès au pont
+        revoke_access_confirm: Révoquer l'accès au pont de ce compte ? La connexion X éventuelle est déliée et ses tokens révoqués.
+        search_placeholder: Rechercher par nom d'utilisateur
+        search_submit: Rechercher
+        send_daily_cap: Plafond d'envois par jour
+        state: État
+        state_active: actif (envoi %{send} · réception %{receive})
+        state_error: en erreur
+        state_label: 'État : %{state}'
+        state_revoked: révoqué côté X
+        state_unlinked: en attente de liaison
+        title: Pont X
+        today: 'Aujourd''hui : %{sent}/%{send_cap} envoyés · %{received}/%{receive_cap} importés'
+        unlink: Délier le compte X (conserver l'accès)
+        unlink_confirm: Délier ce compte X ? Les tokens sont révoqués ; la personne peut relier sans nouvel accord.
+        unlinked: Compte X délié.
+        updated: Connexion mise à jour.
+        username_placeholder: Nom d'utilisateur (ex. alice)
+        x_account: Compte X
       account_reviews:
         analysis:
           pending: Demande enregistrée à %{time}, en attente du prochain passage

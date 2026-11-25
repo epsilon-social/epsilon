@@ -8,15 +8,13 @@ module Epsilon
       ENV['EPSILON_X_BRIDGE_ENABLED'] == 'true'
     end
 
-    # Chapter-2 beta gate: linking is open only to allowlisted usernames
-    # (every connection costs real money). Replaced by paid plans in ch. 3.
+    # Chapter-2 beta gate: linking is open only to accounts holding an
+    # admin-managed access grant (every connection costs real money).
+    # Replaced by paid plans in chapter 3.
     def self.allowed_account?(account)
       return false if account.nil?
 
-      ENV.fetch('EPSILON_X_ALLOWED_USERNAMES', '')
-        .split(',')
-        .map { |username| username.strip.downcase }
-        .include?(account.username.downcase)
+      ::Epsilon::XAccessGrant.exists?(account_id: account.id)
     end
   end
 end

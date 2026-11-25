@@ -1,0 +1,13 @@
+- grant = Epsilon::XAccessGrant.find_by(account: account)
+
+%h3= t('admin.epsilon.x_connections.title')
+
+- if grant
+  %p
+    = t('admin.epsilon.x_connections.granted_line', date: l(grant.created_at.to_date), by: grant.granted_by_account ? "@#{grant.granted_by_account.username}" : '—')
+  %p
+    = link_to t('admin.epsilon.x_connections.details'), admin_epsilon_x_connection_path(account.id), class: 'button'
+    = link_to t('admin.epsilon.x_connections.revoke_access'), admin_epsilon_x_connection_path(account.id), method: :delete, data: { confirm: t('admin.epsilon.x_connections.revoke_access_confirm') }, class: 'button negative'
+- else
+  %p= t('admin.epsilon.x_connections.no_access')
+  %p= link_to t('admin.epsilon.x_connections.grant_to', username: account.username), admin_epsilon_x_connections_path(username: account.username), method: :post, class: 'button'

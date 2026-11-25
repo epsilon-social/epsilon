@@ -72,6 +72,10 @@ SimpleNavigation::Configuration.run do |navigation|
       # EPSILON : SIGNUP REVIEW
       s.item :epsilon_account_reviews, safe_join([material_symbol('person_alert'), t('admin.epsilon.account_reviews.title')]), admin_epsilon_account_reviews_path, highlights_on: %r{/admin/epsilon/account_reviews}, if: -> { current_user.can?(:manage_users) }
       # ==========================================
+      # ==========================================
+      # EPSILON : X BRIDGE — tester access grants & linked connections
+      s.item :epsilon_x_connections, safe_join([material_symbol('link'), t('admin.epsilon.x_connections.title')]), admin_epsilon_x_connections_path, highlights_on: %r{/admin/epsilon/x_connections}, if: -> { current_user.can?(:manage_users) }
+      # ==========================================
       s.item :tags, safe_join([material_symbol('tag'), t('admin.tags.title')]), admin_tags_path, highlights_on: %r{/admin/tags}, if: -> { current_user.can?(:manage_taxonomies) }
       # ==========================================
       # EPSILON : CATEGORIZATION SYSTEM

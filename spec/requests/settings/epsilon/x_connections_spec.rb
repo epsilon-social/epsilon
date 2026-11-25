@@ -9,16 +9,15 @@ RSpec.describe 'Settings X connection (OAuth linking)' do
   let(:me_endpoint)    { %r{#{Epsilon::X::Client::API_BASE}/2/users/me}o }
 
   around do |example|
-    ClimateControl.modify(
-      EPSILON_X_CLIENT_ID: 'client-id',
-      EPSILON_X_CLIENT_SECRET: 'client-secret',
-      EPSILON_X_ALLOWED_USERNAMES: user.account.username
-    ) do
+    ClimateControl.modify EPSILON_X_CLIENT_ID: 'client-id', EPSILON_X_CLIENT_SECRET: 'client-secret' do
       example.run
     end
   end
 
-  before { sign_in user }
+  before do
+    Fabricate('Epsilon::XAccessGrant', account: user.account)
+    sign_in user
+  end
 
   describe 'GET /settings/x_connection/new' do
     it 'redirects to the X authorize URL with PKCE and state' do
@@ -32,7 +31,7 @@ RSpec.describe 'Settings X connection (OAuth linking)' do
       expect(location).to include CGI.escape('tweet.write')
     end
 
-    it 'is not found for accounts outside the allowlist' do
+    it 'is not found for accounts without an access grant' do
       other = Fabricate(:user)
       sign_in other
 
@@ -141,6 +140,25 @@ RSpec.describe 'Settings X connection (OAuth linking)' do
   end
 
   describe 'PUT /settings/x_connection' do
+    it 'is not found (no mutation) for users without a grant, even with an existing connection' do
+      other = Fabricate(:user)
+      connection = Fabricate('Epsilon::XConnection', account: other.account, send_enabled: false)
+      sign_in other
+
+      put settings_x_connection_path, params: { epsilon_x_connection: { send_enabled: '1' } }
+
+      expect(response).to have_http_status(404)
+      expect(connection.reload.send_enabled).to be false
+    end
+
+    it 'never lets a user raise their own caps (mass assignment)' do
+      connection = Fabricate('Epsilon::XConnection', account: user.account, send_daily_cap: 10)
+
+      put settings_x_connection_path, params: { epsilon_x_connection: { send_enabled: '1', send_daily_cap: 999 } }
+
+      expect(connection.reload.send_daily_cap).to eq 10
+    end
+
     it 'updates the direction toggles' do
       connection = Fabricate('Epsilon::XConnection', account: user.account, send_enabled: false, receive_enabled: false)
 

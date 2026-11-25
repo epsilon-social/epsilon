@@ -1,0 +1,157 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+
+RSpec.describe 'Admin X bridge (access grants & connections)' do
+  let(:admin) { Fabricate(:user, role: UserRole.find_by(name: 'Admin')) }
+
+  before { sign_in admin }
+
+  describe 'authorization (every door, not just the page)' do
+    let(:intruder) { Fabricate(:user) }
+    let(:victim)   { Fabricate(:account, username: 'secret_tester') }
+
+    before do
+      Fabricate('Epsilon::XAccessGrant', account: victim)
+      Fabricate('Epsilon::XConnection', account: victim, send_daily_cap: 10)
+      sign_in intruder
+    end
+
+    it 'forbids reading the list — and the 403 body leaks no tester data' do
+      get admin_epsilon_x_connections_path
+
+      expect(response).to have_http_status(403)
+      expect(response.body).to_not include 'secret_tester'
+    end
+
+    it 'forbids reading a detail page without leaking the record' do
+      get admin_epsilon_x_connection_path(victim.id)
+
+      expect(response).to have_http_status(403)
+      expect(response.body).to_not include 'secret_tester'
+    end
+
+    it 'forbids granting access by direct POST (no self-granting)' do
+      post admin_epsilon_x_connections_path, params: { username: intruder.account.username }
+
+      expect(response).to have_http_status(403)
+      expect(Epsilon::XAccessGrant.where(account: intruder.account)).to_not exist
+      expect(Epsilon::X.allowed_account?(intruder.account)).to be false
+    end
+
+    it 'forbids mutating caps by direct PUT' do
+      put admin_epsilon_x_connection_path(victim.id), params: { epsilon_x_connection: { send_daily_cap: 999 } }
+
+      expect(response).to have_http_status(403)
+      expect(Epsilon::XConnection.find_by(account: victim).send_daily_cap).to eq 10
+    end
+
+    it 'forbids revoking or unlinking by direct DELETE' do
+      delete admin_epsilon_x_connection_path(victim.id)
+      expect(response).to have_http_status(403)
+
+      delete unlink_admin_epsilon_x_connection_path(victim.id)
+      expect(response).to have_http_status(403)
+
+      expect(Epsilon::XAccessGrant.where(account: victim)).to exist
+      expect(Epsilon::XConnection.where(account: victim)).to exist
+    end
+
+    it 'gives logged-out visitors the same opaque 403, with no data' do
+      sign_out intruder
+
+      get admin_epsilon_x_connections_path
+
+      expect(response).to have_http_status(403)
+      expect(response.body).to_not include 'secret_tester'
+    end
+  end
+
+  describe 'GET /admin/epsilon/x_connections' do
+    it 'lists grants with their link state and supports username search' do
+      granted = Fabricate(:account, username: 'alice_tester')
+      Fabricate('Epsilon::XAccessGrant', account: granted, granted_by_account: admin.account)
+      Fabricate('Epsilon::XConnection', account: granted, x_username: 'alice_on_x')
+      Fabricate('Epsilon::XAccessGrant', account: Fabricate(:account, username: 'bob_tester'))
+
+      get admin_epsilon_x_connections_path
+
+      expect(response.body).to include('alice_tester').and include('alice_on_x').and include('bob_tester')
+
+      get admin_epsilon_x_connections_path, params: { q: 'alice' }
+
+      expect(response.body).to include('alice_tester')
+      expect(response.body).to_not include('bob_tester')
+    end
+  end
+
+  describe 'POST /admin/epsilon/x_connections' do
+    it 'grants access by username' do
+      account = Fabricate(:account, username: 'new_tester')
+
+      post admin_epsilon_x_connections_path, params: { username: '@new_tester' }
+
+      expect(response).to redirect_to(admin_epsilon_x_connections_path)
+      grant = Epsilon::XAccessGrant.find_by(account: account)
+      expect(grant).to be_present
+      expect(grant.granted_by_account).to eq admin.account
+      expect(Epsilon::X.allowed_account?(account)).to be true
+    end
+
+    it 'rejects unknown usernames' do
+      post admin_epsilon_x_connections_path, params: { username: 'ghost' }
+
+      expect(flash[:error]).to be_present
+      expect(Epsilon::XAccessGrant.count).to eq 0
+    end
+  end
+
+  describe 'PUT /admin/epsilon/x_connections/:account_id' do
+    it 'updates caps and toggles' do
+      account = Fabricate(:account)
+      Fabricate('Epsilon::XAccessGrant', account: account)
+      connection = Fabricate('Epsilon::XConnection', account: account)
+
+      put admin_epsilon_x_connection_path(account.id), params: { epsilon_x_connection: { send_daily_cap: 25, receive_daily_cap: 15, send_enabled: '0', receive_enabled: '1' } }
+
+      connection.reload
+      expect(connection.send_daily_cap).to eq 25
+      expect(connection.receive_daily_cap).to eq 15
+      expect(connection.send_enabled).to be false
+    end
+  end
+
+  describe 'DELETE /admin/epsilon/x_connections/:account_id/unlink' do
+    it 'destroys the connection but keeps the grant' do
+      account = Fabricate(:account)
+      Fabricate('Epsilon::XAccessGrant', account: account)
+      Fabricate('Epsilon::XConnection', account: account, access_token: 'tok', refresh_token: 'ref')
+      revoke_stub = stub_request(:post, "#{Epsilon::X::Client::API_BASE}/2/oauth2/revoke").to_return(status: 200, body: '{}')
+
+      ClimateControl.modify EPSILON_X_CLIENT_ID: 'id', EPSILON_X_CLIENT_SECRET: 'secret' do
+        delete unlink_admin_epsilon_x_connection_path(account.id)
+      end
+
+      expect(revoke_stub).to have_been_requested
+      expect(Epsilon::XConnection.where(account: account)).to_not exist
+      expect(Epsilon::XAccessGrant.where(account: account)).to exist
+    end
+  end
+
+  describe 'DELETE /admin/epsilon/x_connections/:account_id' do
+    it 'revokes everything: connection and grant' do
+      account = Fabricate(:account)
+      Fabricate('Epsilon::XAccessGrant', account: account)
+      Fabricate('Epsilon::XConnection', account: account, access_token: 'tok', refresh_token: 'ref')
+      stub_request(:post, "#{Epsilon::X::Client::API_BASE}/2/oauth2/revoke").to_return(status: 200, body: '{}')
+
+      ClimateControl.modify EPSILON_X_CLIENT_ID: 'id', EPSILON_X_CLIENT_SECRET: 'secret' do
+        delete admin_epsilon_x_connection_path(account.id)
+      end
+
+      expect(Epsilon::XConnection.where(account: account)).to_not exist
+      expect(Epsilon::XAccessGrant.where(account: account)).to_not exist
+      expect(Epsilon::X.allowed_account?(account)).to be false
+    end
+  end
+end

@@ -29,6 +29,48 @@ en:
     self_follow_error: Following your own account is not allowed
   admin:
     epsilon:
+      x_connections:
+        access_revoked: Bridge access of @%{username} revoked.
+        account: Account
+        connection_heading: 'Linked X account: @%{handle}'
+        details: Details
+        empty: No bridge access granted yet.
+        grant: Grant access
+        grant_heading: Grant access to a tester
+        grant_hint: The account immediately gets the “Linked accounts” page in its settings and can link its X account.
+        grant_to: Grant bridge access to @%{username}
+        granted: Bridge access granted to @%{username}.
+        granted_at: Granted on
+        granted_by: Granted by
+        granted_line: granted on %{date} by %{by}
+        last_error: 'Last error: %{error}'
+        lead: Who may link an X account (beta testers), and the state of each linked bridge.
+        no_access: This account has no X bridge access.
+        no_such_account: No local account “%{username}”.
+        not_linked: not linked
+        not_linked_yet: Access granted, but no X account linked yet.
+        premium: X Premium account (no truncation)
+        protected: Protected X account (imports are followers-only)
+        receive_daily_cap: Daily import cap
+        revoke_access: Revoke bridge access
+        revoke_access_confirm: Revoke this account's bridge access? The X connection (if any) is unlinked and its tokens revoked.
+        search_placeholder: Search by username
+        search_submit: Search
+        send_daily_cap: Daily send cap
+        state: State
+        state_active: active (send %{send} · receive %{receive})
+        state_error: error
+        state_label: 'State: %{state}'
+        state_revoked: revoked on the X side
+        state_unlinked: awaiting link
+        title: X bridge
+        today: 'Today: %{sent}/%{send_cap} sent · %{received}/%{receive_cap} imported'
+        unlink: Unlink the X account (keep access)
+        unlink_confirm: Unlink this X account? Tokens are revoked; the tester can re-link without a new grant.
+        unlinked: X account unlinked.
+        updated: Connection updated.
+        username_placeholder: Username (e.g. alice)
+        x_account: X account
       account_reviews:
         analysis:
           pending: Request saved at %{time}, waiting for the next pass

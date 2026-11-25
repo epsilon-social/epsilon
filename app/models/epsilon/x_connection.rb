@@ -36,6 +36,7 @@ module Epsilon
     enum :status, { active: 0, revoked: 1, error: 2 }, prefix: true
 
     validates :x_user_id, presence: true, uniqueness: true
+    validates :send_daily_cap, :receive_daily_cap, numericality: { only_integer: true, in: 0..1000 }
 
     # Suspended (banned) accounts are excluded from both directions: sending
     # is naturally dead (they cannot post), but without this guard the
