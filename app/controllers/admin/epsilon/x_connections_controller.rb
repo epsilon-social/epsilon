@@ -36,6 +36,19 @@ module Admin
         end
       end
 
+      # Admin-tunable circuit breaker: the global cap must grow with the
+      # user base without a redeploy.
+      def update_cap
+        authorize :epsilon_x_connection, :update?
+
+        cap = ::Epsilon::XSetting.update_global_daily_ops_cap!(params[:global_daily_ops_cap])
+        Rails.logger.info("[EPSILON X] Admin @#{current_account.username} set the global daily ops cap to #{cap}")
+
+        redirect_to costs_admin_epsilon_x_connections_path, notice: t('admin.epsilon.x_connections.costs.cap_updated', cap: cap)
+      rescue ArgumentError
+        redirect_to costs_admin_epsilon_x_connections_path, flash: { error: t('admin.epsilon.x_connections.costs.cap_invalid') }
+      end
+
       def show
         authorize :epsilon_x_connection, :show?
         set_account_and_grant
@@ -124,7 +137,7 @@ module Admin
 
         today_row  = ::Epsilon::XOperationRollup.where(day: today).select(Arel.sql(SUMS_SQL)).take
         @today_ops = ::Epsilon::XOperationRollup::TARIFFS_USD.keys.sum { |field| today_row[field].to_i }
-        @global_cap = ::Epsilon::X::Budget::GLOBAL_DAILY_OPS_CAP
+        @global_cap = ::Epsilon::XSetting.global_daily_ops_cap
 
         @testers_invited = ::Epsilon::XAccessGrant.count
         @testers_linked  = ::Epsilon::XConnection.count

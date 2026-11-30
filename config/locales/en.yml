@@ -34,7 +34,9 @@ en:
         account: Account
         connection_heading: 'Linked X account: @%{handle}'
         costs:
-          back: Back to testers
+          back: Back to users
+          cap_invalid: Invalid circuit-breaker value.
+          cap_updated: 'Global circuit breaker set to %{cap} operations/day.'
           lead: Billed X operations and computed costs, from our own daily ledger (tariffs applied at display time).
           link_share: Posts with link
           link_share_hint: Billed $0.20 instead of $0.015 — the chapter-3 pricing variable.
@@ -42,7 +44,7 @@ en:
           projection: 'Projected end of month: %{amount}'
           reads_gauge: Reads this month
           reads_gauge_hint: 'Pay-per-use allowance: %{cap} reads/month.'
-          testers: Testers linked/invited
+          testers: Users linked/invited
           testers_hint: '%{active} active this month'
           title: Costs
           today: Operations today
@@ -51,7 +53,7 @@ en:
         details: Details
         empty: No bridge access granted yet.
         grant: Grant access
-        grant_heading: Grant access to a tester
+        grant_heading: Grant access to a user
         grant_hint: The account immediately gets the “Linked accounts” page in its settings and can link its X account.
         grant_to: Grant bridge access to @%{username}
         granted: Bridge access granted to @%{username}.
@@ -59,7 +61,7 @@ en:
         granted_by: Granted by
         granted_line: granted on %{date} by %{by}
         last_error: 'Last error: %{error}'
-        lead: Who may link an X account (beta testers), and the state of each linked bridge.
+        lead: Who may link an X account, and the state of each linked bridge.
         no_access: This account has no X bridge access.
         no_such_account: No local account “%{username}”.
         not_linked: not linked
@@ -81,7 +83,7 @@ en:
         title: X bridge
         today: 'Today: %{sent}/%{send_cap} sent · %{received}/%{receive_cap} imported'
         unlink: Unlink the X account (keep access)
-        unlink_confirm: Unlink this X account? Tokens are revoked; the tester can re-link without a new grant.
+        unlink_confirm: Unlink this X account? Tokens are revoked; the user can re-link without a new grant.
         unlinked: X account unlinked.
         updated: Connection updated.
         username_placeholder: Username (e.g. alice)

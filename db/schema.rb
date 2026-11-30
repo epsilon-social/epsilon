@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_153947) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_182355) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -901,6 +901,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_153947) do
     t.index ["direction", "status_id"], name: "index_epsilon_x_post_links_on_direction_and_status_id", unique: true, where: "(status_id IS NOT NULL)"
     t.index ["direction", "tweet_id"], name: "index_epsilon_x_post_links_on_direction_and_tweet_id", unique: true
     t.index ["epsilon_x_connection_id"], name: "index_epsilon_x_post_links_on_epsilon_x_connection_id"
+  end
+
+  create_table "epsilon_x_settings", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "key", null: false
+    t.datetime "updated_at", null: false
+    t.text "value"
+    t.index ["key"], name: "index_epsilon_x_settings_on_key", unique: true
   end
 
   create_table "fasp_backfill_requests", force: :cascade do |t|

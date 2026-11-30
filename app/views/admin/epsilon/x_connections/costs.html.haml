@@ -19,6 +19,9 @@
       %h4= t('admin.epsilon.x_connections.costs.today')
       %strong.epsilon-xadmin-stat__value #{@today_ops}/#{@global_cap}
       %span.epsilon-xadmin-stat__hint= t('admin.epsilon.x_connections.costs.today_hint')
+      = form_tag update_cap_admin_epsilon_x_connections_path, method: :patch, class: 'epsilon-xadmin-stat__form' do
+        = number_field_tag :global_daily_ops_cap, @global_cap, min: 1, step: 1
+        %button.button.button--muted= t('generic.save_changes')
 
     .epsilon-xadmin-card.epsilon-xadmin-stat
       %h4= t('admin.epsilon.x_connections.costs.link_share')

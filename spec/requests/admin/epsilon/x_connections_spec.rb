@@ -189,6 +189,32 @@ RSpec.describe 'Admin X bridge (access grants & connections)' do
     end
   end
 
+  describe 'PATCH /admin/epsilon/x_connections/update_cap' do
+    it 'updates the circuit breaker and the budget honors it immediately' do
+      patch update_cap_admin_epsilon_x_connections_path, params: { global_daily_ops_cap: 500 }
+
+      expect(response).to redirect_to(costs_admin_epsilon_x_connections_path)
+      expect(Epsilon::XSetting.global_daily_ops_cap).to eq 500
+      expect(Epsilon::X::Budget.new.global_cap).to eq 500
+    end
+
+    it 'rejects invalid values' do
+      patch update_cap_admin_epsilon_x_connections_path, params: { global_daily_ops_cap: 0 }
+
+      expect(flash[:error]).to be_present
+      expect(Epsilon::XSetting.where(key: Epsilon::XSetting::GLOBAL_CAP_KEY)).to_not exist
+    end
+
+    it 'is forbidden for non-staff' do
+      sign_in Fabricate(:user)
+
+      patch update_cap_admin_epsilon_x_connections_path, params: { global_daily_ops_cap: 500 }
+
+      expect(response).to have_http_status(403)
+      expect(Epsilon::XSetting.where(key: Epsilon::XSetting::GLOBAL_CAP_KEY)).to_not exist
+    end
+  end
+
   describe 'DELETE /admin/epsilon/x_connections/:account_id' do
     it 'revokes everything: connection and grant' do
       account = Fabricate(:account)

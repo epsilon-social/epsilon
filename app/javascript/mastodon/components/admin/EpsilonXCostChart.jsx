@@ -14,7 +14,7 @@ const messages = defineMessages({
   periodAll: { id: 'epsilon.x_costs.period_all', defaultMessage: 'All' },
   metricCost: { id: 'epsilon.x_costs.metric_cost', defaultMessage: 'Cost ($)' },
   metricOperations: { id: 'epsilon.x_costs.metric_operations', defaultMessage: 'Operations' },
-  searchPlaceholder: { id: 'epsilon.x_costs.search_placeholder', defaultMessage: 'Filter by tester username…' },
+  searchPlaceholder: { id: 'epsilon.x_costs.search_placeholder', defaultMessage: 'Filter by user…' },
   empty: { id: 'epsilon.x_costs.empty', defaultMessage: 'No activity on this period.' },
   sent: { id: 'epsilon.x_costs.tooltip_sent', defaultMessage: 'Sent' },
   withLink: { id: 'epsilon.x_costs.tooltip_with_link', defaultMessage: 'with link' },

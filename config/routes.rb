@@ -288,6 +288,7 @@ Rails.application.routes.draw do
       resources :x_connections, only: [:index, :show, :create, :update, :destroy] do
         collection do
           get :costs
+          patch :update_cap
         end
 
         member do

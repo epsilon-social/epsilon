@@ -200,6 +200,33 @@
     font-size: 13px;
     color: var(--eps-text-secondary);
   }
+
+  &__form {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 10px;
+
+    input[type='number'] {
+      width: 110px;
+      padding: 6px 12px;
+      font-size: 13px;
+      color: var(--eps-text-primary);
+      background: var(--eps-surface-solid);
+      border: 1px solid var(--eps-border);
+      border-radius: var(--eps-radius-pill);
+
+      &:focus {
+        border-color: var(--eps-border-hover);
+        outline: none;
+      }
+    }
+
+    .button {
+      padding: 6px 14px;
+      font-size: 13px;
+    }
+  }
 }
 
 .epsilon-xadmin-card--chart {

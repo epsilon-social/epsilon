@@ -55,7 +55,7 @@ namespace :epsilon do
       budget = Epsilon::X::Budget.new
 
       puts "Bridge enabled: #{Epsilon::X.enabled?}"
-      puts "Global ops cap: #{Epsilon::X::Budget::GLOBAL_DAILY_OPS_CAP}/day"
+      puts "Global ops cap: #{Epsilon::XSetting.global_daily_ops_cap}/day"
       puts
 
       Epsilon::XConnection.find_each do |connection|

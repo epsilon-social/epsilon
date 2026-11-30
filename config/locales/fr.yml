@@ -34,7 +34,9 @@ fr:
         account: Compte
         connection_heading: 'Compte X lié : @%{handle}'
         costs:
-          back: Retour aux testeurs
+          back: Retour aux utilisateurs
+          cap_invalid: Valeur de coupe-circuit invalide.
+          cap_updated: 'Coupe-circuit global réglé à %{cap} opérations/jour.'
           lead: Opérations X facturées et coûts calculés, depuis notre registre quotidien (tarifs appliqués à l'affichage).
           link_share: Posts avec lien
           link_share_hint: Facturés 0,20 $ au lieu de 0,015 $ — la variable du pricing chapitre 3.
@@ -42,7 +44,7 @@ fr:
           projection: 'Projection fin de mois : %{amount}'
           reads_gauge: Lectures ce mois
           reads_gauge_hint: 'Plafond pay-per-use : %{cap} lectures/mois.'
-          testers: Testeurs liés/invités
+          testers: Utilisateurs liés/invités
           testers_hint: '%{active} actifs ce mois'
           title: Coûts
           today: Opérations aujourd'hui
@@ -51,7 +53,7 @@ fr:
         details: Détails
         empty: Aucun accès au pont accordé pour le moment.
         grant: Accorder l'accès
-        grant_heading: Accorder l'accès à un testeur
+        grant_heading: Accorder l'accès à un utilisateur
         grant_hint: Le compte voit immédiatement la page « Comptes liés » dans ses paramètres et peut lier son compte X.
         grant_to: Accorder l'accès au pont à @%{username}
         granted: Accès au pont accordé à @%{username}.
@@ -59,7 +61,7 @@ fr:
         granted_by: Accordé par
         granted_line: accordé le %{date} par %{by}
         last_error: 'Dernière erreur : %{error}'
-        lead: Qui peut lier un compte X (testeurs de la beta), et l'état de chaque pont lié.
+        lead: Qui peut lier un compte X, et l'état de chaque pont lié.
         no_access: Ce compte n'a pas accès au pont X.
         no_such_account: Aucun compte local « %{username} ».
         not_linked: non lié

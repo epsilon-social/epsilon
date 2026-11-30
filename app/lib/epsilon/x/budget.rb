@@ -8,15 +8,19 @@ module Epsilon
     class Budget
       include Redisable
 
-      GLOBAL_DAILY_OPS_CAP = ENV.fetch('EPSILON_X_DAILY_OPS_CAP', 100).to_i
       KEY_TTL = 2.days.seconds.to_i
 
+      # Admin-tunable circuit breaker (epsilon_x_settings), env as fallback.
+      def global_cap
+        ::Epsilon::XSetting.global_daily_ops_cap
+      end
+
       def over_global_cap?
-        current(global_key) >= GLOBAL_DAILY_OPS_CAP
+        current(global_key) >= global_cap
       end
 
       def near_global_cap?
-        current(global_key) >= (GLOBAL_DAILY_OPS_CAP * 0.8).floor
+        current(global_key) >= (global_cap * 0.8).floor
       end
 
       def sent_today(connection)
