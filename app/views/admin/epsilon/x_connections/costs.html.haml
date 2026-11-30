@@ -1,0 +1,43 @@
+- content_for :page_title do
+  = t('admin.epsilon.x_connections.costs.title')
+
+.epsilon-xadmin
+  %p.epsilon-xadmin__lead= t('admin.epsilon.x_connections.costs.lead')
+
+  .epsilon-xadmin-stats
+    .epsilon-xadmin-card.epsilon-xadmin-stat
+      %h4= t('admin.epsilon.x_connections.costs.month_cost')
+      %strong.epsilon-xadmin-stat__value= number_to_currency(@month_cost, unit: '$', precision: 2)
+      %span.epsilon-xadmin-stat__hint= t('admin.epsilon.x_connections.costs.projection', amount: number_to_currency(@month_projection, unit: '$', precision: 2))
+
+    .epsilon-xadmin-card.epsilon-xadmin-stat
+      %h4= t('admin.epsilon.x_connections.costs.testers')
+      %strong.epsilon-xadmin-stat__value #{@testers_linked}/#{@testers_invited}
+      %span.epsilon-xadmin-stat__hint= t('admin.epsilon.x_connections.costs.testers_hint', active: @testers_active)
+
+    .epsilon-xadmin-card.epsilon-xadmin-stat
+      %h4= t('admin.epsilon.x_connections.costs.today')
+      %strong.epsilon-xadmin-stat__value #{@today_ops}/#{@global_cap}
+      %span.epsilon-xadmin-stat__hint= t('admin.epsilon.x_connections.costs.today_hint')
+
+    .epsilon-xadmin-card.epsilon-xadmin-stat
+      %h4= t('admin.epsilon.x_connections.costs.link_share')
+      %strong.epsilon-xadmin-stat__value= @link_share.nil? ? '—' : "#{@link_share}%"
+      %span.epsilon-xadmin-stat__hint= t('admin.epsilon.x_connections.costs.link_share_hint')
+
+    .epsilon-xadmin-card.epsilon-xadmin-stat
+      %h4= t('admin.epsilon.x_connections.costs.reads_gauge')
+      %strong.epsilon-xadmin-stat__value= number_with_delimiter(@month_reads)
+      %span.epsilon-xadmin-stat__hint= t('admin.epsilon.x_connections.costs.reads_gauge_hint', cap: number_with_delimiter(@read_cap))
+
+    - if @top_spender.present?
+      .epsilon-xadmin-card.epsilon-xadmin-stat
+        %h4= t('admin.epsilon.x_connections.costs.top_spender')
+        %strong.epsilon-xadmin-stat__value @#{@top_spender[:username]}
+        %span.epsilon-xadmin-stat__hint= number_to_currency(@top_spender[:cost], unit: '$', precision: 2)
+
+  .epsilon-xadmin-card.epsilon-xadmin-card--chart
+    = react_admin_component :epsilon_x_cost_chart, src: costs_admin_epsilon_x_connections_path(format: :json)
+
+  %p
+    = link_to t('admin.epsilon.x_connections.costs.back'), admin_epsilon_x_connections_path, class: 'button button--muted'

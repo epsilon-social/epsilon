@@ -33,6 +33,21 @@ en:
         access_revoked: Bridge access of @%{username} revoked.
         account: Account
         connection_heading: 'Linked X account: @%{handle}'
+        costs:
+          back: Back to testers
+          lead: Billed X operations and computed costs, from our own daily ledger (tariffs applied at display time).
+          link_share: Posts with link
+          link_share_hint: Billed $0.20 instead of $0.015 — the chapter-3 pricing variable.
+          month_cost: Cost this month
+          projection: 'Projected end of month: %{amount}'
+          reads_gauge: Reads this month
+          reads_gauge_hint: 'Pay-per-use allowance: %{cap} reads/month.'
+          testers: Testers linked/invited
+          testers_hint: '%{active} active this month'
+          title: Costs
+          today: Operations today
+          today_hint: Against the global daily circuit breaker.
+          top_spender: Top spender (month)
         details: Details
         empty: No bridge access granted yet.
         grant: Grant access

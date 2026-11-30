@@ -286,6 +286,10 @@ Rails.application.routes.draw do
       # ==========================================
       # EPSILON : X BRIDGE — tester access grants & linked connections (:id = account id)
       resources :x_connections, only: [:index, :show, :create, :update, :destroy] do
+        collection do
+          get :costs
+        end
+
         member do
           delete :unlink
         end

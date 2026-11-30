@@ -141,6 +141,54 @@ RSpec.describe 'Admin X bridge (access grants & connections)' do
     end
   end
 
+  describe 'GET /admin/epsilon/x_connections/costs' do
+    let(:connection) { Fabricate('Epsilon::XConnection', account: Fabricate(:account, username: 'spender')) }
+
+    before do
+      Fabricate('Epsilon::XAccessGrant', account: connection.account)
+      Epsilon::XOperationRollup.create!(connection: connection, day: Time.zone.today, sent_plain: 4, sent_with_link: 2, received: 10)
+      Epsilon::XOperationRollup.create!(connection: connection, day: 2.days.ago.to_date, sent_plain: 1, received: 5)
+    end
+
+    it 'renders the overview boxes' do
+      get costs_admin_epsilon_x_connections_path
+
+      expect(response).to have_http_status(200)
+      expect(response.body).to include 'Cost this month'
+      expect(response.body).to include 'spender'
+    end
+
+    it 'serves the series as JSON with computed costs and filled gaps' do
+      get costs_admin_epsilon_x_connections_path(format: :json), params: { period: '7d' }
+
+      payload = response.parsed_body
+      expect(payload['granularity']).to eq 'day'
+      expect(payload['points'].size).to eq 7
+
+      today = payload['points'].last
+      expect(today['sent_with_link']).to eq 2
+      expect(today['cost']).to be_within(0.0001).of((4 * 0.015) + (2 * 0.20) + (10 * 0.005))
+      expect(payload['points'][2]['operations']).to eq 0
+    end
+
+    it 'filters the series by tester username' do
+      other = Fabricate('Epsilon::XConnection')
+      Epsilon::XOperationRollup.create!(connection: other, day: Time.zone.today, sent_plain: 50)
+
+      get costs_admin_epsilon_x_connections_path(format: :json), params: { period: '7d', username: '@spender' }
+
+      expect(response.parsed_body['points'].last['sent_plain']).to eq 4
+    end
+
+    it 'is forbidden for non-staff' do
+      sign_in Fabricate(:user)
+
+      get costs_admin_epsilon_x_connections_path
+
+      expect(response).to have_http_status(403)
+    end
+  end
+
   describe 'DELETE /admin/epsilon/x_connections/:account_id' do
     it 'revokes everything: connection and grant' do
       account = Fabricate(:account)

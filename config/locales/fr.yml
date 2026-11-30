@@ -33,6 +33,21 @@ fr:
         access_revoked: Accès au pont de @%{username} révoqué.
         account: Compte
         connection_heading: 'Compte X lié : @%{handle}'
+        costs:
+          back: Retour aux testeurs
+          lead: Opérations X facturées et coûts calculés, depuis notre registre quotidien (tarifs appliqués à l'affichage).
+          link_share: Posts avec lien
+          link_share_hint: Facturés 0,20 $ au lieu de 0,015 $ — la variable du pricing chapitre 3.
+          month_cost: Coût du mois
+          projection: 'Projection fin de mois : %{amount}'
+          reads_gauge: Lectures ce mois
+          reads_gauge_hint: 'Plafond pay-per-use : %{cap} lectures/mois.'
+          testers: Testeurs liés/invités
+          testers_hint: '%{active} actifs ce mois'
+          title: Coûts
+          today: Opérations aujourd'hui
+          today_hint: Face au coupe-circuit global quotidien.
+          top_spender: Plus gros poste (mois)
         details: Détails
         empty: Aucun accès au pont accordé pour le moment.
         grant: Accorder l'accès

@@ -2,7 +2,9 @@
   = t('admin.epsilon.x_connections.title')
 
 .epsilon-xadmin
-  %p.epsilon-xadmin__lead= t('admin.epsilon.x_connections.lead')
+  %p.epsilon-xadmin__lead
+    = t('admin.epsilon.x_connections.lead')
+    = link_to t('admin.epsilon.x_connections.costs.title'), costs_admin_epsilon_x_connections_path, class: 'button button--muted'
 
   .epsilon-xadmin-card.epsilon-xadmin-card--grant
     %h4= t('admin.epsilon.x_connections.grant_heading')
