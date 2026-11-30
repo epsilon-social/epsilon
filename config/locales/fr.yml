@@ -2789,6 +2789,25 @@ fr:
     otp_required: Pour utiliser les clés de sécurité, veuillez d'abord activer l'authentification à deux facteurs.
     registered_on: Inscrit le %{date}
   epsilon:
+      linkedin_connections:
+        already_linked: Ce compte LinkedIn est déjà lié à un autre compte Epsilon.
+        broken: L'autorisation LinkedIn n'est plus valide (les jetons durent ~60 jours). Reliez votre compte.
+        denied: L'autorisation LinkedIn a été refusée.
+        exchange_failed: La liaison avec LinkedIn a échoué. Réessayez.
+        heading: LinkedIn
+        link: Lier mon compte LinkedIn
+        linked: 'Compte LinkedIn lié : %{name}'
+        linked_as: 'Compte lié : %{name}'
+        not_linked: Aucun compte LinkedIn n'est lié pour le moment.
+        receive_pending: L'import de vos posts LinkedIn vers Epsilon arrive (en attente de validation LinkedIn).
+        relink: Relier le compte
+        send_hint: Posts publics originaux uniquement — réponses, boosts, citations et posts sensibles restent sur Epsilon. Les posts jusqu'à 3 000 caractères passent entiers.
+        send_label: Publier mes posts Epsilon sur LinkedIn
+        state_mismatch: Échec de la vérification de sécurité. Réessayez.
+        unlink: Délier ce compte LinkedIn
+        unlink_confirm: Délier ce compte LinkedIn ? La publication s'arrête immédiatement ; le contenu déjà publié reste.
+        unlinked: Compte LinkedIn délié.
+        updated: Préférences LinkedIn enregistrées.
       x_connections:
         already_linked: Ce compte X est déjà lié à un autre compte Epsilon.
         broken: L'autorisation X n'est plus valide. Reliez votre compte.

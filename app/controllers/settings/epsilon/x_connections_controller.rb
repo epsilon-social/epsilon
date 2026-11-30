@@ -10,6 +10,8 @@ class Settings::Epsilon::XConnectionsController < Settings::BaseController
   before_action :require_allowed!
 
   def show
+    @linkedin_connection = ::Epsilon::LinkedinConnection.find_by(account: current_account) if ::Epsilon::Linkedin.enabled?
+
     @connection = ::Epsilon::XConnection.find_by(account: current_account)
     return if @connection.nil?
 
@@ -72,8 +74,10 @@ class Settings::Epsilon::XConnectionsController < Settings::BaseController
 
   private
 
+  # The "Linked accounts" page hosts every bridge: open if ANY of them is
+  # enabled and granted.
   def require_allowed!
-    not_found unless ::Epsilon::X.allowed_account?(current_account)
+    not_found unless ::Epsilon::X.allowed_account?(current_account) || ::Epsilon::Linkedin.allowed_account?(current_account)
   end
 
   def link!(payload, me_payload)

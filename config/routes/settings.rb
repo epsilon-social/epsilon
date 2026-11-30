@@ -79,5 +79,8 @@ namespace :settings do
   resource :x_connection, only: [:show, :new, :update, :destroy], controller: 'epsilon/x_connections' do
     get :callback
   end
+  resource :linkedin_connection, only: [:new, :update, :destroy], controller: 'epsilon/linkedin_connections' do
+    get :callback
+  end
   # ==========================================
 end

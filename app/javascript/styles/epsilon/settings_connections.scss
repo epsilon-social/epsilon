@@ -75,12 +75,16 @@
     flex: 0 0 auto;
   }
 
-  // Linked: the tile drops the grey and takes the X brand (black tile,
-  // white glyph) — identical in both themes, the ring keeps it separated.
+  // Linked: the tile drops the grey and takes the network's brand color —
+  // identical in both themes, the ring keeps it separated.
   &--linked &__icon {
     color: #fff;
-    background: #000;
+    background: #000; // X
     border-color: transparent;
+  }
+
+  &--linked &__icon--linkedin {
+    background: #0a66c2; // LinkedIn brand blue
   }
 }
 

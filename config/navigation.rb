@@ -19,7 +19,7 @@ SimpleNavigation::Configuration.run do |navigation|
 
     # ==========================================
     # EPSILON : X BRIDGE — linked external accounts (allowlist-gated beta; LinkedIn & co will join this page)
-    n.item :epsilon_x_connection, safe_join([material_symbol('link'), t('epsilon.x_connections.title')]), settings_x_connection_path, if: -> { current_user.functional? && !self_destruct && Epsilon::X.allowed_account?(current_user.account) }, highlights_on: %r{/settings/x_connection}
+    n.item :epsilon_x_connection, safe_join([material_symbol('link'), t('epsilon.x_connections.title')]), settings_x_connection_path, if: -> { current_user.functional? && !self_destruct && (Epsilon::X.allowed_account?(current_user.account) || Epsilon::Linkedin.allowed_account?(current_user.account)) }, highlights_on: %r{/settings/x_connection|/settings/linkedin_connection}
     # ==========================================
 
     n.item :preferences, safe_join([material_symbol('settings'), t('settings.preferences')]), settings_preferences_path, if: -> { current_user.functional? && !self_destruct } do |s|

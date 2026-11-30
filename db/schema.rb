@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_174216) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_114508) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -693,6 +693,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_174216) do
     t.string "languages", array: true
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_epsilon_feed_language_preferences_on_account_id", unique: true
+  end
+
+  create_table "epsilon_linkedin_connections", force: :cascade do |t|
+    t.text "access_token"
+    t.bigint "account_id", null: false
+    t.datetime "created_at", null: false
+    t.text "last_error"
+    t.string "linkedin_member_id", null: false
+    t.string "linkedin_name", default: "", null: false
+    t.integer "send_daily_cap", default: 10, null: false
+    t.boolean "send_enabled", default: false, null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "token_expires_at"
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_epsilon_linkedin_connections_on_account_id", unique: true
+    t.index ["linkedin_member_id"], name: "index_epsilon_linkedin_connections_on_linkedin_member_id", unique: true
+  end
+
+  create_table "epsilon_linkedin_post_links", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "direction", null: false
+    t.bigint "epsilon_linkedin_connection_id", null: false
+    t.string "linkedin_post_urn", null: false
+    t.bigint "status_id"
+    t.datetime "updated_at", null: false
+    t.index ["direction", "linkedin_post_urn"], name: "index_epsilon_linkedin_post_links_on_direction_and_urn", unique: true
+    t.index ["direction", "status_id"], name: "index_epsilon_linkedin_post_links_on_direction_and_status", unique: true, where: "(status_id IS NOT NULL)"
+    t.index ["epsilon_linkedin_connection_id"], name: "index_epsilon_linkedin_post_links_on_connection"
   end
 
   create_table "epsilon_live_invitations", force: :cascade do |t|
@@ -1932,6 +1960,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_174216) do
   add_foreign_key "epsilon_curated_feed_items", "statuses", on_delete: :cascade
   add_foreign_key "epsilon_curated_feeds", "epsilon_curated_feeds", column: "parent_id", on_delete: :cascade
   add_foreign_key "epsilon_feed_language_preferences", "accounts", on_delete: :cascade
+  add_foreign_key "epsilon_linkedin_connections", "accounts", on_delete: :cascade
+  add_foreign_key "epsilon_linkedin_post_links", "epsilon_linkedin_connections", on_delete: :cascade
+  add_foreign_key "epsilon_linkedin_post_links", "statuses", on_delete: :nullify
   add_foreign_key "epsilon_live_questions", "accounts"
   add_foreign_key "epsilon_live_questions", "live_sessions"
   add_foreign_key "epsilon_phone_verifications", "users"
