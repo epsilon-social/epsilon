@@ -200,6 +200,7 @@ module Epsilon
       # the send-side truncation and follows handle renames.
       def refresh_profile!
         @connection.refresh_profile!(@connection.client.me)
+        ::Epsilon::XOperationRollup.track!(@connection.id, :profile_reads)
       rescue Client::ApiError => e
         Rails.logger.warn("[EPSILON X] Profile refresh failed for ##{@connection.id}: #{e.message}")
       end

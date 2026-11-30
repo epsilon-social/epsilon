@@ -20,11 +20,20 @@ RSpec.describe Epsilon::X::SendWorker do
   end
 
   describe '#perform' do
-    it 'sends an eligible public status and records the sent link' do
+    it 'sends an eligible public status, records the sent link and the daily rollup' do
       worker.perform(status.id)
 
       expect(client).to have_received(:create_tweet).with(text: 'Bonjour X', media_ids: [], poll: nil)
       expect(Epsilon::XPostLink.where(direction: :sent, status_id: status.id, tweet_id: 123_456_789)).to exist
+      expect(Epsilon::XOperationRollup.find_by(epsilon_x_connection_id: connection.id, day: Time.zone.today)).to have_attributes(sent_plain: 1, sent_with_link: 0)
+    end
+
+    it 'rolls up link-carrying posts separately (they cost 13x more)' do
+      with_link = Fabricate(:status, account: account, text: 'Lire https://example.com/article')
+
+      worker.perform(with_link.id)
+
+      expect(Epsilon::XOperationRollup.find_by(epsilon_x_connection_id: connection.id, day: Time.zone.today)).to have_attributes(sent_plain: 0, sent_with_link: 1)
     end
 
     it 'does nothing when the bridge is disabled' do

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_114508) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_153947) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -876,6 +876,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_114508) do
     t.string "x_verified_type", default: "", null: false
     t.index ["account_id"], name: "index_epsilon_x_connections_on_account_id", unique: true
     t.index ["x_user_id"], name: "index_epsilon_x_connections_on_x_user_id", unique: true
+  end
+
+  create_table "epsilon_x_operation_rollups", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.date "day", null: false
+    t.bigint "epsilon_x_connection_id", null: false
+    t.integer "profile_reads", default: 0, null: false
+    t.integer "received", default: 0, null: false
+    t.integer "sent_plain", default: 0, null: false
+    t.integer "sent_with_link", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["day"], name: "index_epsilon_x_operation_rollups_on_day"
+    t.index ["epsilon_x_connection_id", "day"], name: "index_epsilon_x_operation_rollups_on_connection_and_day", unique: true
   end
 
   create_table "epsilon_x_post_links", force: :cascade do |t|
@@ -1969,6 +1982,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_114508) do
   add_foreign_key "epsilon_x_access_grants", "accounts", column: "granted_by_account_id", on_delete: :nullify
   add_foreign_key "epsilon_x_access_grants", "accounts", on_delete: :cascade
   add_foreign_key "epsilon_x_connections", "accounts", on_delete: :cascade
+  add_foreign_key "epsilon_x_operation_rollups", "epsilon_x_connections", on_delete: :cascade
   add_foreign_key "epsilon_x_post_links", "epsilon_x_connections", on_delete: :cascade
   add_foreign_key "epsilon_x_post_links", "statuses", on_delete: :nullify
   add_foreign_key "fasp_backfill_requests", "fasp_providers"

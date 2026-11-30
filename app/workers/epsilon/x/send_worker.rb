@@ -86,7 +86,9 @@ module Epsilon
         tweet_id = response.dig('data', 'id')
 
         Epsilon::XPostLink.create!(connection: @connection, direction: :sent, status_id: status.id, tweet_id: tweet_id)
-        budget.track!(@connection, :sent)
+        # Posts carrying a URL are billed 0.20 $ instead of 0.015 $: the
+        # distinction feeds the cost dashboard (and chapter-3 pricing data).
+        budget.track!(@connection, :sent, with_link: text.match?(%r{https?://}))
 
         Rails.logger.info("[EPSILON X] Sent status ##{status.id} as tweet ##{tweet_id}")
       rescue Client::ApiError => e

@@ -108,6 +108,7 @@ class Settings::Epsilon::XConnectionsController < Settings::BaseController
     )
     connection.save!
     connection.refresh_profile!(me_payload)
+    ::Epsilon::XOperationRollup.track!(connection.id, :profile_reads)
 
     # Initialize the receive cursor NOW (seconds), not at the next 5-min poll:
     # people link then immediately tweet to test — a tweet posted in that

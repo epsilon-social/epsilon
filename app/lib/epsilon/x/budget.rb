@@ -27,18 +27,27 @@ module Epsilon
         current(connection_key(connection, :received))
       end
 
-      # Billed operations are tracked globally; per-connection counters feed
-      # the user-facing caps.
-      def track!(connection, direction, operations: 1)
+      # Billed operations are tracked globally (circuit breaker), per
+      # connection (user caps) — both in Redis, ephemeral — and in the
+      # persistent daily rollups that feed the cost dashboard.
+      def track!(connection, direction, operations: 1, with_link: false)
         redis.multi do |transaction|
           [global_key, connection_key(connection, direction)].each do |key|
             transaction.incrby(key, operations)
             transaction.expire(key, KEY_TTL)
           end
         end
+
+        ::Epsilon::XOperationRollup.track!(connection.id, rollup_field(direction, with_link), operations)
       end
 
       private
+
+      def rollup_field(direction, with_link)
+        return :received unless direction == :sent
+
+        with_link ? :sent_with_link : :sent_plain
+      end
 
       def current(key)
         redis.get(key).to_i
