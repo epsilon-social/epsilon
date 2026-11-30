@@ -7,8 +7,10 @@ module Epsilon
     # no billing concerns, only rate limits (150 posts/day/member).
     class Client
       API_BASE     = 'https://api.linkedin.com'
-      # Monthly-versioned REST API; versions stay valid ~1 year.
-      API_VERSION  = ENV.fetch('EPSILON_LINKEDIN_API_VERSION', '202506')
+      # Monthly-versioned REST API; versions stay valid ~1 year, so this
+      # default needs a yearly-ish bump (426 NONEXISTENT_VERSION = too old).
+      # Env-overridable for a hotfix without redeploy.
+      API_VERSION  = ENV.fetch('EPSILON_LINKEDIN_API_VERSION', '202610')
       OPEN_TIMEOUT = 10
       READ_TIMEOUT = 30
 
