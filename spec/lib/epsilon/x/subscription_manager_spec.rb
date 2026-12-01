@@ -30,6 +30,28 @@ RSpec.describe Epsilon::X::SubscriptionManager do
       expect(connection.webhook_subscribed_at).to_not be_nil
     end
 
+    it 'resolves the id from the list when the create response omits it (observed shape)' do
+      stub_request(:post, subscriptions_endpoint).to_return(status: 200, body: { data: { subscribed: true } }.to_json)
+      stub_request(:get, subscriptions_endpoint).to_return(
+        status: 200,
+        body: { data: [{ 'event_type' => 'post.create', 'filter' => { 'user_id' => '9333444' }, 'subscription_id' => 'sub-list-1' }] }.to_json
+      )
+
+      expect(subject.subscribe!(connection)).to be true
+      expect(connection.reload.x_subscription_id).to eq 'sub-list-1'
+    end
+
+    it 'self-heals when the create fails but the subscription already exists remotely' do
+      stub_request(:post, subscriptions_endpoint).to_return(status: 409, body: 'duplicate')
+      stub_request(:get, subscriptions_endpoint).to_return(
+        status: 200,
+        body: { data: [{ 'event_type' => 'post.create', 'filter' => { 'user_id' => '9333444' }, 'subscription_id' => 'sub-dup' }] }.to_json
+      )
+
+      expect(subject.subscribe!(connection)).to be true
+      expect(connection.reload.x_subscription_id).to eq 'sub-dup'
+    end
+
     it 'is a no-op when the connection is already subscribed' do
       connection.update!(x_subscription_id: 'sub-1')
 
@@ -44,8 +66,9 @@ RSpec.describe Epsilon::X::SubscriptionManager do
       expect(a_request(:post, subscriptions_endpoint)).to_not have_been_made
     end
 
-    it 'logs and returns false on an API error, without raising' do
+    it 'logs and returns false when both the create and the list lookup fail' do
       stub_request(:post, subscriptions_endpoint).to_return(status: 500, body: 'boom')
+      stub_request(:get, subscriptions_endpoint).to_return(status: 500, body: 'boom')
 
       expect(subject.subscribe!(connection)).to be false
       expect(connection.reload.x_subscription_id).to be_nil
