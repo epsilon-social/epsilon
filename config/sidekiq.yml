@@ -33,6 +33,11 @@
       interval: 30 minutes
       class: Epsilon::X::ReceivePollScheduler
       queue: scheduler
+    # EPSILON : LINKEDIN BRIDGE — daily revocation check (LinkedIn sends no webhook when a member revokes the app; free userinfo call)
+    epsilon_linkedin_health_check_scheduler:
+      interval: 24 hours
+      class: Epsilon::Linkedin::HealthCheckScheduler
+      queue: scheduler
     # EPSILON : AI MODERATION RETENTION — hard-deletes rejected statuses past their appeal window
     epsilon_rejected_content_purge_scheduler:
       interval: 1 day
