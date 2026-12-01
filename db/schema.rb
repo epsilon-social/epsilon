@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_203514) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_230147) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -726,7 +726,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_203514) do
     t.date "day", null: false
     t.integer "deletes", default: 0, null: false
     t.integer "edits", default: 0, null: false
-    t.bigint "epsilon_linkedin_connection_id", null: false
+    t.bigint "epsilon_linkedin_connection_id"
     t.integer "sent", default: 0, null: false
     t.datetime "updated_at", null: false
     t.index ["epsilon_linkedin_connection_id", "day"], name: "idx_epsilon_linkedin_rollups_connection_day", unique: true
@@ -898,7 +898,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_203514) do
     t.datetime "created_at", null: false
     t.date "day", null: false
     t.integer "deletes", default: 0, null: false
-    t.bigint "epsilon_x_connection_id", null: false
+    t.bigint "epsilon_x_connection_id"
     t.integer "profile_reads", default: 0, null: false
     t.integer "received", default: 0, null: false
     t.integer "sent_plain", default: 0, null: false
@@ -2002,14 +2002,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_203514) do
   add_foreign_key "epsilon_curated_feeds", "epsilon_curated_feeds", column: "parent_id", on_delete: :cascade
   add_foreign_key "epsilon_feed_language_preferences", "accounts", on_delete: :cascade
   add_foreign_key "epsilon_linkedin_connections", "accounts", on_delete: :cascade
-  add_foreign_key "epsilon_linkedin_operation_rollups", "epsilon_linkedin_connections"
+  add_foreign_key "epsilon_linkedin_operation_rollups", "epsilon_linkedin_connections", on_delete: :nullify
   add_foreign_key "epsilon_linkedin_post_links", "epsilon_linkedin_connections", on_delete: :cascade
   add_foreign_key "epsilon_linkedin_post_links", "statuses", on_delete: :nullify
   add_foreign_key "epsilon_live_questions", "accounts"
   add_foreign_key "epsilon_live_questions", "live_sessions"
   add_foreign_key "epsilon_phone_verifications", "users"
   add_foreign_key "epsilon_x_connections", "accounts", on_delete: :cascade
-  add_foreign_key "epsilon_x_operation_rollups", "epsilon_x_connections", on_delete: :cascade
+  add_foreign_key "epsilon_x_operation_rollups", "epsilon_x_connections", on_delete: :nullify
   add_foreign_key "epsilon_x_post_links", "epsilon_x_connections", on_delete: :cascade
   add_foreign_key "epsilon_x_post_links", "statuses", on_delete: :nullify
   add_foreign_key "fasp_backfill_requests", "fasp_providers"

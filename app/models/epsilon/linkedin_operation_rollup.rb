@@ -11,7 +11,7 @@
 #  sent                           :integer          default(0), not null
 #  created_at                     :datetime         not null
 #  updated_at                     :datetime         not null
-#  epsilon_linkedin_connection_id :bigint(8)        not null
+#  epsilon_linkedin_connection_id :bigint(8)
 #
 module Epsilon
   # LinkedIn twin of XOperationRollup — everything costs $0 (free API) but
@@ -22,7 +22,9 @@ module Epsilon
 
     FIELDS = %i(sent edits deletes).freeze
 
-    belongs_to :connection, class_name: 'Epsilon::LinkedinConnection', foreign_key: :epsilon_linkedin_connection_id, inverse_of: false
+    # optional: rows outlive their connection (nullified on unlink) so the
+    # monitored volumes keep their history.
+    belongs_to :connection, class_name: 'Epsilon::LinkedinConnection', foreign_key: :epsilon_linkedin_connection_id, inverse_of: false, optional: true
 
     validates :day, presence: true, uniqueness: { scope: :epsilon_linkedin_connection_id }
 

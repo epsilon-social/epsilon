@@ -29,4 +29,18 @@ RSpec.describe Epsilon::XOperationRollup do
       expect(rollup.cost_usd).to be_within(0.0001).of((10 * 0.015) + (2 * 0.20) + (20 * 0.005) + (1 * 0.01))
     end
   end
+
+  describe 'ledger persistence across unlink' do
+    it 'keeps the rows (nullified) when the connection is destroyed' do
+      connection = Fabricate('Epsilon::XConnection')
+      described_class.track!(connection.id, :sent_plain)
+
+      connection.destroy!
+
+      rollup = described_class.find_by(day: Time.zone.today)
+      expect(rollup).to be_present
+      expect(rollup.epsilon_x_connection_id).to be_nil
+      expect(rollup.sent_plain).to eq 1
+    end
+  end
 end

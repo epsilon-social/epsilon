@@ -14,13 +14,15 @@
 #  webhook_events          :integer          default(0), not null
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
-#  epsilon_x_connection_id :bigint(8)        not null
+#  epsilon_x_connection_id :bigint(8)
 #
 module Epsilon
   class XOperationRollup < ApplicationRecord
     self.table_name = 'epsilon_x_operation_rollups'
 
-    belongs_to :connection, class_name: 'Epsilon::XConnection', foreign_key: :epsilon_x_connection_id, inverse_of: false
+    # optional: rows outlive their connection (nullified on unlink) — the
+    # ledger must keep reconciling against the X invoice after departures.
+    belongs_to :connection, class_name: 'Epsilon::XConnection', foreign_key: :epsilon_x_connection_id, inverse_of: false, optional: true
 
     validates :day, presence: true, uniqueness: { scope: :epsilon_x_connection_id }
 
