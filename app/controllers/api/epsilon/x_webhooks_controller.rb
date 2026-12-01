@@ -57,7 +57,12 @@ class Api::Epsilon::XWebhooksController < Api::BaseController
     # Unknown ids simply match no connection: silent 200, no oracle for
     # scanners probing which accounts are linked.
     ::Epsilon::XConnection.receivable.where(x_user_id: user_ids).find_each do |connection|
-      ::Epsilon::X::ReceiveWorker.perform_async(connection.id)
+      # Measured on preprod (01/12): the event arrives seconds after the
+      # tweet, but user_tweets (search-index backed) does not expose a
+      # fresh tweet yet — an instant poll comes back empty. Delay the
+      # triggered poll past the index lag, with a free safety re-poll.
+      ::Epsilon::X::ReceiveWorker.perform_in(15.seconds, connection.id)
+      ::Epsilon::X::ReceiveWorker.perform_in(90.seconds, connection.id)
       triggered += 1
     end
 
