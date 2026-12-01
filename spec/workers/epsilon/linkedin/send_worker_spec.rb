@@ -21,8 +21,83 @@ RSpec.describe Epsilon::Linkedin::SendWorker do
     it 'publishes an eligible status and records the sent link' do
       worker.perform(status.id)
 
-      expect(client).to have_received(:create_post).with(author_urn: connection.member_urn, text: 'Bonjour LinkedIn')
+      expect(client).to have_received(:create_post)
+        .with(author_urn: connection.member_urn, text: 'Bonjour LinkedIn', visibility: 'PUBLIC', content: nil)
       expect(Epsilon::LinkedinPostLink.where(direction: :sent, status_id: status.id, linkedin_post_urn: 'urn:li:share:12345')).to exist
+    end
+
+    it 'sends followers-only statuses with CONNECTIONS visibility' do
+      followers_only = Fabricate(:status, account: account, text: 'Entre nous', visibility: :private)
+
+      worker.perform(followers_only.id)
+
+      expect(client).to have_received(:create_post).with(hash_including(visibility: 'CONNECTIONS'))
+    end
+
+    it 'still skips unlisted and direct statuses' do
+      unlisted = Fabricate(:status, account: account, visibility: :unlisted)
+
+      worker.perform(unlisted.id)
+
+      expect(client).to_not have_received(:create_post)
+    end
+
+    it 'converts an eligible poll into a real LinkedIn poll, rounded up' do
+      poll   = Fabricate(:poll, account: account, options: %w(Oui Non), expires_at: 2.days.from_now, multiple: false)
+      polled = Fabricate(:status, account: account, text: 'Votre avis ?', poll: poll)
+
+      worker.perform(polled.id)
+
+      expect(client).to have_received(:create_post).with(
+        hash_including(
+          text: 'Votre avis ?',
+          content: { poll: { question: 'Votre avis ?', options: [{ text: 'Oui' }, { text: 'Non' }], settings: { duration: 'THREE_DAYS' } } }
+        )
+      )
+    end
+
+    it 'falls back to hard text for a multiple-choice poll' do
+      poll   = Fabricate(:poll, account: account, options: %w(A B), expires_at: 2.days.from_now, multiple: true)
+      polled = Fabricate(:status, account: account, text: 'Choix multiples', poll: poll)
+
+      worker.perform(polled.id)
+
+      expect(client).to have_received(:create_post).with(hash_including(content: nil, text: include('· A')))
+    end
+
+    it 'sends a single image as media content with its alt text' do
+      with_image = Fabricate(:status, account: account, text: 'Photo !')
+      Fabricate(:media_attachment, account: account, status: with_image, type: :image, description: 'un chat')
+      stub_request(:get, /.+/).to_return(status: 200, body: 'binary')
+      allow(client).to receive(:upload_image).and_return('urn:li:image:IMG1')
+
+      worker.perform(with_image.id)
+
+      expect(client).to have_received(:create_post)
+        .with(hash_including(content: { media: { id: 'urn:li:image:IMG1', altText: 'un chat' } }))
+    end
+
+    it 'sends several images as multiImage content' do
+      with_images = Fabricate(:status, account: account, text: 'Album')
+      2.times { Fabricate(:media_attachment, account: account, status: with_images, type: :image) }
+      stub_request(:get, /.+/).to_return(status: 200, body: 'binary')
+      allow(client).to receive(:upload_image).and_return('urn:li:image:IMG1', 'urn:li:image:IMG2')
+
+      worker.perform(with_images.id)
+
+      expect(client).to have_received(:create_post).with(
+        hash_including(content: { multiImage: { images: [{ id: 'urn:li:image:IMG1' }, { id: 'urn:li:image:IMG2' }] } })
+      )
+    end
+
+    it 'degrades to text-only when every image upload fails' do
+      with_image = Fabricate(:status, account: account, text: 'Photo !')
+      Fabricate(:media_attachment, account: account, status: with_image, type: :image)
+      stub_request(:get, /.+/).to_return(status: 500, body: '')
+
+      worker.perform(with_image.id)
+
+      expect(client).to have_received(:create_post).with(hash_including(text: 'Photo !', content: nil))
     end
 
     it 'does nothing when the LinkedIn bridge is disabled' do

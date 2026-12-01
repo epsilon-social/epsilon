@@ -40,25 +40,52 @@ module Epsilon
       end
 
       # POST /rest/posts — returns the created post URN (x-restli-id header).
-      def create_post(author_urn:, text:)
-        response = http
-          .auth("Bearer #{@access_token}")
-          .headers('LinkedIn-Version' => API_VERSION, 'X-Restli-Protocol-Version' => '2.0.0')
-          .post("#{API_BASE}/rest/posts", json: {
-            author: author_urn,
-            commentary: text,
-            visibility: 'PUBLIC',
-            distribution: { feedDistribution: 'MAIN_FEED', targetEntities: [], thirdPartyDistributionChannels: [] },
-            lifecycleState: 'PUBLISHED',
-            isReshareDisabledByAuthor: false,
-          })
+      # content: optional content union ({ poll: … }, { media: … } or
+      # { multiImage: … }); visibility: PUBLIC or CONNECTIONS (1st degree).
+      def create_post(author_urn:, text:, visibility: 'PUBLIC', content: nil)
+        payload = {
+          author: author_urn,
+          commentary: text,
+          visibility: visibility,
+          distribution: { feedDistribution: 'MAIN_FEED', targetEntities: [], thirdPartyDistributionChannels: [] },
+          lifecycleState: 'PUBLISHED',
+          isReshareDisabledByAuthor: false,
+        }
+        payload[:content] = content if content.present?
+
+        response = http.auth("Bearer #{@access_token}").headers(rest_headers).post("#{API_BASE}/rest/posts", json: payload)
 
         raise ApiError.new(response.code, response.body.to_s) unless (200..299).cover?(response.code)
 
         response.headers['x-restli-id'].presence || response.headers['X-RestLi-Id'].presence
       end
 
+      # Images API, two-step: initializeUpload declares the asset and returns
+      # a pre-signed URL + the image URN; the binary is then PUT there. The
+      # URN is usable in post content once processing completes (LinkedIn
+      # accepts referencing it immediately).
+      def upload_image(io, owner_urn:)
+        init = http.auth("Bearer #{@access_token}").headers(rest_headers)
+          .post("#{API_BASE}/rest/images?action=initializeUpload", json: { initializeUploadRequest: { owner: owner_urn } })
+        data = parse!(init)
+
+        upload_url = data.dig('value', 'uploadUrl')
+        image_urn  = data.dig('value', 'image')
+        raise ApiError.new(init.code, 'initializeUpload returned no upload URL') if upload_url.blank? || image_urn.blank?
+
+        upload = HTTP.timeout(connect: OPEN_TIMEOUT, read: 120)
+          .auth("Bearer #{@access_token}")
+          .put(upload_url, body: io.read)
+        raise ApiError.new(upload.code, upload.body.to_s) unless (200..299).cover?(upload.code)
+
+        image_urn
+      end
+
       private
+
+      def rest_headers
+        { 'LinkedIn-Version' => API_VERSION, 'X-Restli-Protocol-Version' => '2.0.0' }
+      end
 
       def parse!(response)
         body = response.body.to_s

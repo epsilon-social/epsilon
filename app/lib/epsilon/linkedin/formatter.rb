@@ -24,9 +24,11 @@ module Epsilon
       RESERVED_PATTERN = Regexp.union(RESERVED)
 
       class << self
-        def post_text(status)
+        # include_poll: false when the worker sends a REAL LinkedIn poll —
+        # the hard-text block only renders for non-convertible polls.
+        def post_text(status, include_poll: true)
           text = status.text.to_s.strip
-          text = [text, poll_block(status)].compact_blank.join("\n\n")
+          text = [text, include_poll ? poll_block(status) : nil].compact_blank.join("\n\n")
 
           truncate(text, suffix_for(status))
         end
@@ -56,8 +58,8 @@ module Epsilon
           "#{kept.rstrip}#{escaped_suffix}"
         end
 
-        # LinkedIn polls are not creatable through the self-serve Posts API:
-        # rendered as hard text, same approach as the X fallback.
+        # Hard-text fallback for polls the Posts API cannot represent
+        # (multiple-choice, < 1 day left) — same approach as the X fallback.
         def poll_block(status)
           poll = status.preloadable_poll
           return nil if poll.nil?

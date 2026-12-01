@@ -2,12 +2,23 @@
 
 module Epsilon
   module Linkedin
-    # Crossposts one local status to the linked LinkedIn account. Same
-    # eligibility rules as the X bridge; text-only in v1 (images follow).
+    # Crossposts one local status to the linked LinkedIn account: text,
+    # real polls, 1-10 images, and followers-only → CONNECTIONS visibility.
     class SendWorker
       include Sidekiq::Worker
+      include RoutingHelper
 
       sidekiq_options queue: 'epsilon_x', retry: 3
+
+      # LinkedIn accepts up to 20 images; Epsilon posts cap at 10.
+      MAX_IMAGES = 10
+
+      # LinkedIn poll constraints (all verified on the versioned docs):
+      # fixed durations only — an Epsilon poll rounds UP to the nearest.
+      POLL_MAX_OPTIONS      = 4
+      POLL_MAX_OPTION_CHARS = 30
+      POLL_QUESTION_CHARS   = 140
+      POLL_DURATIONS        = [[1.day, 'ONE_DAY'], [3.days, 'THREE_DAYS'], [7.days, 'SEVEN_DAYS'], [14.days, 'FOURTEEN_DAYS']].freeze
 
       def perform(status_id)
         return unless Epsilon::Linkedin.enabled?
@@ -27,12 +38,19 @@ module Epsilon
 
       def eligible?(status)
         status.local? &&
-          status.public_visibility? &&
+          bridgeable_visibility?(status) &&
           !status.reblog? &&
           !status.reply? &&
           status.quote.nil? &&
           !status.sensitive? &&
           status.spoiler_text.blank?
+      end
+
+      # Followers-only maps to CONNECTIONS (1st degree network): stricter
+      # than Epsilon followers, so the imprecision always leaks toward FEWER
+      # people. Unlisted and direct stay unbridged.
+      def bridgeable_visibility?(status)
+        status.public_visibility? || status.private_visibility?
       end
 
       def already_bridged?(status)
@@ -56,10 +74,17 @@ module Epsilon
       end
 
       def deliver!(status)
-        text = Formatter.post_text(status)
-        return if text.blank?
+        poll_content = convertible_poll_content(status)
+        text         = Formatter.post_text(status, include_poll: poll_content.nil?)
+        content      = poll_content || image_content(status)
+        return if text.blank? && content.nil?
 
-        post_urn = @connection.client.create_post(author_urn: @connection.member_urn, text: text)
+        post_urn = @connection.client.create_post(
+          author_urn: @connection.member_urn,
+          text: text,
+          visibility: status.public_visibility? ? 'PUBLIC' : 'CONNECTIONS',
+          content: content
+        )
 
         ::Epsilon::LinkedinPostLink.create!(connection: @connection, direction: :sent, status_id: status.id, linkedin_post_urn: post_urn.to_s)
         budget.track_sent!(@connection)
@@ -69,6 +94,61 @@ module Epsilon
         handle_api_error(e, status)
       rescue ActiveRecord::RecordNotUnique
         # Concurrent/retried job already recorded the link.
+      end
+
+      # A single-choice Epsilon poll with >= 1 day left becomes a REAL
+      # LinkedIn poll, duration rounded UP to their fixed set. Otherwise nil
+      # and the formatter renders hard text. Votes are never synced (two
+      # independent ballots, same decision as the X bridge).
+      def convertible_poll_content(status)
+        poll = status.preloadable_poll
+        return nil if poll.nil? || poll.multiple? || poll.expires_at.nil?
+
+        remaining = poll.expires_at - Time.current
+        return nil if remaining < 1.day
+
+        options  = poll.options.map(&:to_s)
+        question = status.text.to_s.strip.truncate(POLL_QUESTION_CHARS, omission: '…')
+        return nil if question.blank?
+        return nil unless options.size.between?(2, POLL_MAX_OPTIONS)
+        return nil if options.any? { |option| option.length > POLL_MAX_OPTION_CHARS }
+
+        duration = POLL_DURATIONS.find { |limit, _| remaining <= limit }&.last || POLL_DURATIONS.last.last
+
+        { poll: { question: question, options: options.map { |option| { text: option } }, settings: { duration: duration } } }
+      end
+
+      # 1 image => content.media, 2-10 => content.multiImage. A failed
+      # upload degrades to the remaining images (or text-only) — fail-open,
+      # same philosophy as the X bridge.
+      def image_content(status)
+        uploaded = status.ordered_media_attachments.select(&:image?).first(MAX_IMAGES).filter_map do |attachment|
+          upload_attachment(attachment)
+        end
+
+        case uploaded.size
+        when 0 then nil
+        when 1 then { media: uploaded.first }
+        else { multiImage: { images: uploaded } }
+        end
+      end
+
+      def upload_attachment(attachment)
+        url      = full_asset_url(attachment.file.url(:original))
+        response = HTTP.timeout(connect: 10, read: 30).get(url)
+        raise Client::ApiError.new(response.code, 'media download failed') unless response.status.success?
+
+        urn = nil
+        Tempfile.create(binmode: true) do |file|
+          file.write(response.body.to_s)
+          file.rewind
+          urn = @connection.client.upload_image(file, owner_urn: @connection.member_urn)
+        end
+
+        { id: urn, altText: attachment.description.presence }.compact
+      rescue Client::ApiError, HTTP::Error => e
+        Rails.logger.warn("[EPSILON LINKEDIN] Image upload failed for attachment ##{attachment.id}: #{e.message}")
+        nil
       end
 
       def handle_api_error(error, status)
