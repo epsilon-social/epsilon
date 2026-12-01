@@ -59,10 +59,12 @@ class Api::Epsilon::XWebhooksController < Api::BaseController
     ::Epsilon::XConnection.receivable.where(x_user_id: user_ids).find_each do |connection|
       # Measured on preprod (01/12): the event arrives seconds after the
       # tweet, but user_tweets (search-index backed) does not expose a
-      # fresh tweet yet — an instant poll comes back empty. Delay the
-      # triggered poll past the index lag, with a free safety re-poll.
-      ::Epsilon::X::ReceiveWorker.perform_in(15.seconds, connection.id)
-      ::Epsilon::X::ReceiveWorker.perform_in(90.seconds, connection.id)
+      # fresh tweet yet — an instant poll comes back empty. Ladder of
+      # retries across the index lag: empty polls are free and the billed
+      # read happens exactly once (cursor), so extra rungs cost nothing.
+      [5, 20, 90].each do |delay|
+        ::Epsilon::X::ReceiveWorker.perform_in(delay.seconds, connection.id)
+      end
       triggered += 1
     end
 
