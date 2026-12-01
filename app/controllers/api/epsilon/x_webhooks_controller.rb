@@ -1,0 +1,87 @@
+# frozen_string_literal: true
+
+# Public endpoint of the X Activity API webhook. GET answers the CRC
+# challenge (stateless HMAC); POST verifies the delivery signature then only
+# *triggers* the existing ReceiveWorker for matching linked accounts. Events
+# are never trusted as content — the worker re-reads the timeline with
+# since_id — so a duplicated or even forged-but-signed event can cause
+# nothing but an idempotent poll.
+class Api::Epsilon::XWebhooksController < Api::BaseController
+  # Machine-to-machine endpoint: X calls it unauthenticated, authenticity is
+  # the HMAC signature.
+  skip_before_action :require_authenticated_user!
+  skip_before_action :require_not_suspended!
+
+  # Keys collected from event payloads; the exact XAA shape is loosely
+  # documented, so the whole tree is walked instead of hardcoding a path.
+  USER_ID_KEYS = %w(user_id author_id).freeze
+
+  def receive
+    if crc_request?
+      render json: { response_token: ::Epsilon::X::WebhookSignature.crc_response_token(params[:crc_token].to_s) }
+    elsif request.post?
+      handle_delivery
+    else
+      head 400
+    end
+  end
+
+  private
+
+  def crc_request?
+    request.get? && params[:crc_token].present?
+  end
+
+  def handle_delivery
+    unless ::Epsilon::X::WebhookSignature.valid?(request.raw_post, delivery_signature)
+      Rails.logger.warn("[EPSILON X] Webhook delivery with invalid signature from #{request.remote_ip}")
+      return head 401
+    end
+
+    # Kill-switch OFF: acknowledge silently so X keeps the webhook valid
+    # during a voluntary pause, but trigger nothing.
+    trigger_polls! if ::Epsilon::X.enabled?
+
+    head 200
+  end
+
+  def delivery_signature
+    request.headers[::Epsilon::X::WebhookSignature::HEADER].presence ||
+      request.headers[::Epsilon::X::WebhookSignature::LEGACY_HEADER]
+  end
+
+  def trigger_polls!
+    user_ids = extract_user_ids(parsed_payload)
+    return if user_ids.empty?
+
+    # Unknown ids simply match no connection: silent 200, no oracle for
+    # scanners probing which accounts are linked.
+    ::Epsilon::XConnection.receivable.where(x_user_id: user_ids).find_each do |connection|
+      ::Epsilon::X::ReceiveWorker.perform_async(connection.id)
+    end
+  end
+
+  def parsed_payload
+    JSON.parse(request.raw_post)
+  rescue JSON::ParserError
+    {}
+  end
+
+  def extract_user_ids(node, found = Set.new)
+    case node
+    when Hash
+      node.each do |key, value|
+        if USER_ID_KEYS.include?(key) && !value.is_a?(Enumerable)
+          found << value.to_s.to_i
+        else
+          extract_user_ids(value, found)
+        end
+      end
+    when Array
+      node.each { |item| extract_user_ids(item, found) }
+    end
+
+    found.delete(0)
+    found
+  end
+end

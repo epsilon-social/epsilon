@@ -83,8 +83,13 @@ module Epsilon
       def import_tweet!(tweet, media_index, poll_index)
         tweet_id = tweet['id'].to_i
 
-        # Anti-loop (tweets we sent) + idempotence (tweets already imported).
-        if Epsilon::XPostLink.exists?(tweet_id: tweet_id)
+        # Anti-loop (tweets we sent) + idempotence (tweets already imported)
+        # + edits: every X edit mints a NEW tweet id, so the lookup covers
+        # the full edit chain — without it, an edited version of a known
+        # tweet would re-import as a duplicate.
+        link = known_link(tweet, tweet_id)
+        if link
+          handle_known_tweet!(link, tweet, tweet_id)
           advance_cursor!(tweet_id)
           return
         end
@@ -117,6 +122,41 @@ module Epsilon
 
       def advance_cursor!(tweet_id)
         @connection.update!(last_received_tweet_id: tweet_id) if tweet_id > @connection.last_received_tweet_id.to_i
+      end
+
+      def known_link(tweet, tweet_id)
+        chain = (tweet['edit_history_tweet_ids'] || []).map(&:to_i) | [tweet_id]
+        Epsilon::XPostLink.find_by(tweet_id: chain)
+      end
+
+      # A known tweet showing up again is either the same version
+      # (idempotence: no-op) or an edited one. Edits of imported posts are
+      # propagated; edits of posts WE sent only re-anchor the mapping — no
+      # back-propagation, that would reopen the loop the mapping breaks.
+      def handle_known_tweet!(link, tweet, tweet_id)
+        return if link.tweet_id == tweet_id
+
+        apply_edit!(link, tweet) if link.direction_received?
+        link.update!(tweet_id: tweet_id)
+      end
+
+      # Text-only propagation (X cannot edit polls; media stay as imported).
+      # Re-moderation is automatic: AiModerationUpdateStatusExtension flips
+      # the edited status back to pending_ai and re-runs Mistral.
+      def apply_edit!(link, tweet)
+        status = link.status
+        return if status.nil?
+
+        UpdateStatusService.new.call(
+          status,
+          @connection.account_id,
+          text: import_text(tweet, nil, as_text: false),
+          sensitive: tweet['possibly_sensitive'] == true
+        )
+
+        Rails.logger.info("[EPSILON X] Edited tweet ##{tweet['id']} propagated to status ##{status.id}")
+      rescue UpdateStatusService::NoChangesSubmittedError
+        nil
       end
 
       def tweet_poll(tweet, poll_index)

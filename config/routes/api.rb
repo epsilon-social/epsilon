@@ -4,6 +4,16 @@ namespace :api, format: false do
   # OEmbed
   get '/oembed', to: 'oembed#show', as: :oembed
 
+  # ==========================================
+  # EPSILON : X BRIDGE WEBHOOK (X Activity API)
+  # ==========================================
+  # GET = CRC challenge, POST = event deliveries. Public machine endpoint:
+  # authenticity is the HMAC signature, not a user session.
+  namespace :epsilon do
+    match 'x/webhook', to: 'x_webhooks#receive', via: [:get, :post], as: :x_webhook
+  end
+  # ==========================================
+
   # Experimental JSON / REST API
   namespace :v1_alpha do
     resources :async_refreshes, only: :show

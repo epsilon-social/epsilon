@@ -14,6 +14,7 @@
 #  send_enabled           :boolean          default(FALSE), not null
 #  status                 :integer          default("active"), not null
 #  token_expires_at       :datetime
+#  webhook_subscribed_at  :datetime
 #  x_checked_at           :datetime
 #  x_protected            :boolean          default(FALSE), not null
 #  x_username             :string           default(""), not null
@@ -22,6 +23,7 @@
 #  updated_at             :datetime         not null
 #  account_id             :bigint(8)        not null
 #  last_received_tweet_id :bigint(8)
+#  x_subscription_id      :string
 #  x_user_id              :bigint(8)        not null
 #
 module Epsilon

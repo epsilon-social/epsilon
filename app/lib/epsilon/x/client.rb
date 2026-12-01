@@ -58,7 +58,7 @@ module Epsilon
         params = {
           'exclude' => 'retweets,replies',
           'max_results' => max_results.clamp(5, 100),
-          'tweet.fields' => 'created_at,entities,attachments,lang,possibly_sensitive',
+          'tweet.fields' => 'created_at,entities,attachments,lang,possibly_sensitive,edit_history_tweet_ids',
           'expansions' => 'attachments.media_keys,attachments.poll_ids',
           'media.fields' => 'url,type,alt_text',
           'poll.fields' => 'options,end_datetime,voting_status',

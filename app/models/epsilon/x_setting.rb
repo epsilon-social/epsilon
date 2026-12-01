@@ -21,6 +21,10 @@ module Epsilon
     GLOBAL_CAP_RANGE   = (1..1_000_000)
     CACHE_TTL          = 1.minute
 
+    # XAA webhook registration (managed by the epsilon:x:webhook rake tasks).
+    WEBHOOK_ID_KEY  = 'x_webhook_id'
+    WEBHOOK_URL_KEY = 'x_webhook_url'
+
     # Read on every billed operation: cached briefly so the circuit breaker
     # costs one query per minute, not one per tweet.
     def self.global_daily_ops_cap
@@ -30,6 +34,20 @@ module Epsilon
 
         (stored.presence || fallback).to_i
       end
+    end
+
+    # Plain key-value accessors for low-frequency settings (webhook id/url):
+    # read on management paths only, no caching needed.
+    def self.value_for(key)
+      find_by(key: key)&.value
+    end
+
+    def self.put!(key, value)
+      find_or_initialize_by(key: key).update!(value: value.to_s)
+    end
+
+    def self.forget!(key)
+      find_by(key: key)&.destroy!
     end
 
     def self.update_global_daily_ops_cap!(value)

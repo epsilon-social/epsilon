@@ -83,6 +83,7 @@ module Admin
 
         connection = ::Epsilon::XConnection.find_by!(account: @account)
         connection.update!(connection_params)
+        ::Epsilon::X::SubscriptionManager.sync!(connection)
 
         redirect_to admin_epsilon_x_connection_path(@account.id), notice: t('admin.epsilon.x_connections.updated')
       end
@@ -94,6 +95,7 @@ module Admin
         set_account_and_grant
 
         connection = ::Epsilon::XConnection.find_by!(account: @account)
+        ::Epsilon::X::SubscriptionManager.unsubscribe!(connection)
         ::Epsilon::X::OAuthFlow.revoke(connection.access_token) if connection.oauth2?
         connection.destroy!
 
@@ -110,6 +112,7 @@ module Admin
         connection = ::Epsilon::XConnection.find_by(account: @account)
 
         if connection
+          ::Epsilon::X::SubscriptionManager.unsubscribe!(connection)
           ::Epsilon::X::OAuthFlow.revoke(connection.access_token) if connection.oauth2?
           connection.destroy!
         end

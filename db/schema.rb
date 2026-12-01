@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_182355) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_153642) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -869,8 +869,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_182355) do
     t.integer "status", default: 0, null: false
     t.datetime "token_expires_at"
     t.datetime "updated_at", null: false
+    t.datetime "webhook_subscribed_at"
     t.datetime "x_checked_at"
     t.boolean "x_protected", default: false, null: false
+    t.string "x_subscription_id"
     t.bigint "x_user_id", null: false
     t.string "x_username", default: "", null: false
     t.string "x_verified_type", default: "", null: false

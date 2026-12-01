@@ -37,6 +37,7 @@ class Settings::Epsilon::XConnectionsController < Settings::BaseController
   def update
     connection = ::Epsilon::XConnection.find_by!(account: current_account)
     connection.update!(connection_params)
+    ::Epsilon::X::SubscriptionManager.sync!(connection)
 
     redirect_to settings_x_connection_path, notice: t('epsilon.x_connections.updated')
   end
@@ -64,6 +65,7 @@ class Settings::Epsilon::XConnectionsController < Settings::BaseController
   def destroy
     connection = ::Epsilon::XConnection.find_by!(account: current_account)
 
+    ::Epsilon::X::SubscriptionManager.unsubscribe!(connection)
     ::Epsilon::X::OAuthFlow.revoke(connection.access_token) if connection.oauth2?
     connection.destroy!
 
@@ -115,6 +117,10 @@ class Settings::Epsilon::XConnectionsController < Settings::BaseController
     # window used to be swallowed as the no-backfill anchor. Semantics become
     # "everything posted after linking arrives".
     ::Epsilon::X::ReceiveWorker.perform_async(connection.id)
+
+    # Real-time imports: attach the XAA post.create subscription right away
+    # (no-op if the webhook is not registered; the fallback poll covers).
+    ::Epsilon::X::SubscriptionManager.sync!(connection)
 
     Rails.logger.info("[EPSILON X] @#{current_account.username} linked X account @#{connection.x_username} (connection ##{connection.id})")
 
