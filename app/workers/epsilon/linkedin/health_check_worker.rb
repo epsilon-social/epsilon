@@ -5,7 +5,7 @@ module Epsilon
     # LinkedIn sends no webhook and no notification when a member revokes
     # the app from their settings: without this, a silent revocation only
     # surfaces at the next post attempt (or at the local 60-day expiry).
-    # An hourly, free userinfo call per connection closes that blind spot —
+    # A daily, free userinfo call per connection closes that blind spot —
     # same pattern as the X weekly profile refresh.
     class HealthCheckWorker
       include Sidekiq::Worker
@@ -27,7 +27,7 @@ module Epsilon
       end
     end
 
-    # Fans out one health check per active connection, hourly.
+    # Fans out one health check per active connection, daily.
     class HealthCheckScheduler
       include Sidekiq::Worker
 
