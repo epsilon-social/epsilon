@@ -32,6 +32,7 @@ module Epsilon
         return if connection.token_expired?
 
         connection.client.update_post_commentary(link.linkedin_post_urn, ::Epsilon::Linkedin::Formatter.post_text(status))
+        ::Epsilon::LinkedinOperationRollup.track!(connection.id, :edits)
 
         Rails.logger.info("[EPSILON BRIDGE] Edit of status ##{status.id} propagated to #{link.linkedin_post_urn}")
       rescue ::Epsilon::Linkedin::Client::ApiError => e

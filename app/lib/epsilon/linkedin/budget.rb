@@ -19,6 +19,9 @@ module Epsilon
           transaction.incr(key(connection))
           transaction.expire(key(connection), KEY_TTL)
         end
+
+        # Persistent ledger: free API but monitored volumes (dashboard).
+        ::Epsilon::LinkedinOperationRollup.track!(connection.id, :sent)
       end
 
       private

@@ -15,9 +15,12 @@ class Settings::Epsilon::XConnectionsController < Settings::BaseController
     @connection = ::Epsilon::XConnection.find_by(account: current_account)
     return if @connection.nil?
 
-    budget          = ::Epsilon::X::Budget.new
-    @sent_today     = budget.sent_today(@connection)
-    @received_today = budget.received_today(@connection)
+    # Unified product quota (one count across every bridge), grant-level caps.
+    quota           = ::Epsilon::Bridge::Quota.new
+    @sent_today     = quota.sent_today(current_account.id)
+    @received_today = quota.received_today(current_account.id)
+    @send_cap       = quota.send_cap(current_account.id)
+    @receive_cap    = quota.receive_cap(current_account.id)
   end
 
   def new

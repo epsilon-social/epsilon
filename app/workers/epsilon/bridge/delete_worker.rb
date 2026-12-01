@@ -29,6 +29,7 @@ module Epsilon
         return if connection.token_expired?
 
         connection.client.delete_post(link.linkedin_post_urn)
+        ::Epsilon::LinkedinOperationRollup.track!(connection.id, :deletes)
         link.destroy
 
         Rails.logger.info("[EPSILON BRIDGE] Deleted LinkedIn copy #{link.linkedin_post_urn} of status ##{status_id}")

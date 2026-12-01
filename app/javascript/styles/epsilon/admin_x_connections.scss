@@ -317,6 +317,40 @@
     stroke-width: 2.5;
     stroke-linecap: round;
     stroke-linejoin: round;
+
+    // LinkedIn series: their brand blue, readable on both themes.
+    &--linkedin {
+      stroke: #0a66c2;
+    }
+  }
+
+  &__legend {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    padding: 6px 0 2px;
+    font-size: 12px;
+    color: var(--eps-text-secondary);
+  }
+
+  &__legend-item {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  &__legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--eps-radius-pill);
+
+    &--x {
+      background: var(--eps-brand-primary);
+    }
+
+    &--linkedin {
+      background: #0a66c2;
+    }
   }
 
   &__cursor {
@@ -329,6 +363,10 @@
     fill: var(--eps-brand-primary);
     stroke: var(--eps-surface-solid);
     stroke-width: 2;
+
+    &--linkedin {
+      fill: #0a66c2;
+    }
   }
 
   &__tooltip {

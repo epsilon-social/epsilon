@@ -33,17 +33,23 @@ en:
         access_revoked: Bridge access of @%{username} revoked.
         account: Account
         connection_heading: 'Linked X account: @%{handle}'
+        linkedin_heading: LinkedIn bridge
+        linkedin_not_linked: No LinkedIn account linked.
+        linkedin_state_active: active (send %{send})
+        quota_heading: Daily quota (all bridges combined)
         costs:
           back: Back to users
           cap_invalid: Invalid circuit-breaker value.
           cap_updated: 'Global circuit breaker set to %{cap} operations/day.'
-          lead: Billed X operations and computed costs, from our own daily ledger (tariffs applied at display time).
+          lead: Bridge operations (X billed, LinkedIn free) and computed costs, from our own daily ledgers (tariffs applied at display time).
           link_share: Posts with link
           link_share_hint: Billed $0.20 instead of $0.015 — the chapter-3 pricing variable.
           month_cost: Cost this month
           projection: 'Projected end of month: %{amount}'
           reads_gauge: Reads this month
           reads_gauge_hint: 'Pay-per-use allowance: %{cap} reads/month.'
+          linkedin_ops: LinkedIn operations (month)
+          linkedin_ops_hint: 'Free API — %{linked} linked accounts. Monitored: volumes and bursts.'
           testers: Users linked/invited
           testers_hint: '%{active} active this month'
           title: Costs
@@ -61,7 +67,7 @@ en:
         granted_by: Granted by
         granted_line: granted on %{date} by %{by}
         last_error: 'Last error: %{error}'
-        lead: Who may link an X account, and the state of each linked bridge.
+        lead: Who has bridge access (X, LinkedIn — one grant opens them all), and the state of each linked bridge.
         no_access: This account has no X bridge access.
         no_such_account: No local account “%{username}”.
         not_linked: not linked
@@ -80,7 +86,7 @@ en:
         state_label: 'State: %{state}'
         state_revoked: revoked on the X side
         state_unlinked: awaiting link
-        title: X bridge
+        title: Bridges
         today: 'Today: %{sent}/%{send_cap} sent · %{received}/%{receive_cap} imported'
         unlink: Unlink the X account (keep access)
         unlink_confirm: Unlink this X account? Tokens are revoked; the user can re-link without a new grant.

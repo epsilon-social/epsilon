@@ -11,6 +11,7 @@ RSpec.describe Epsilon::X::SendWorker do
   let!(:connection) { Fabricate('Epsilon::XConnection', account: account) }
 
   before do
+    Fabricate('Epsilon::BridgeAccessGrant', account: account)
     allow(Epsilon::X).to receive(:enabled?).and_return(true)
     # The worker only calls .first on the relation; stubbing the instance this
     # way avoids both any_instance and the env-backed POC credentials.
@@ -127,9 +128,9 @@ RSpec.describe Epsilon::X::SendWorker do
       expect(client).to have_received(:create_tweet).once
     end
 
-    it 'stops when the per-connection daily cap is reached' do
-      budget = Epsilon::X::Budget.new
-      connection.send_daily_cap.times { budget.track!(connection, :sent) }
+    it 'stops when the unified daily send quota is reached' do
+      quota = Epsilon::Bridge::Quota.new
+      10.times { |i| quota.track_sent!(account.id, "other-#{i}") }
 
       worker.perform(status.id)
 

@@ -13,7 +13,7 @@ module Epsilon
       return false unless enabled?
       return false if account.nil?
 
-      ::Epsilon::XAccessGrant.exists?(account_id: account.id)
+      ::Epsilon::BridgeAccessGrant.exists?(account_id: account.id)
     end
   end
 end

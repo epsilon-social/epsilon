@@ -740,6 +740,7 @@
   "epsilon.widgets.suggestions.title": "Suggested accounts to follow",
   "epsilon.widgets.validate": "Confirm",
   "epsilon.widgets.view_all": "View all",
+  "epsilon.x_costs.bridge_all": "All bridges",
   "epsilon.x_costs.empty": "No activity on this period.",
   "epsilon.x_costs.metric_cost": "Cost ($)",
   "epsilon.x_costs.metric_operations": "Operations",

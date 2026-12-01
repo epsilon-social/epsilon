@@ -706,6 +706,7 @@
   "epsilon.about.contact.privacy": "Politique de confidentialité",
   "epsilon.about.rules.title": "Règles du serveur",
   "epsilon.about.rules.lead": "Chacun accepte ces règles en créant son compte.",
+  "epsilon.x_costs.bridge_all": "Tous les ponts",
   "epsilon.x_costs.empty": "Aucune activité sur cette période.",
   "epsilon.x_costs.metric_cost": "Coût ($)",
   "epsilon.x_costs.metric_operations": "Opérations",

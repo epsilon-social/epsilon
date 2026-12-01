@@ -1,5 +1,5 @@
 # frozen_string_literal: true
 
-Fabricator('Epsilon::XAccessGrant') do
+Fabricator('Epsilon::BridgeAccessGrant') do
   account
 end

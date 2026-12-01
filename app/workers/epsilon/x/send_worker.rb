@@ -67,8 +67,9 @@ module Epsilon
           return true
         end
 
-        if budget.sent_today(@connection) >= @connection.send_daily_cap
-          Rails.logger.warn("[EPSILON X] Send cap reached for connection ##{@connection.id}")
+        # Unified product quota: counted once per post across all bridges.
+        if quota.over_send_cap?(@connection.account_id)
+          Rails.logger.warn("[EPSILON X] Daily send quota reached for account ##{@connection.account_id}")
           return true
         end
 
@@ -89,6 +90,7 @@ module Epsilon
         # Posts carrying a URL are billed 0.20 $ instead of 0.015 $: the
         # distinction feeds the cost dashboard (and chapter-3 pricing data).
         budget.track!(@connection, :sent, with_link: text.match?(%r{https?://}))
+        quota.track_sent!(@connection.account_id, status.id)
 
         Rails.logger.info("[EPSILON X] Sent status ##{status.id} as tweet ##{tweet_id}")
       rescue Client::ApiError => e
@@ -150,6 +152,10 @@ module Epsilon
 
       def budget
         @budget ||= Budget.new
+      end
+
+      def quota
+        @quota ||= Epsilon::Bridge::Quota.new
       end
     end
   end

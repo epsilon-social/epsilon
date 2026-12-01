@@ -15,7 +15,7 @@ RSpec.describe 'Settings X connection (OAuth linking)' do
   end
 
   before do
-    Fabricate('Epsilon::XAccessGrant', account: user.account)
+    Fabricate('Epsilon::BridgeAccessGrant', account: user.account)
     sign_in user
   end
 

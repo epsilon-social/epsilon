@@ -49,9 +49,9 @@
       %p.muted-hint
         = t('epsilon.x_connections.counters',
             sent: @sent_today,
-            send_cap: @connection.send_daily_cap,
+            send_cap: @send_cap,
             received: @received_today,
-            receive_cap: @connection.receive_daily_cap)
+            receive_cap: @receive_cap)
     - else
       %p.lead= t('epsilon.x_connections.broken')
       = link_to t('epsilon.x_connections.relink'), new_settings_x_connection_path, class: 'button'

@@ -71,8 +71,10 @@ module Epsilon
         # The API returns newest first; import oldest first so the cursor can
         # advance monotonically and a cap break resumes where it stopped.
         tweets.reverse_each do |tweet|
-          if budget.received_today(@connection) >= @connection.receive_daily_cap
-            Rails.logger.warn("[EPSILON X] Receive cap reached for connection ##{@connection.id}, resuming next run")
+          # Unified product quota (account-level, shared across bridges);
+          # an already-counted tweet passes (idempotent retries).
+          if quota.over_receive_cap?(@connection.account_id, member: tweet['id'])
+            Rails.logger.warn("[EPSILON X] Daily receive quota reached for account ##{@connection.account_id}, resuming next run")
             break
           end
 
@@ -113,6 +115,7 @@ module Epsilon
         )
 
         Epsilon::XPostLink.create!(connection: @connection, direction: :received, status_id: status.id, tweet_id: tweet_id)
+        quota.track_received!(@connection.account_id, tweet_id)
         advance_cursor!(tweet_id)
 
         Rails.logger.info("[EPSILON X] Imported tweet ##{tweet_id} as status ##{status.id}")
@@ -260,6 +263,10 @@ module Epsilon
 
       def budget
         @budget ||= Budget.new
+      end
+
+      def quota
+        @quota ||= Epsilon::Bridge::Quota.new
       end
     end
   end

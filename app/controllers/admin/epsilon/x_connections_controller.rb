@@ -13,10 +13,12 @@ module Admin
 
       SUMS_SQL = ::Epsilon::XOperationRollup::TARIFFS_USD.keys.map { |field| "COALESCE(SUM(#{field}), 0) AS #{field}" }.join(', ').freeze
 
+      LINKEDIN_SUMS_SQL = ::Epsilon::LinkedinOperationRollup::FIELDS.map { |field| "COALESCE(SUM(#{field}), 0) AS #{field}" }.join(', ').freeze
+
       def index
         authorize :epsilon_x_connection, :index?
 
-        @grants = ::Epsilon::XAccessGrant.includes(:account, :granted_by_account).joins(:account).order(created_at: :desc)
+        @grants = ::Epsilon::BridgeAccessGrant.includes(:account, :granted_by_account).joins(:account).order(created_at: :desc)
         # Qualified column: the query may reference accounts twice (grantee +
         # granted_by), which makes Account.matches_username ambiguous.
         @grants = @grants.where('LOWER(accounts.username) LIKE LOWER(?)', "#{params[:q].to_s.strip.delete_prefix('@')}%") if params[:q].present?
@@ -53,12 +55,12 @@ module Admin
         authorize :epsilon_x_connection, :show?
         set_account_and_grant
 
-        @connection = ::Epsilon::XConnection.find_by(account: @account)
-        return if @connection.nil?
+        @connection          = ::Epsilon::XConnection.find_by(account: @account)
+        @linkedin_connection = ::Epsilon::LinkedinConnection.find_by(account: @account)
 
-        budget          = ::Epsilon::X::Budget.new
-        @sent_today     = budget.sent_today(@connection)
-        @received_today = budget.received_today(@connection)
+        quota           = ::Epsilon::Bridge::Quota.new
+        @sent_today     = quota.sent_today(@account.id)
+        @received_today = quota.received_today(@account.id)
       end
 
       def create
@@ -70,20 +72,26 @@ module Admin
         if account.nil?
           redirect_to admin_epsilon_x_connections_path, flash: { error: t('admin.epsilon.x_connections.no_such_account', username: username) }
         else
-          ::Epsilon::XAccessGrant.find_or_create_by!(account: account) { |grant| grant.granted_by_account = current_account }
+          ::Epsilon::BridgeAccessGrant.find_or_create_by!(account: account) { |grant| grant.granted_by_account = current_account }
           Rails.logger.info("[EPSILON X] Admin @#{current_account.username} granted bridge access to @#{account.username}")
 
           redirect_to admin_epsilon_x_connections_path, notice: t('admin.epsilon.x_connections.granted', username: account.username)
         end
       end
 
+      # Two forms post here: the per-connection toggles and the grant-level
+      # unified quota (editable even before any account is linked).
       def update
         authorize :epsilon_x_connection, :update?
         set_account_and_grant
 
-        connection = ::Epsilon::XConnection.find_by!(account: @account)
-        connection.update!(connection_params)
-        ::Epsilon::X::SubscriptionManager.sync!(connection)
+        @grant.update!(grant_params) if params[:epsilon_bridge_access_grant].present?
+
+        if params[:epsilon_x_connection].present?
+          connection = ::Epsilon::XConnection.find_by!(account: @account)
+          connection.update!(connection_params)
+          ::Epsilon::X::SubscriptionManager.sync!(connection)
+        end
 
         redirect_to admin_epsilon_x_connection_path(@account.id), notice: t('admin.epsilon.x_connections.updated')
       end
@@ -142,9 +150,15 @@ module Admin
         @today_ops = ::Epsilon::XOperationRollup::TARIFFS_USD.keys.sum { |field| today_row[field].to_i }
         @global_cap = ::Epsilon::XSetting.global_daily_ops_cap
 
-        @testers_invited = ::Epsilon::XAccessGrant.count
+        @testers_invited = ::Epsilon::BridgeAccessGrant.count
         @testers_linked  = ::Epsilon::XConnection.count
         @testers_active  = month.distinct.count(:epsilon_x_connection_id)
+
+        # LinkedIn: free API but monitored volumes (bursts, anomalies).
+        linkedin_month      = ::Epsilon::LinkedinOperationRollup.for_month(today)
+        linkedin_totals     = linkedin_month.select(Arel.sql(LINKEDIN_SUMS_SQL)).take
+        @linkedin_month_ops = ::Epsilon::LinkedinOperationRollup::FIELDS.sum { |field| linkedin_totals[field].to_i }
+        @linkedin_linked    = ::Epsilon::LinkedinConnection.count
 
         @top_spender = top_spender(month)
       end
@@ -161,42 +175,68 @@ module Admin
       end
 
       def cost_series_payload
-        period = params[:period].presence_in(%w(7d 30d 12m all)) || '30d'
-        scope  = series_scope
+        period         = params[:period].presence_in(%w(7d 30d 12m all)) || '30d'
+        scope          = series_scope
+        linkedin_scope = linkedin_series_scope
 
         from, granularity =
           case period
           when '7d'  then [6.days.ago.to_date, :day]
           when '30d' then [29.days.ago.to_date, :day]
           when '12m' then [11.months.ago.beginning_of_month.to_date, :month]
-          else [scope.minimum(:day)&.beginning_of_month, :month]
+          else [[scope.minimum(:day), linkedin_scope.minimum(:day)].compact.min&.beginning_of_month, :month]
           end
 
-        scope = scope.where(day: from..) if from
+        if from
+          scope          = scope.where(day: from..)
+          linkedin_scope = linkedin_scope.where(day: from..)
+        end
 
-        { granularity: granularity, points: series_points(scope, from, granularity) }
+        { granularity: granularity, points: series_points(scope, linkedin_scope, from, granularity) }
       end
 
       def series_scope
         scope = ::Epsilon::XOperationRollup.all
         return scope if params[:username].blank?
 
-        account    = Account.find_local(params[:username].to_s.strip.delete_prefix('@'))
+        account    = filtered_account
         connection = account && ::Epsilon::XConnection.find_by(account: account)
 
         connection ? scope.where(epsilon_x_connection_id: connection.id) : scope.none
       end
 
-      def series_points(scope, from, granularity)
+      def linkedin_series_scope
+        scope = ::Epsilon::LinkedinOperationRollup.all
+        return scope if params[:username].blank?
+
+        account    = filtered_account
+        connection = account && ::Epsilon::LinkedinConnection.find_by(account: account)
+
+        connection ? scope.where(epsilon_linkedin_connection_id: connection.id) : scope.none
+      end
+
+      def filtered_account
+        @filtered_account ||= Account.find_local(params[:username].to_s.strip.delete_prefix('@'))
+      end
+
+      def series_points(scope, linkedin_scope, from, granularity)
         bucket_sql = granularity == :day ? 'day' : "DATE_TRUNC('month', day)::date"
         rows = scope.group(Arel.sql(bucket_sql)).select(Arel.sql("#{bucket_sql} AS bucket, #{SUMS_SQL}")).index_by { |row| row[:bucket].to_date }
+        linkedin_rows = linkedin_scope.group(Arel.sql(bucket_sql))
+          .select(Arel.sql("#{bucket_sql} AS bucket, #{LINKEDIN_SUMS_SQL}"))
+          .index_by { |row| row[:bucket].to_date }
 
         each_bucket(from, granularity).map do |bucket|
-          row = rows[bucket]
+          row          = rows[bucket]
+          linkedin_row = linkedin_rows[bucket]
+
           point = { date: bucket.iso8601 }
           ::Epsilon::XOperationRollup::TARIFFS_USD.each_key { |field| point[field] = row ? row[field].to_i : 0 }
           point[:operations] = point.slice(*::Epsilon::XOperationRollup::TARIFFS_USD.keys).values.sum
           point[:cost] = row ? row_cost(row).round(4) : 0
+          # LinkedIn series: operations only — the API is free, its cost
+          # line is a flat zero by construction.
+          point[:linkedin_operations] = linkedin_row ? ::Epsilon::LinkedinOperationRollup::FIELDS.sum { |field| linkedin_row[field].to_i } : 0
           point
         end
       end
@@ -224,11 +264,15 @@ module Admin
 
       def set_account_and_grant
         @account = Account.find(params[:id])
-        @grant   = ::Epsilon::XAccessGrant.find_by!(account: @account)
+        @grant   = ::Epsilon::BridgeAccessGrant.find_by!(account: @account)
       end
 
       def connection_params
-        params.require(:epsilon_x_connection).permit(:send_enabled, :receive_enabled, :send_daily_cap, :receive_daily_cap)
+        params.require(:epsilon_x_connection).permit(:send_enabled, :receive_enabled)
+      end
+
+      def grant_params
+        params.require(:epsilon_bridge_access_grant).permit(:send_daily_cap, :receive_daily_cap)
       end
     end
   end

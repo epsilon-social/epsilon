@@ -8,6 +8,34 @@
       %span.epsilon-xadmin-row__meta= t('admin.epsilon.x_connections.granted_line', date: l(@grant.created_at.to_date), by: @grant.granted_by_account ? "@#{@grant.granted_by_account.username}" : '—')
     = link_to t('admin.epsilon.x_connections.revoke_access'), admin_epsilon_x_connection_path(@account.id), method: :delete, data: { confirm: t('admin.epsilon.x_connections.revoke_access_confirm') }, class: 'button negative'
 
+  -#
+    Unified product quota: lives on the grant, applies across every bridge
+    (a post sent to X AND LinkedIn counts once). Editable before linking.
+  .epsilon-xadmin-card
+    %h4= t('admin.epsilon.x_connections.quota_heading')
+    %p.epsilon-xadmin__hint= t('admin.epsilon.x_connections.today', sent: @sent_today, send_cap: @grant.send_daily_cap, received: @received_today, receive_cap: @grant.receive_daily_cap)
+    = simple_form_for @grant, url: admin_epsilon_x_connection_path(@account.id), method: :put do |form|
+      .fields-row
+        .fields-row__column.fields-row__column-6.fields-group
+          = form.input :send_daily_cap, wrapper: :with_label, label: t('admin.epsilon.x_connections.send_daily_cap')
+        .fields-row__column.fields-row__column-6.fields-group
+          = form.input :receive_daily_cap, wrapper: :with_label, label: t('admin.epsilon.x_connections.receive_daily_cap')
+      .actions
+        %button.button= t('generic.save_changes')
+
+  .epsilon-xadmin-card
+    %h4= t('admin.epsilon.x_connections.linkedin_heading')
+    - if @linkedin_connection.nil?
+      %p.epsilon-xadmin__hint= t('admin.epsilon.x_connections.linkedin_not_linked')
+    - else
+      .epsilon-xadmin__pills
+        - if @linkedin_connection.status_active?
+          %span.epsilon-xadmin-pill.epsilon-xadmin-pill--active= t('admin.epsilon.x_connections.linkedin_state_active', send: @linkedin_connection.send_enabled ? '✓' : '✗')
+        - else
+          %span.epsilon-xadmin-pill.epsilon-xadmin-pill--broken= t("admin.epsilon.x_connections.state_#{@linkedin_connection.status}")
+      - if @linkedin_connection.last_error.present?
+        .epsilon-xadmin__error= t('admin.epsilon.x_connections.last_error', error: @linkedin_connection.last_error)
+
   - if @connection.nil?
     .epsilon-xadmin-card
       %p.epsilon-xadmin__hint= t('admin.epsilon.x_connections.not_linked_yet')
@@ -25,8 +53,6 @@
         - if @connection.x_protected?
           %span.epsilon-xadmin-pill.epsilon-xadmin-pill--waiting= t('admin.epsilon.x_connections.protected')
 
-      %p.epsilon-xadmin__hint= t('admin.epsilon.x_connections.today', sent: @sent_today, send_cap: @connection.send_daily_cap, received: @received_today, receive_cap: @connection.receive_daily_cap)
-
       - if @connection.last_error.present?
         .epsilon-xadmin__error= t('admin.epsilon.x_connections.last_error', error: @connection.last_error)
 
@@ -35,10 +61,8 @@
         .fields-row
           .fields-row__column.fields-row__column-6.fields-group
             = form.input :send_enabled, as: :boolean, wrapper: :with_label, label: t('epsilon.x_connections.send_label')
-            = form.input :send_daily_cap, wrapper: :with_label, label: t('admin.epsilon.x_connections.send_daily_cap')
           .fields-row__column.fields-row__column-6.fields-group
             = form.input :receive_enabled, as: :boolean, wrapper: :with_label, label: t('epsilon.x_connections.receive_label')
-            = form.input :receive_daily_cap, wrapper: :with_label, label: t('admin.epsilon.x_connections.receive_daily_cap')
         .actions
           %button.button= t('generic.save_changes')
 

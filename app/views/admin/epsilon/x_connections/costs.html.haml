@@ -33,6 +33,11 @@
       %strong.epsilon-xadmin-stat__value= number_with_delimiter(@month_reads)
       %span.epsilon-xadmin-stat__hint= t('admin.epsilon.x_connections.costs.reads_gauge_hint', cap: number_with_delimiter(@read_cap))
 
+    .epsilon-xadmin-card.epsilon-xadmin-stat
+      %h4= t('admin.epsilon.x_connections.costs.linkedin_ops')
+      %strong.epsilon-xadmin-stat__value= number_with_delimiter(@linkedin_month_ops)
+      %span.epsilon-xadmin-stat__hint= t('admin.epsilon.x_connections.costs.linkedin_ops_hint', linked: @linkedin_linked)
+
     - if @top_spender.present?
       .epsilon-xadmin-card.epsilon-xadmin-stat
         %h4= t('admin.epsilon.x_connections.costs.top_spender')

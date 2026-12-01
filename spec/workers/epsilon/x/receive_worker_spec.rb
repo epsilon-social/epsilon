@@ -19,6 +19,7 @@ RSpec.describe Epsilon::X::ReceiveWorker do
   let(:relation) { instance_double(ActiveRecord::Relation, find_by: connection) }
 
   before do
+    Fabricate('Epsilon::BridgeAccessGrant', account: account)
     allow(Epsilon::X).to receive(:enabled?).and_return(true)
     allow(Epsilon::XConnection).to receive(:receivable).and_return(relation)
     allow(connection).to receive(:client).and_return(client)

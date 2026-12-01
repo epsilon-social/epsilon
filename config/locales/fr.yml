@@ -33,17 +33,23 @@ fr:
         access_revoked: Accès au pont de @%{username} révoqué.
         account: Compte
         connection_heading: 'Compte X lié : @%{handle}'
+        linkedin_heading: Pont LinkedIn
+        linkedin_not_linked: Aucun compte LinkedIn lié.
+        linkedin_state_active: actif (envoi %{send})
+        quota_heading: Quota quotidien (tous ponts confondus)
         costs:
           back: Retour aux utilisateurs
           cap_invalid: Valeur de coupe-circuit invalide.
           cap_updated: 'Coupe-circuit global réglé à %{cap} opérations/jour.'
-          lead: Opérations X facturées et coûts calculés, depuis notre registre quotidien (tarifs appliqués à l'affichage).
+          lead: Opérations des ponts (X facturé, LinkedIn gratuit) et coûts calculés, depuis nos registres quotidiens (tarifs appliqués à l'affichage).
           link_share: Posts avec lien
           link_share_hint: Facturés 0,20 $ au lieu de 0,015 $ — la variable du pricing chapitre 3.
           month_cost: Coût du mois
           projection: 'Projection fin de mois : %{amount}'
           reads_gauge: Lectures ce mois
           reads_gauge_hint: 'Plafond pay-per-use : %{cap} lectures/mois.'
+          linkedin_ops: Opérations LinkedIn (mois)
+          linkedin_ops_hint: 'API gratuite — %{linked} comptes liés. Surveillé : volumes et rafales.'
           testers: Utilisateurs liés/invités
           testers_hint: '%{active} actifs ce mois'
           title: Coûts
@@ -61,7 +67,7 @@ fr:
         granted_by: Accordé par
         granted_line: accordé le %{date} par %{by}
         last_error: 'Dernière erreur : %{error}'
-        lead: Qui peut lier un compte X, et l'état de chaque pont lié.
+        lead: Qui a accès aux ponts (X, LinkedIn — un accès les ouvre tous), et l'état de chaque pont lié.
         no_access: Ce compte n'a pas accès au pont X.
         no_such_account: Aucun compte local « %{username} ».
         not_linked: non lié
@@ -80,7 +86,7 @@ fr:
         state_label: 'État : %{state}'
         state_revoked: révoqué côté X
         state_unlinked: en attente de liaison
-        title: Pont X
+        title: Ponts
         today: 'Aujourd''hui : %{sent}/%{send_cap} envoyés · %{received}/%{receive_cap} importés'
         unlink: Délier le compte X (conserver l'accès)
         unlink_confirm: Délier ce compte X ? Les tokens sont révoqués ; la personne peut relier sans nouvel accord.

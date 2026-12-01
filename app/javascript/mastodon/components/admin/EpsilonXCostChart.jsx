@@ -1,6 +1,8 @@
-// X bridge cost chart (admin). Hand-rolled SVG on purpose: line, hover
-// tooltip and the left-to-right draw animation need no charting library,
-// and the styling stays 100% on the --eps-* tokens.
+// Bridges cost/operations chart (admin). Hand-rolled SVG on purpose: lines,
+// hover tooltip and the left-to-right draw animation need no charting
+// library, and the styling stays 100% on the --eps-* tokens. One line per
+// bridge: X (billed) and LinkedIn (free API — flat zero in cost mode, real
+// volumes in operations mode).
 
 import PropTypes from 'prop-types';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -19,12 +21,30 @@ const messages = defineMessages({
   sent: { id: 'epsilon.x_costs.tooltip_sent', defaultMessage: 'Sent' },
   withLink: { id: 'epsilon.x_costs.tooltip_with_link', defaultMessage: 'with link' },
   received: { id: 'epsilon.x_costs.tooltip_received', defaultMessage: 'Imported' },
+  bridgeAll: { id: 'epsilon.x_costs.bridge_all', defaultMessage: 'All bridges' },
 });
 
 const PERIODS = ['7d', '30d', '12m', 'all'];
 const WIDTH = 800;
 const HEIGHT = 260;
 const PAD = { top: 16, right: 16, bottom: 28, left: 48 };
+
+const SERIES = [
+  {
+    bridge: 'x',
+    label: 'X',
+    lineClass: 'epsilon-xcost-chart__line',
+    dotClass: 'epsilon-xcost-chart__legend-dot--x',
+    valueFor: (point, metric) => (metric === 'cost' ? point.cost : point.operations) || 0,
+  },
+  {
+    bridge: 'linkedin',
+    label: 'LinkedIn',
+    lineClass: 'epsilon-xcost-chart__line epsilon-xcost-chart__line--linkedin',
+    dotClass: 'epsilon-xcost-chart__legend-dot--linkedin',
+    valueFor: (point, metric) => (metric === 'cost' ? 0 : point.linkedin_operations) || 0,
+  },
+];
 
 const reducedMotion = () =>
   window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -41,11 +61,12 @@ const EpsilonXCostChart = ({ src }) => {
   const intl = useIntl();
   const [period, setPeriod] = useState('30d');
   const [metric, setMetric] = useState('cost');
+  const [bridge, setBridge] = useState('all');
   const [username, setUsername] = useState('');
   const [query, setQuery] = useState('');
   const [data, setData] = useState(null);
   const [hover, setHover] = useState(null);
-  const pathRef = useRef(null);
+  const pathRefs = useRef({});
   const svgRef = useRef(null);
 
   useEffect(() => {
@@ -61,69 +82,93 @@ const EpsilonXCostChart = ({ src }) => {
     return () => controller.abort();
   }, [src, period, username]);
 
-  // Debounced tester filter.
+  // Debounced username filter.
   useEffect(() => {
     const timer = setTimeout(() => setUsername(query.trim().replace(/^@/, '')), 400);
     return () => clearTimeout(timer);
   }, [query]);
 
   const points = useMemo(() => (data ? data.points : []), [data]);
-  const values = useMemo(() => points.map((point) => point[metric] || 0), [points, metric]);
-  const maxValue = useMemo(() => niceMax(Math.max(...values, 0)), [values]);
-
-  const coords = useMemo(() => {
-    const innerWidth = WIDTH - PAD.left - PAD.right;
-    const innerHeight = HEIGHT - PAD.top - PAD.bottom;
-    const step = points.length > 1 ? innerWidth / (points.length - 1) : 0;
-
-    return values.map((value, index) => ({
-      x: PAD.left + (points.length > 1 ? index * step : innerWidth / 2),
-      y: PAD.top + innerHeight - (value / maxValue) * innerHeight,
-    }));
-  }, [points, values, maxValue]);
-
-  const linePath = useMemo(
-    () => coords.map((point, index) => `${index === 0 ? 'M' : 'L'}${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(' '),
-    [coords],
+  const visibleSeries = useMemo(
+    () => SERIES.filter((series) => bridge === 'all' || series.bridge === bridge),
+    [bridge],
   );
 
-  // The requested load animation: axes settle first, then the line draws
-  // itself left to right (stroke-dashoffset), skipped under reduced motion.
+  const maxValue = useMemo(() => {
+    const all = visibleSeries.flatMap((series) => points.map((point) => series.valueFor(point, metric)));
+    return niceMax(Math.max(...all, 0));
+  }, [points, metric, visibleSeries]);
+
+  const xFor = useCallback(
+    (index) => {
+      const innerWidth = WIDTH - PAD.left - PAD.right;
+      if (points.length <= 1) return PAD.left + innerWidth / 2;
+      return PAD.left + (index * innerWidth) / (points.length - 1);
+    },
+    [points.length],
+  );
+
+  const coordsFor = useCallback(
+    (series) => {
+      const innerHeight = HEIGHT - PAD.top - PAD.bottom;
+      return points.map((point, index) => ({
+        x: xFor(index),
+        y: PAD.top + innerHeight - (series.valueFor(point, metric) / maxValue) * innerHeight,
+      }));
+    },
+    [points, metric, maxValue, xFor],
+  );
+
+  const linePaths = useMemo(
+    () =>
+      visibleSeries.map((series) => ({
+        series,
+        d: coordsFor(series)
+          .map((point, index) => `${index === 0 ? 'M' : 'L'}${point.x.toFixed(1)},${point.y.toFixed(1)}`)
+          .join(' '),
+      })),
+    [visibleSeries, coordsFor],
+  );
+
+  // Load animation: axes settle first, then each line draws itself left to
+  // right (stroke-dashoffset), skipped under reduced motion.
   useEffect(() => {
-    const path = pathRef.current;
-    if (!path || coords.length < 2) return;
+    linePaths.forEach(({ series }, position) => {
+      const path = pathRefs.current[series.bridge];
+      if (!path || points.length < 2) return;
 
-    if (reducedMotion()) {
+      if (reducedMotion()) {
+        path.style.transition = 'none';
+        path.style.strokeDasharray = 'none';
+        return;
+      }
+
+      const length = path.getTotalLength();
       path.style.transition = 'none';
-      path.style.strokeDasharray = 'none';
-      return;
-    }
+      path.style.strokeDasharray = `${length}`;
+      path.style.strokeDashoffset = `${length}`;
+      path.getBoundingClientRect(); // reflow
 
-    const length = path.getTotalLength();
-    path.style.transition = 'none';
-    path.style.strokeDasharray = `${length}`;
-    path.style.strokeDashoffset = `${length}`;
-    path.getBoundingClientRect(); // reflow
-
-    path.style.transition = 'stroke-dashoffset 600ms ease-out 150ms';
-    path.style.strokeDashoffset = '0';
-  }, [linePath, coords.length]);
+      path.style.transition = `stroke-dashoffset 600ms ease-out ${150 + position * 120}ms`;
+      path.style.strokeDashoffset = '0';
+    });
+  }, [linePaths, points.length]);
 
   const handleMove = useCallback(
     (event) => {
-      if (!svgRef.current || coords.length === 0) return;
+      if (!svgRef.current || points.length === 0) return;
 
       const rect = svgRef.current.getBoundingClientRect();
       const x = ((event.clientX - rect.left) / rect.width) * WIDTH;
       let nearest = 0;
 
-      coords.forEach((point, index) => {
-        if (Math.abs(point.x - x) < Math.abs(coords[nearest].x - x)) nearest = index;
+      points.forEach((_, index) => {
+        if (Math.abs(xFor(index) - x) < Math.abs(xFor(nearest) - x)) nearest = index;
       });
 
       setHover(nearest);
     },
-    [coords],
+    [points, xFor],
   );
 
   const formatValue = useCallback(
@@ -133,7 +178,7 @@ const EpsilonXCostChart = ({ src }) => {
 
   const gridLines = [0.25, 0.5, 0.75, 1];
   const xTickEvery = Math.max(1, Math.ceil(points.length / 6));
-  const hovered = hover !== null && points[hover] ? { point: points[hover], coord: coords[hover] } : null;
+  const hovered = hover !== null && points[hover] ? points[hover] : null;
 
   return (
     <div className='epsilon-xcost-chart'>
@@ -160,6 +205,19 @@ const EpsilonXCostChart = ({ src }) => {
               onClick={() => setMetric(value)}
             >
               {intl.formatMessage(value === 'cost' ? messages.metricCost : messages.metricOperations)}
+            </button>
+          ))}
+        </div>
+
+        <div className='epsilon-xcost-chart__pills'>
+          {['all', 'x', 'linkedin'].map((value) => (
+            <button
+              key={value}
+              type='button'
+              className={value === bridge ? 'epsilon-xcost-chart__pill epsilon-xcost-chart__pill--active' : 'epsilon-xcost-chart__pill'}
+              onClick={() => setBridge(value)}
+            >
+              {value === 'all' ? intl.formatMessage(messages.bridgeAll) : value === 'x' ? 'X' : 'LinkedIn'}
             </button>
           ))}
         </div>
@@ -196,34 +254,64 @@ const EpsilonXCostChart = ({ src }) => {
 
             {points.map((point, index) =>
               index % xTickEvery === 0 ? (
-                <text key={point.date} className='epsilon-xcost-chart__xtick' x={coords[index].x} y={HEIGHT - 8} textAnchor='middle'>
+                <text key={point.date} className='epsilon-xcost-chart__xtick' x={xFor(index)} y={HEIGHT - 8} textAnchor='middle'>
                   {point.date.slice(5)}
                 </text>
               ) : null,
             )}
 
-            <path ref={pathRef} className='epsilon-xcost-chart__line' d={linePath} />
+            {linePaths.map(({ series, d }) => (
+              <path
+                key={series.bridge}
+                ref={(node) => {
+                  pathRefs.current[series.bridge] = node;
+                }}
+                className={series.lineClass}
+                d={d}
+              />
+            ))}
 
             {hovered && (
               <g>
-                <line className='epsilon-xcost-chart__cursor' x1={hovered.coord.x} x2={hovered.coord.x} y1={PAD.top} y2={HEIGHT - PAD.bottom} />
-                <circle className='epsilon-xcost-chart__dot' cx={hovered.coord.x} cy={hovered.coord.y} r={4} />
+                <line className='epsilon-xcost-chart__cursor' x1={xFor(hover)} x2={xFor(hover)} y1={PAD.top} y2={HEIGHT - PAD.bottom} />
+                {visibleSeries.map((series) => (
+                  <circle
+                    key={series.bridge}
+                    className={series.bridge === 'linkedin' ? 'epsilon-xcost-chart__dot epsilon-xcost-chart__dot--linkedin' : 'epsilon-xcost-chart__dot'}
+                    cx={xFor(hover)}
+                    cy={coordsFor(series)[hover].y}
+                    r={4}
+                  />
+                ))}
               </g>
             )}
           </svg>
 
           {hovered && (
-            <div className='epsilon-xcost-chart__tooltip' style={{ left: `${(hovered.coord.x / WIDTH) * 100}%` }}>
-              <strong>{hovered.point.date}</strong>
-              <span>{formatValue(hovered.point[metric] || 0)}</span>
+            <div className='epsilon-xcost-chart__tooltip' style={{ left: `${(xFor(hover) / WIDTH) * 100}%` }}>
+              <strong>{hovered.date}</strong>
+              {visibleSeries.map((series) => (
+                <span key={series.bridge}>
+                  {series.label} {formatValue(series.valueFor(hovered, metric))}
+                </span>
+              ))}
               <span>
-                {intl.formatMessage(messages.sent)} {hovered.point.sent_plain + hovered.point.sent_with_link}
-                {hovered.point.sent_with_link > 0 && ` (${hovered.point.sent_with_link} ${intl.formatMessage(messages.withLink)})`}
+                {intl.formatMessage(messages.sent)} {hovered.sent_plain + hovered.sent_with_link}
+                {hovered.sent_with_link > 0 && ` (${hovered.sent_with_link} ${intl.formatMessage(messages.withLink)})`}
                 {' · '}
-                {intl.formatMessage(messages.received)} {hovered.point.received}
+                {intl.formatMessage(messages.received)} {hovered.received}
               </span>
             </div>
           )}
+
+          <div className='epsilon-xcost-chart__legend'>
+            {visibleSeries.map((series) => (
+              <span key={series.bridge} className='epsilon-xcost-chart__legend-item'>
+                <i className={`epsilon-xcost-chart__legend-dot ${series.dotClass}`} />
+                {series.label}
+              </span>
+            ))}
+          </div>
         </div>
       )}
     </div>

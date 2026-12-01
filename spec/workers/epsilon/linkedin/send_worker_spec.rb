@@ -11,6 +11,7 @@ RSpec.describe Epsilon::Linkedin::SendWorker do
   let!(:connection) { Fabricate('Epsilon::LinkedinConnection', account: account, token_expires_at: 30.days.from_now) }
 
   before do
+    Fabricate('Epsilon::BridgeAccessGrant', account: account)
     allow(Epsilon::Linkedin).to receive(:enabled?).and_return(true)
     allow(Epsilon::LinkedinConnection).to receive(:sendable_for).and_return([connection])
     allow(connection).to receive(:client).and_return(client)
@@ -134,13 +135,23 @@ RSpec.describe Epsilon::Linkedin::SendWorker do
       expect(connection.reload.status_error?).to be true
     end
 
-    it 'stops at the daily cap' do
-      budget = Epsilon::Linkedin::Budget.new
-      connection.send_daily_cap.times { budget.track_sent!(connection) }
+    it 'stops at the unified daily send quota' do
+      quota = Epsilon::Bridge::Quota.new
+      10.times { |i| quota.track_sent!(account.id, "other-#{i}") }
 
       worker.perform(status.id)
 
       expect(client).to_not have_received(:create_post)
+    end
+
+    it 'still sends a post already counted by another bridge when the quota is full' do
+      quota = Epsilon::Bridge::Quota.new
+      10.times { |i| quota.track_sent!(account.id, "other-#{i}") }
+      quota.track_sent!(account.id, status.id) # counted by the X sender
+
+      worker.perform(status.id)
+
+      expect(client).to have_received(:create_post)
     end
 
     it 'marks the connection errored on 401/403' do

@@ -12,7 +12,7 @@ RSpec.describe 'Admin X bridge (access grants & connections)' do
     let(:victim)   { Fabricate(:account, username: 'secret_tester') }
 
     before do
-      Fabricate('Epsilon::XAccessGrant', account: victim)
+      Fabricate('Epsilon::BridgeAccessGrant', account: victim)
       Fabricate('Epsilon::XConnection', account: victim, send_daily_cap: 10)
       sign_in intruder
     end
@@ -35,7 +35,7 @@ RSpec.describe 'Admin X bridge (access grants & connections)' do
       post admin_epsilon_x_connections_path, params: { username: intruder.account.username }
 
       expect(response).to have_http_status(403)
-      expect(Epsilon::XAccessGrant.where(account: intruder.account)).to_not exist
+      expect(Epsilon::BridgeAccessGrant.where(account: intruder.account)).to_not exist
       expect(Epsilon::X.allowed_account?(intruder.account)).to be false
     end
 
@@ -53,7 +53,7 @@ RSpec.describe 'Admin X bridge (access grants & connections)' do
       delete unlink_admin_epsilon_x_connection_path(victim.id)
       expect(response).to have_http_status(403)
 
-      expect(Epsilon::XAccessGrant.where(account: victim)).to exist
+      expect(Epsilon::BridgeAccessGrant.where(account: victim)).to exist
       expect(Epsilon::XConnection.where(account: victim)).to exist
     end
 
@@ -70,9 +70,9 @@ RSpec.describe 'Admin X bridge (access grants & connections)' do
   describe 'GET /admin/epsilon/x_connections' do
     it 'lists grants with their link state and supports username search' do
       granted = Fabricate(:account, username: 'alice_tester')
-      Fabricate('Epsilon::XAccessGrant', account: granted, granted_by_account: admin.account)
+      Fabricate('Epsilon::BridgeAccessGrant', account: granted, granted_by_account: admin.account)
       Fabricate('Epsilon::XConnection', account: granted, x_username: 'alice_on_x')
-      Fabricate('Epsilon::XAccessGrant', account: Fabricate(:account, username: 'bob_tester'))
+      Fabricate('Epsilon::BridgeAccessGrant', account: Fabricate(:account, username: 'bob_tester'))
 
       get admin_epsilon_x_connections_path
 
@@ -92,7 +92,7 @@ RSpec.describe 'Admin X bridge (access grants & connections)' do
       post admin_epsilon_x_connections_path, params: { username: '@new_tester' }
 
       expect(response).to redirect_to(admin_epsilon_x_connections_path)
-      grant = Epsilon::XAccessGrant.find_by(account: account)
+      grant = Epsilon::BridgeAccessGrant.find_by(account: account)
       expect(grant).to be_present
       expect(grant.granted_by_account).to eq admin.account
 
@@ -105,29 +105,30 @@ RSpec.describe 'Admin X bridge (access grants & connections)' do
       post admin_epsilon_x_connections_path, params: { username: 'ghost' }
 
       expect(flash[:error]).to be_present
-      expect(Epsilon::XAccessGrant.count).to eq 0
+      expect(Epsilon::BridgeAccessGrant.count).to eq 0
     end
   end
 
   describe 'PUT /admin/epsilon/x_connections/:account_id' do
     it 'updates caps and toggles' do
       account = Fabricate(:account)
-      Fabricate('Epsilon::XAccessGrant', account: account)
+      Fabricate('Epsilon::BridgeAccessGrant', account: account)
       connection = Fabricate('Epsilon::XConnection', account: account)
 
-      put admin_epsilon_x_connection_path(account.id), params: { epsilon_x_connection: { send_daily_cap: 25, receive_daily_cap: 15, send_enabled: '0', receive_enabled: '1' } }
+      put admin_epsilon_x_connection_path(account.id),
+          params: { epsilon_x_connection: { send_enabled: '0', receive_enabled: '1' }, epsilon_bridge_access_grant: { send_daily_cap: 25, receive_daily_cap: 15 } }
 
-      connection.reload
-      expect(connection.send_daily_cap).to eq 25
-      expect(connection.receive_daily_cap).to eq 15
-      expect(connection.send_enabled).to be false
+      grant = Epsilon::BridgeAccessGrant.find_by(account: account)
+      expect(grant.send_daily_cap).to eq 25
+      expect(grant.receive_daily_cap).to eq 15
+      expect(connection.reload.send_enabled).to be false
     end
   end
 
   describe 'DELETE /admin/epsilon/x_connections/:account_id/unlink' do
     it 'destroys the connection but keeps the grant' do
       account = Fabricate(:account)
-      Fabricate('Epsilon::XAccessGrant', account: account)
+      Fabricate('Epsilon::BridgeAccessGrant', account: account)
       Fabricate('Epsilon::XConnection', account: account, access_token: 'tok', refresh_token: 'ref')
       revoke_stub = stub_request(:post, "#{Epsilon::X::Client::API_BASE}/2/oauth2/revoke").to_return(status: 200, body: '{}')
 
@@ -137,7 +138,7 @@ RSpec.describe 'Admin X bridge (access grants & connections)' do
 
       expect(revoke_stub).to have_been_requested
       expect(Epsilon::XConnection.where(account: account)).to_not exist
-      expect(Epsilon::XAccessGrant.where(account: account)).to exist
+      expect(Epsilon::BridgeAccessGrant.where(account: account)).to exist
     end
   end
 
@@ -145,7 +146,7 @@ RSpec.describe 'Admin X bridge (access grants & connections)' do
     let(:connection) { Fabricate('Epsilon::XConnection', account: Fabricate(:account, username: 'spender')) }
 
     before do
-      Fabricate('Epsilon::XAccessGrant', account: connection.account)
+      Fabricate('Epsilon::BridgeAccessGrant', account: connection.account)
       Epsilon::XOperationRollup.create!(connection: connection, day: Time.zone.today, sent_plain: 4, sent_with_link: 2, received: 10)
       Epsilon::XOperationRollup.create!(connection: connection, day: 2.days.ago.to_date, sent_plain: 1, received: 5)
     end
@@ -218,7 +219,7 @@ RSpec.describe 'Admin X bridge (access grants & connections)' do
   describe 'DELETE /admin/epsilon/x_connections/:account_id' do
     it 'revokes everything: connection and grant' do
       account = Fabricate(:account)
-      Fabricate('Epsilon::XAccessGrant', account: account)
+      Fabricate('Epsilon::BridgeAccessGrant', account: account)
       Fabricate('Epsilon::XConnection', account: account, access_token: 'tok', refresh_token: 'ref')
       stub_request(:post, "#{Epsilon::X::Client::API_BASE}/2/oauth2/revoke").to_return(status: 200, body: '{}')
 
@@ -227,7 +228,7 @@ RSpec.describe 'Admin X bridge (access grants & connections)' do
       end
 
       expect(Epsilon::XConnection.where(account: account)).to_not exist
-      expect(Epsilon::XAccessGrant.where(account: account)).to_not exist
+      expect(Epsilon::BridgeAccessGrant.where(account: account)).to_not exist
       expect(Epsilon::X.allowed_account?(account)).to be false
     end
   end

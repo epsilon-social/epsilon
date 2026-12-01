@@ -29,7 +29,7 @@ module Epsilon
         @connection = ::Epsilon::LinkedinConnection.sendable_for(status.account_id).first
         return if @connection.nil?
         return if already_bridged?(status)
-        return if expired_or_capped?
+        return if expired_or_capped?(status)
 
         deliver!(status)
       end
@@ -57,7 +57,7 @@ module Epsilon
         ::Epsilon::LinkedinPostLink.exists?(status_id: status.id)
       end
 
-      def expired_or_capped?
+      def expired_or_capped?(status)
         if @connection.token_expired?
           # Self-serve tokens (~60 days) have no refresh: the user must re-link.
           @connection.mark_error!('LinkedIn token expired — re-link needed')
@@ -65,8 +65,10 @@ module Epsilon
           return true
         end
 
-        if budget.sent_today(@connection) >= @connection.send_daily_cap
-          Rails.logger.warn("[EPSILON LINKEDIN] Send cap reached for connection ##{@connection.id}")
+        # Unified product quota: a post already counted by the X sender is
+        # the same quota unit — it passes, keeping the mirror complete.
+        if quota.over_send_cap?(@connection.account_id, member: status.id)
+          Rails.logger.warn("[EPSILON LINKEDIN] Daily send quota reached for account ##{@connection.account_id}")
           return true
         end
 
@@ -93,6 +95,7 @@ module Epsilon
           linkedin_post_urn: post_urn.to_s, poll: poll_content.present?
         )
         budget.track_sent!(@connection)
+        quota.track_sent!(@connection.account_id, status.id)
 
         Rails.logger.info("[EPSILON LINKEDIN] Sent status ##{status.id} as #{post_urn}")
       rescue Client::ApiError => e
@@ -169,6 +172,10 @@ module Epsilon
 
       def budget
         @budget ||= Budget.new
+      end
+
+      def quota
+        @quota ||= ::Epsilon::Bridge::Quota.new
       end
     end
   end
