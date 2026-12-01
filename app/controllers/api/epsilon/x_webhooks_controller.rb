@@ -65,6 +65,10 @@ class Api::Epsilon::XWebhooksController < Api::BaseController
       [5, 20, 90].each do |delay|
         ::Epsilon::X::ReceiveWorker.perform_in(delay.seconds, connection.id)
       end
+      # Billed $0 today, announced $0.005 by the grid: counted in the
+      # ledger so a silent billing activation is detectable by invoice
+      # reconciliation (see TARIFFS_USD).
+      ::Epsilon::XOperationRollup.track!(connection.id, :webhook_events)
       triggered += 1
     end
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_153642) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_174836) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -889,6 +889,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_153642) do
     t.integer "sent_plain", default: 0, null: false
     t.integer "sent_with_link", default: 0, null: false
     t.datetime "updated_at", null: false
+    t.integer "webhook_events", default: 0, null: false
     t.index ["day"], name: "index_epsilon_x_operation_rollups_on_day"
     t.index ["epsilon_x_connection_id", "day"], name: "index_epsilon_x_operation_rollups_on_connection_and_day", unique: true
   end

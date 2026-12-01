@@ -52,3 +52,23 @@ namespace :epsilon do
     end
   end
 end
+
+namespace :epsilon do
+  namespace :x do
+    desc 'Monthly ledger vs X invoice reconciliation (run against the console Usage page)'
+    task billing_check: :environment do
+      rollups = Epsilon::XOperationRollup.for_month(Time.zone.today)
+      totals  = Epsilon::XOperationRollup::TARIFFS_USD.keys.index_with { |field| rollups.sum(field) }
+      cost    = totals.sum { |field, count| count * Epsilon::XOperationRollup::TARIFFS_USD[field] }
+
+      puts "Month #{Time.zone.today.strftime('%Y-%m')}"
+      totals.each do |field, count|
+        puts format('  %<field>-16s %<count>6d  x $%<tariff>.3f', field: field, count: count, tariff: Epsilon::XOperationRollup::TARIFFS_USD[field])
+      end
+      puts format('Expected invoice:            $%<cost>.2f', cost: cost)
+      puts format('If webhooks became billed:   $%<cost>.2f', cost: cost + (totals[:webhook_events] * 0.005))
+      puts 'Compare with the console Usage total. A gap matching the second line'
+      puts 'means X activated webhook billing -> flip TARIFFS_USD[:webhook_events] to 0.005.'
+    end
+  end
+end

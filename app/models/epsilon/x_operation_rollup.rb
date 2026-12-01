@@ -10,6 +10,7 @@
 #  received                :integer          default(0), not null
 #  sent_plain              :integer          default(0), not null
 #  sent_with_link          :integer          default(0), not null
+#  webhook_events          :integer          default(0), not null
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
 #  epsilon_x_connection_id :bigint(8)        not null
@@ -32,6 +33,11 @@ module Epsilon
       sent_with_link: 0.20,
       received: 0.005,
       profile_reads: 0.01,
+      # Webhook deliveries: $0 on the actual invoice (verified 01/12/2026,
+      # 8 deliveries = $0 billed) while the grid announces $0.005. Counted
+      # anyway — if X ever activates billing, the invoice gap will equal
+      # webhook_events x 0.005 and the fix is this constant.
+      webhook_events: 0.0,
     }.freeze
 
     def cost_usd
