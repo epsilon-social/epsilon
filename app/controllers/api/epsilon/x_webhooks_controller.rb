@@ -51,14 +51,19 @@ class Api::Epsilon::XWebhooksController < Api::BaseController
   end
 
   def trigger_polls!
-    user_ids = extract_user_ids(parsed_payload)
-    return if user_ids.empty?
+    user_ids  = extract_user_ids(parsed_payload)
+    triggered = 0
 
     # Unknown ids simply match no connection: silent 200, no oracle for
     # scanners probing which accounts are linked.
     ::Epsilon::XConnection.receivable.where(x_user_id: user_ids).find_each do |connection|
       ::Epsilon::X::ReceiveWorker.perform_async(connection.id)
+      triggered += 1
     end
+
+    # XAA payload shapes are loosely documented: a SIGNED delivery matching
+    # nothing is diagnostic gold (events are public data, safe to log).
+    Rails.logger.info("[EPSILON X] Webhook delivery matched no connection: #{request.raw_post.truncate(600)}") if triggered.zero?
   end
 
   def parsed_payload
