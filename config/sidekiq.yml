@@ -27,10 +27,10 @@
       class: Epsilon::AiRemoderationScheduler
       queue: scheduler
     # EPSILON : X BRIDGE — polls linked X accounts for new tweets to import (no-op unless EPSILON_X_BRIDGE_ENABLED)
-    # 5 min = good UX without rate-limit pressure (app cap 10k req/15min = ~3,300 connections at this cadence).
-    # Future per-plan ladder (1/5/15 min) documented alongside the spec.
+    # Safety net behind the XAA webhook (real-time imports, validated on
+    # preprod 01/12/2026): 30 min bounds the damage of a missed delivery.
     epsilon_x_receive_poll_scheduler:
-      interval: 5 minutes
+      interval: 30 minutes
       class: Epsilon::X::ReceivePollScheduler
       queue: scheduler
     # EPSILON : AI MODERATION RETENTION — hard-deletes rejected statuses past their appeal window
