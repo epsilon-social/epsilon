@@ -86,7 +86,12 @@ module Epsilon
           content: content
         )
 
-        ::Epsilon::LinkedinPostLink.create!(connection: @connection, direction: :sent, status_id: status.id, linkedin_post_urn: post_urn.to_s)
+        # poll: flagged so the edit propagation can skip poll posts
+        # (LinkedIn forbids editing them) without a remote read.
+        ::Epsilon::LinkedinPostLink.create!(
+          connection: @connection, direction: :sent, status_id: status.id,
+          linkedin_post_urn: post_urn.to_s, poll: poll_content.present?
+        )
         budget.track_sent!(@connection)
 
         Rails.logger.info("[EPSILON LINKEDIN] Sent status ##{status.id} as #{post_urn}")

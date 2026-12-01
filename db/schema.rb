@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_174836) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_192418) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -716,6 +716,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_174836) do
     t.integer "direction", null: false
     t.bigint "epsilon_linkedin_connection_id", null: false
     t.string "linkedin_post_urn", null: false
+    t.boolean "poll", default: false, null: false
     t.bigint "status_id"
     t.datetime "updated_at", null: false
     t.index ["direction", "linkedin_post_urn"], name: "index_epsilon_linkedin_post_links_on_direction_and_urn", unique: true
@@ -883,6 +884,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_174836) do
   create_table "epsilon_x_operation_rollups", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.date "day", null: false
+    t.integer "deletes", default: 0, null: false
     t.bigint "epsilon_x_connection_id", null: false
     t.integer "profile_reads", default: 0, null: false
     t.integer "received", default: 0, null: false

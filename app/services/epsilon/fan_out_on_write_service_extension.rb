@@ -18,7 +18,10 @@ module Epsilon
     # moderation logic is duplicated. Edits (update: true) are not re-sent.
     def epsilon_bridge_crossposts!(status, options)
       return if options[:update]
-      return unless status.local? && status.public_visibility? && !status.reblog?
+      # Followers-only fans out too: LinkedIn bridges it as CONNECTIONS
+      # (each send worker applies its own visibility rules beyond this).
+      return unless status.local? && !status.reblog?
+      return unless status.public_visibility? || status.private_visibility?
 
       Epsilon::X::SendWorker.perform_async(status.id) if Epsilon::X.enabled? && Epsilon::XConnection.sendable_for(status.account_id).exists?
 

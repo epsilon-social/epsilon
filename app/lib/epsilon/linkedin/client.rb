@@ -81,6 +81,30 @@ module Epsilon
         image_urn
       end
 
+      # Edits are unrestricted on LinkedIn (no Premium gate, no time window):
+      # PARTIAL_UPDATE on commentary only — post content is immutable.
+      def update_post_commentary(post_urn, text)
+        response = http.auth("Bearer #{@access_token}")
+          .headers(rest_headers.merge('X-RestLi-Method' => 'PARTIAL_UPDATE'))
+          .post("#{API_BASE}/rest/posts/#{CGI.escape(post_urn)}", json: { patch: { :$set => { commentary: text } } })
+
+        raise ApiError.new(response.code, response.body.to_s) unless (200..299).cover?(response.code)
+
+        true
+      end
+
+      # Idempotent on LinkedIn's side: deleting an already-deleted post
+      # still returns 204.
+      def delete_post(post_urn)
+        response = http.auth("Bearer #{@access_token}")
+          .headers(rest_headers.merge('X-RestLi-Method' => 'DELETE'))
+          .delete("#{API_BASE}/rest/posts/#{CGI.escape(post_urn)}")
+
+        raise ApiError.new(response.code, response.body.to_s) unless (200..299).cover?(response.code)
+
+        true
+      end
+
       private
 
       def rest_headers

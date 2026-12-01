@@ -5,7 +5,12 @@ Rails.application.config.to_prepare do
 
   PostStatusService.prepend(Epsilon::AiModerationPostStatusExtension) if defined?(PostStatusService)
   PostStatusService.prepend(Epsilon::Categorization::PostStatusExtension) if defined?(PostStatusService)
+  # Bridge edit hook FIRST so it sits beneath the AI extension in the
+  # lookup chain: a held re-moderated edit must not propagate before
+  # approval (the moderation worker enqueues the propagation on release).
+  UpdateStatusService.prepend(Epsilon::BridgeUpdateStatusExtension) if defined?(UpdateStatusService)
   UpdateStatusService.prepend(Epsilon::AiModerationUpdateStatusExtension) if defined?(UpdateStatusService)
+  RemoveStatusService.prepend(Epsilon::BridgeRemoveStatusExtension) if defined?(RemoveStatusService)
 
   REST::StatusSerializer.include(Epsilon::StatusSerializerExtension) if defined?(REST::StatusSerializer)
   REST::AccountSerializer.include(Epsilon::AccountSerializerExtension) if defined?(REST::AccountSerializer)

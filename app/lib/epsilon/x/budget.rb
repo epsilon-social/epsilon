@@ -45,6 +45,18 @@ module Epsilon
         ::Epsilon::XOperationRollup.track!(connection.id, rollup_field(direction, with_link), operations)
       end
 
+      # Mirrored deletions ($0.01): counted against the global circuit
+      # breaker and in the ledger — not against per-user send/receive caps
+      # (deleting must never be blocked by a quota).
+      def track_delete!(connection)
+        redis.multi do |transaction|
+          transaction.incrby(global_key, 1)
+          transaction.expire(global_key, KEY_TTL)
+        end
+
+        ::Epsilon::XOperationRollup.track!(connection.id, :deletes)
+      end
+
       private
 
       def rollup_field(direction, with_link)

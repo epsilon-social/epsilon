@@ -7,6 +7,7 @@
 #  id                             :bigint(8)        not null, primary key
 #  direction                      :integer          not null
 #  linkedin_post_urn              :string           not null
+#  poll                           :boolean          default(FALSE), not null
 #  created_at                     :datetime         not null
 #  updated_at                     :datetime         not null
 #  epsilon_linkedin_connection_id :bigint(8)        not null

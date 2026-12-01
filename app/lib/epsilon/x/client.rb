@@ -76,6 +76,16 @@ module Epsilon
         get_json('/2/users/me', { 'user.fields' => 'verified_type,protected' })
       end
 
+      # DELETE /2/tweets/:id — billed ~0.01 $; used to mirror local
+      # deletions. X treats deleting a missing tweet as an error, callers
+      # treat 404 as already-done.
+      def delete_tweet(tweet_id)
+        url  = "#{API_BASE}/2/tweets/#{tweet_id}"
+        auth = auth_header('DELETE', url)
+
+        parse!(http_client.auth(auth).delete(url))
+      end
+
       # POST /2/media/upload (multipart) — v2 endpoint, the v1.1 one is being
       # retired. Images only in chapter 1.
       def upload_media(io, content_type)

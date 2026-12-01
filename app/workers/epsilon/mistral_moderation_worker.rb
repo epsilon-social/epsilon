@@ -46,6 +46,7 @@ module Epsilon
       if is_edit
         ::DistributionWorker.perform_async(status.id, { 'update' => true })
         ::ActivityPub::StatusUpdateDistributionWorker.perform_async(status.id)
+        ::Epsilon::Bridge::EditWorker.perform_async(status.id) if ::Epsilon::LinkedinPostLink.exists?(status_id: status.id, direction: :sent)
       else
         ::FanOutOnWriteService.new.call(status)
         ::ActivityPub::DistributionWorker.perform_async(status.id)
@@ -148,9 +149,12 @@ module Epsilon
 
     # Distribute an approved edit as an *update* so copies already on timelines
     # are refreshed in place, matching native UpdateStatusService#broadcast_updates!.
+    # Also the release point for bridge edit propagation: the held edit skipped
+    # the BridgeUpdateStatusExtension hook, approval re-triggers it here.
     def epsilon_distribute_edit!(status)
       ::DistributionWorker.perform_async(status.id, { 'update' => true })
       ::ActivityPub::StatusUpdateDistributionWorker.perform_async(status.id)
+      ::Epsilon::Bridge::EditWorker.perform_async(status.id) if ::Epsilon::LinkedinPostLink.exists?(status_id: status.id, direction: :sent)
     end
 
     # A rejected edit never gets published: we restore the previous, already-

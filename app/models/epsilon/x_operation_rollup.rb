@@ -6,6 +6,7 @@
 #
 #  id                      :bigint(8)        not null, primary key
 #  day                     :date             not null
+#  deletes                 :integer          default(0), not null
 #  profile_reads           :integer          default(0), not null
 #  received                :integer          default(0), not null
 #  sent_plain              :integer          default(0), not null
@@ -33,6 +34,7 @@ module Epsilon
       sent_with_link: 0.20,
       received: 0.005,
       profile_reads: 0.01,
+      deletes: 0.01,
       # Webhook deliveries: $0 on the actual invoice (verified 01/12/2026,
       # 8 deliveries = $0 billed) while the grid announces $0.005. Counted
       # anyway — if X ever activates billing, the invoice gap will equal
