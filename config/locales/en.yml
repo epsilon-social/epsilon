@@ -62,6 +62,7 @@ en:
         grant_heading: Grant access to a user
         grant_hint: The account immediately gets the “Linked accounts” page in its settings and can link its X account.
         grant_to: Grant bridge access to @%{username}
+        frozen: Bridges frozen for 1 hour (burst detected by the anti-bot)
         granted: Bridge access granted to @%{username}.
         granted_at: Granted on
         granted_by: Granted by
@@ -88,6 +89,7 @@ en:
         state_unlinked: awaiting link
         title: Bridges
         today: 'Today: %{sent}/%{send_cap} sent · %{received}/%{receive_cap} imported'
+        too_young: Account @%{username} is too recent (less than %{days} days) — bridges anti-bot.
         unlink: Unlink the X account (keep access)
         unlink_confirm: Unlink this X account? Tokens are revoked; the user can re-link without a new grant.
         unlinked: X account unlinked.
@@ -2813,6 +2815,20 @@ en:
     otp_required: To use security keys please enable two-factor authentication first.
     registered_on: Registered on %{date}
   epsilon:
+    bridge_mailer:
+      connection_frozen:
+        body_received: Your Epsilon bridges are paused for one hour — an unusual import volume was detected on your account.
+        body_sent: Your Epsilon bridges are paused for one hour — an unusual sending volume was detected on your account.
+        explanation: They will reactivate automatically. If this activity is legitimate, contact the team to adjust your caps.
+        subject: Your bridges are paused for one hour
+      connection_frozen_admin:
+        body_received: Import burst detected — the bridges of @%{username} are frozen for one hour.
+        body_sent: Sending burst detected — the bridges of @%{username} are frozen for one hour.
+        subject: '%{instance} — bridges of @%{username} frozen (burst)'
+      global_cap_alert:
+        action: 'Adjust the circuit breaker or identify the source:'
+        body: 'The global bridges circuit breaker reached %{current} operations out of a %{cap} cap (80%% threshold crossed). At the cap, every send and import stops.'
+        subject: '%{instance} — bridges circuit breaker at 80%% (%{current}/%{cap})'
     x_connections:
       already_linked: This X account is already linked to another Epsilon account.
       broken: The X authorization is no longer valid. Link your account again.

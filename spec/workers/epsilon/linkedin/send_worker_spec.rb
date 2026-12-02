@@ -148,6 +148,7 @@ RSpec.describe Epsilon::Linkedin::SendWorker do
       quota = Epsilon::Bridge::Quota.new
       10.times { |i| quota.track_sent!(account.id, "other-#{i}") }
       quota.track_sent!(account.id, status.id) # counted by the X sender
+      Epsilon::Bridge::Burst.new.unfreeze!(account.id) # synthetic fill trips the burst detector
 
       worker.perform(status.id)
 

@@ -87,7 +87,7 @@ RSpec.describe 'Admin X bridge (access grants & connections)' do
 
   describe 'POST /admin/epsilon/x_connections' do
     it 'grants access by username' do
-      account = Fabricate(:account, username: 'new_tester')
+      account = Fabricate(:account, username: 'new_tester', created_at: 30.days.ago)
 
       post admin_epsilon_x_connections_path, params: { username: '@new_tester' }
 
@@ -99,6 +99,15 @@ RSpec.describe 'Admin X bridge (access grants & connections)' do
       ClimateControl.modify EPSILON_X_BRIDGE_ENABLED: 'true' do
         expect(Epsilon::X.allowed_account?(account)).to be true
       end
+    end
+
+    it 'refuses accounts younger than the minimum age (anti-bot)' do
+      Fabricate(:account, username: 'fresh_bot')
+
+      post admin_epsilon_x_connections_path, params: { username: 'fresh_bot' }
+
+      expect(flash[:error]).to be_present
+      expect(Epsilon::BridgeAccessGrant.count).to eq 0
     end
 
     it 'rejects unknown usernames' do

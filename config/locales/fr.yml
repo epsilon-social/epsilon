@@ -62,6 +62,7 @@ fr:
         grant_heading: Accorder l'accès à un utilisateur
         grant_hint: Le compte voit immédiatement la page « Comptes liés » dans ses paramètres et peut lier son compte X.
         grant_to: Accorder l'accès au pont à @%{username}
+        frozen: Ponts gelés 1 h (rafale détectée par l'anti-bot)
         granted: Accès au pont accordé à @%{username}.
         granted_at: Accordé le
         granted_by: Accordé par
@@ -88,6 +89,7 @@ fr:
         state_unlinked: en attente de liaison
         title: Ponts
         today: 'Aujourd''hui : %{sent}/%{send_cap} envoyés · %{received}/%{receive_cap} importés'
+        too_young: Compte @%{username} trop récent (moins de %{days} jours) — anti-bot des ponts.
         unlink: Délier le compte X (conserver l'accès)
         unlink_confirm: Délier ce compte X ? Les tokens sont révoqués ; la personne peut relier sans nouvel accord.
         unlinked: Compte X délié.
@@ -2812,6 +2814,20 @@ fr:
     otp_required: Pour utiliser les clés de sécurité, veuillez d'abord activer l'authentification à deux facteurs.
     registered_on: Inscrit le %{date}
   epsilon:
+      bridge_mailer:
+        connection_frozen:
+          body_received: Vos ponts Epsilon sont suspendus pour une heure — un volume d'imports inhabituel a été détecté sur votre compte.
+          body_sent: Vos ponts Epsilon sont suspendus pour une heure — un volume d'envois inhabituel a été détecté sur votre compte.
+          explanation: Ils se réactivent automatiquement. Si cette activité est normale, contactez l'équipe pour faire ajuster vos plafonds.
+          subject: Vos ponts sont suspendus pour une heure
+        connection_frozen_admin:
+          body_received: Rafale d'imports détectée — les ponts de @%{username} sont gelés pour une heure.
+          body_sent: Rafale d'envois détectée — les ponts de @%{username} sont gelés pour une heure.
+          subject: '%{instance} — ponts de @%{username} gelés (rafale)'
+        global_cap_alert:
+          action: 'Ajuster le coupe-circuit ou identifier la source :'
+          body: 'Le coupe-circuit global des ponts a atteint %{current} opérations sur un plafond de %{cap} (seuil de 80 %% franchi). Au plafond, tous les envois et imports s''arrêtent.'
+          subject: '%{instance} — coupe-circuit des ponts à 80 %% (%{current}/%{cap})'
       linkedin_connections:
         already_linked: Ce compte LinkedIn est déjà lié à un autre compte Epsilon.
         broken: L'autorisation LinkedIn n'est plus valide (les jetons durent ~60 jours). Reliez votre compte.

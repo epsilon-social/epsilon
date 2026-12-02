@@ -59,10 +59,12 @@ module Epsilon
       private
 
       def track!(direction, account_id, member)
-        redis.multi do |transaction|
-          transaction.sadd(key(direction, account_id), member.to_s)
-          transaction.expire(key(direction, account_id), KEY_TTL)
-        end
+        new_member = redis.sadd?(key(direction, account_id), member.to_s)
+        redis.expire(key(direction, account_id), KEY_TTL)
+
+        # Burst detection counts QUOTA units (a post fanned out to two
+        # bridges is one event, retries are zero) — rate, not API calls.
+        Burst.new.track!(direction, account_id) if new_member
       end
 
       def grant(account_id)

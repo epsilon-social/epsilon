@@ -67,6 +67,11 @@ module Epsilon
           return true
         end
 
+        if frozen?
+          Rails.logger.warn("[EPSILON X] Bridges frozen (burst) for account ##{@connection.account_id}, send skipped")
+          return true
+        end
+
         # Unified product quota: counted once per post across all bridges.
         if quota.over_send_cap?(@connection.account_id)
           Rails.logger.warn("[EPSILON X] Daily send quota reached for account ##{@connection.account_id}")
@@ -156,6 +161,10 @@ module Epsilon
 
       def quota
         @quota ||= Epsilon::Bridge::Quota.new
+      end
+
+      def frozen?
+        Epsilon::Bridge::Burst.new.frozen?(@connection.account_id)
       end
     end
   end

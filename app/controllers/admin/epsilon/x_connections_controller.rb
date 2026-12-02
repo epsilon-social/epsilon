@@ -11,6 +11,10 @@ module Admin
       # Monthly X pay-per-use read allowance (above it: Enterprise).
       MONTHLY_READ_CAP = 3_000_000
 
+      # Anti-bot: freshly created accounts cannot receive a bridge grant
+      # (throwaway-account farming; see the signup-wave playbook).
+      MIN_ACCOUNT_AGE = 7.days
+
       SUMS_SQL = ::Epsilon::XOperationRollup::TARIFFS_USD.keys.map { |field| "COALESCE(SUM(#{field}), 0) AS #{field}" }.join(', ').freeze
 
       LINKEDIN_SUMS_SQL = ::Epsilon::LinkedinOperationRollup::FIELDS.map { |field| "COALESCE(SUM(#{field}), 0) AS #{field}" }.join(', ').freeze
@@ -61,6 +65,7 @@ module Admin
         quota           = ::Epsilon::Bridge::Quota.new
         @sent_today     = quota.sent_today(@account.id)
         @received_today = quota.received_today(@account.id)
+        @frozen         = ::Epsilon::Bridge::Burst.new.frozen?(@account.id)
       end
 
       def create
@@ -71,6 +76,8 @@ module Admin
 
         if account.nil?
           redirect_to admin_epsilon_x_connections_path, flash: { error: t('admin.epsilon.x_connections.no_such_account', username: username) }
+        elsif account.created_at > MIN_ACCOUNT_AGE.ago
+          redirect_to admin_epsilon_x_connections_path, flash: { error: t('admin.epsilon.x_connections.too_young', username: account.username, days: MIN_ACCOUNT_AGE.in_days.to_i) }
         else
           ::Epsilon::BridgeAccessGrant.find_or_create_by!(account: account) { |grant| grant.granted_by_account = current_account }
           Rails.logger.info("[EPSILON X] Admin @#{current_account.username} granted bridge access to @#{account.username}")

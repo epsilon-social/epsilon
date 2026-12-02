@@ -65,6 +65,11 @@ module Epsilon
           return true
         end
 
+        if ::Epsilon::Bridge::Burst.new.frozen?(@connection.account_id)
+          Rails.logger.warn("[EPSILON LINKEDIN] Bridges frozen (burst) for account ##{@connection.account_id}, send skipped")
+          return true
+        end
+
         # Unified product quota: a post already counted by the X sender is
         # the same quota unit — it passes, keeping the mirror complete.
         if quota.over_send_cap?(@connection.account_id, member: status.id)

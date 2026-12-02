@@ -43,6 +43,7 @@ module Epsilon
         end
 
         ::Epsilon::XOperationRollup.track!(connection.id, rollup_field(direction, with_link), operations)
+        maybe_alert_global_cap!
       end
 
       # Mirrored deletions ($0.01): counted against the global circuit
@@ -58,6 +59,19 @@ module Epsilon
       end
 
       private
+
+      # One email per day, when the 80% threshold is first crossed: the
+      # admins must raise the breaker (dashboard) or investigate BEFORE the
+      # hard stop silences the whole bridge.
+      def maybe_alert_global_cap!
+        return unless near_global_cap?
+        return unless redis.set("epsilon:x:cap_alert:#{Time.zone.today.iso8601}", '1', nx: true, ex: KEY_TTL)
+
+        current = current(global_key)
+        User.those_who_can(:manage_users).includes(:account).find_each do |admin|
+          ::Epsilon::BridgeMailer.with(recipient: admin.account).global_cap_alert(current, global_cap).deliver_later
+        end
+      end
 
       def rollup_field(direction, with_link)
         return :received unless direction == :sent

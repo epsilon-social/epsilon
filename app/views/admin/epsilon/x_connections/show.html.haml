@@ -13,6 +13,9 @@
     (a post sent to X AND LinkedIn counts once). Editable before linking.
   .epsilon-xadmin-card
     %h4= t('admin.epsilon.x_connections.quota_heading')
+    - if @frozen
+      .epsilon-xadmin__pills
+        %span.epsilon-xadmin-pill.epsilon-xadmin-pill--broken= t('admin.epsilon.x_connections.frozen')
     %p.epsilon-xadmin__hint= t('admin.epsilon.x_connections.today', sent: @sent_today, send_cap: @grant.send_daily_cap, received: @received_today, receive_cap: @grant.receive_daily_cap)
     = simple_form_for @grant, url: admin_epsilon_x_connection_path(@account.id), method: :put do |form|
       .fields-row

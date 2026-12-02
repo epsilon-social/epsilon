@@ -22,6 +22,8 @@ module Epsilon
 
         @connection = Epsilon::XConnection.receivable.find_by(id: connection_id)
         return if @connection.nil?
+        # Frozen (burst detector): skip everything, including billed calls.
+        return if Epsilon::Bridge::Burst.new.frozen?(@connection.account_id)
 
         refresh_profile! if @connection.profile_stale?
 

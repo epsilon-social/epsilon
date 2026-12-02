@@ -1,0 +1,50 @@
+# frozen_string_literal: true
+
+module Epsilon
+  # Operational alerts of the bridges (fully sidecar — own templates, no
+  # core mailer touched): global cap approaching, burst auto-freezes.
+  class BridgeMailer < ApplicationMailer
+    layout 'admin_mailer'
+
+    before_action { @me = params[:recipient] }
+    before_action :set_instance
+
+    default to: -> { @me.user_email }
+
+    around_action :set_locale
+
+    # To admins: the global daily ops cap crossed 80% — raise it from the
+    # bridges dashboard or investigate who is burning it.
+    def global_cap_alert(current, cap)
+      @current = current
+      @cap     = cap
+
+      mail subject: default_i18n_subject(instance: @instance, current: current, cap: cap)
+    end
+
+    # To the affected user: their bridges are paused for an hour.
+    def connection_frozen(direction)
+      @direction = direction
+
+      mail subject: default_i18n_subject(instance: @instance)
+    end
+
+    # To admins: which account tripped the burst detector.
+    def connection_frozen_admin(offender, direction)
+      @offender  = offender
+      @direction = direction
+
+      mail subject: default_i18n_subject(instance: @instance, username: @offender.username)
+    end
+
+    private
+
+    def set_instance
+      @instance = Rails.configuration.x.local_domain
+    end
+
+    def set_locale(&block)
+      locale_for_account(@me, &block)
+    end
+  end
+end
