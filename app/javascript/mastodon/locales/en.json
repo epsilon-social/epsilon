@@ -707,6 +707,7 @@
   "epsilon.category_suggestions.preparing": "Preparing your feed…",
   "epsilon.category_suggestions.show_more": "Show more",
   "epsilon.category_suggestions.title": "Improve your feed relevance",
+  "epsilon.compose_warnings.dismiss": "Dismiss this warning",
   "epsilon.compose_warnings.images_x": "Only the first {max} images will go to X",
   "epsilon.compose_warnings.poll_multiple": "Multiple-choice poll: sent as plain text on X and LinkedIn",
   "epsilon.compose_warnings.poll_options_linkedin": "Poll option over {chars} characters: sent as plain text on LinkedIn",

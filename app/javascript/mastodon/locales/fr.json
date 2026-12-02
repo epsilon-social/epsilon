@@ -706,6 +706,7 @@
   "epsilon.about.contact.privacy": "Politique de confidentialité",
   "epsilon.about.rules.title": "Règles du serveur",
   "epsilon.about.rules.lead": "Chacun accepte ces règles en créant son compte.",
+  "epsilon.compose_warnings.dismiss": "Fermer cet avertissement",
   "epsilon.compose_warnings.images_x": "Seules les {max} premières images iront sur X",
   "epsilon.compose_warnings.poll_multiple": "Sondage à choix multiples : envoyé en texte sur X et LinkedIn",
   "epsilon.compose_warnings.poll_options_linkedin": "Option de sondage de plus de {chars} caractères : envoyé en texte sur LinkedIn",

@@ -12,8 +12,6 @@ import CloseIcon from '@/material-icons/400-24px/close.svg?react';
 import { resetCompose, mountCompose, unmountCompose } from 'mastodon/actions/compose';
 import { Icon } from 'mastodon/components/icon';
 import ComposeFormContainer from 'mastodon/features/compose/containers/compose_form_container';
-
-import EpsilonComposeWarnings from 'mastodon/epsilon/compose_warnings';
 import { emitWebOverlay } from 'mastodon/features/epsilon/native_bridge/emit';
 import { useAppSelector, useAppDispatch } from 'mastodon/store';
 
@@ -64,7 +62,6 @@ const EpsilonComposeOverlay = ({ onClose, concealed }) => {
         onClick={handleContentClick}
       >
         <ComposeFormContainer singleColumn />
-        <EpsilonComposeWarnings />
       </div>
     </div>
   );

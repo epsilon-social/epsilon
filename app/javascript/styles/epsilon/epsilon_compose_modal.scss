@@ -374,24 +374,62 @@ body.epsilon-compose-open .modal-root__overlay {
   }
 }
 
-// Live bridge warnings under the compose form (truncation, dropped
-// images, video bounds). Informative, not blocking.
+// Live bridge warnings: dismissible orange pills under the publish row
+// (every compose surface — ComposeForm carries them). Informative, never
+// blocking.
 .epsilon-compose-warnings {
-  padding: 0 4px;
-  margin: 10px 0 0;
-  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
 
-  li {
-    padding: 7px 12px;
+  &__pill {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    padding: 5px 6px 5px 12px;
     font-size: 12px;
-    line-height: 1.4;
+    line-height: 1.3;
     color: var(--eps-text-primary);
-    background: var(--eps-surface-hover);
-    border-inline-start: 3px solid var(--eps-brand-primary);
-    border-radius: 10px;
+    background: rgba(230, 126, 34, 14%);
+    border: 1px solid rgba(230, 126, 34, 45%);
+    border-radius: var(--eps-radius-pill);
   }
 
-  li + li {
-    margin-top: 6px;
+  &__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    color: var(--eps-text-secondary);
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    border-radius: var(--eps-radius-pill);
+    transition: background 160ms ease-out;
+
+    .icon {
+      width: 14px;
+      height: 14px;
+    }
+
+    &:active {
+      transform: scale(0.92);
+    }
+  }
+}
+
+@media (hover: hover) {
+  .epsilon-compose-warnings__close:hover {
+    color: var(--eps-text-primary);
+    background: rgba(230, 126, 34, 25%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .epsilon-compose-warnings__close {
+    transition: none;
   }
 }
