@@ -2841,6 +2841,12 @@ en:
         body_received: Import burst detected. The bridges of @%{username} are frozen for one hour.
         body_sent: Sending burst detected. The bridges of @%{username} are frozen for one hour.
         subject: '%{instance}: bridges of @%{username} frozen (burst)'
+      video_not_published:
+        body_processing_failed: '%{platform} did not accept your video (processing failed). Your post is published on Epsilon, but it was not relayed to %{platform}.'
+        body_too_long_x: Your video exceeds the maximum duration allowed by X (20 minutes). Your post is published on Epsilon, but it was not relayed to X.
+        body_too_short_linkedin: LinkedIn refuses videos shorter than 3 seconds. Your post is published on Epsilon, but it was not relayed to LinkedIn.
+        explanation: 'You can repost a compatible version directly on %{platform}, or adjust the video and post again. Your other propagations are unaffected.'
+        subject: Your video could not be published on %{platform}
       global_cap_alert:
         action: 'Adjust the circuit breaker or identify the source:'
         body: 'The global bridges circuit breaker reached %{current} operations out of a %{cap} cap (80%% threshold crossed). At the cap, every send and import stops.'

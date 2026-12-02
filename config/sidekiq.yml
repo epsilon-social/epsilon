@@ -9,6 +9,8 @@
   - [epsilon_ai_remoderation, 1]
   # EPSILON : X BRIDGE — crosspost send/receive jobs (chapter 1 POC)
   - [epsilon_x, 1]
+  # EPSILON : BRIDGES — video uploads (minutes-long jobs, isolated so they never starve the bridge threads)
+  - [epsilon_media, 1]
   - [pull]
   - [scheduler]
   - [fasp]

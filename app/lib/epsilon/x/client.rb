@@ -76,6 +76,29 @@ module Epsilon
         get_json('/2/users/me', { 'user.fields' => 'verified_type,protected' })
       end
 
+      # Chunked v2 video upload (dedicated endpoints, NOT the legacy
+      # command= flow): initialize, 5 MB appends, finalize, then poll the
+      # async processing until success. Raises ApiError on processing
+      # failure or when max_wait is exhausted. Meant to run on the
+      # dedicated epsilon_media queue (sleeps between polls).
+      CHUNK_SIZE = 5.megabytes
+
+      def upload_video(io, total_bytes:, category: 'tweet_video', max_wait: 300)
+        init     = post_json('/2/media/upload/initialize', media_type: 'video/mp4', total_bytes: total_bytes, media_category: category)
+        media_id = init.dig('data', 'id')
+
+        index = 0
+        while (chunk = io.read(CHUNK_SIZE))
+          append_video_chunk(media_id, chunk, index)
+          index += 1
+        end
+
+        finalize = post_json("/2/media/upload/#{media_id}/finalize", {})
+        wait_for_video_processing!(media_id, finalize.dig('data', 'processing_info'), max_wait: max_wait)
+
+        media_id
+      end
+
       # DELETE /2/tweets/:id — billed ~0.01 $; used to mirror local
       # deletions. X treats deleting a missing tweet as an error, callers
       # treat 404 as already-done.
@@ -105,6 +128,40 @@ module Epsilon
       end
 
       private
+
+      def append_video_chunk(media_id, chunk, index)
+        url  = "#{API_BASE}/2/media/upload/#{media_id}/append"
+        auth = auth_header('POST', url)
+
+        response = http_client.auth(auth).post(
+          url,
+          form: {
+            media: HTTP::FormData::File.new(StringIO.new(chunk), content_type: 'application/octet-stream', filename: 'chunk'),
+            segment_index: index,
+          }
+        )
+
+        raise ApiError.new(response.code, response.body.to_s) unless (200..299).cover?(response.code)
+      end
+
+      def wait_for_video_processing!(media_id, processing_info, max_wait:)
+        deadline = Time.current + max_wait
+
+        while processing_info.present?
+          case processing_info['state']
+          when 'succeeded'
+            return
+          when 'failed'
+            raise ApiError.new(422, "video processing failed: #{processing_info.dig('error', 'message')}")
+          end
+
+          raise ApiError.new(408, 'video processing timed out') if Time.current >= deadline
+
+          sleep((processing_info['check_after_secs'] || 2).clamp(1, 15))
+          status = get_json('/2/media/upload', { 'command' => 'STATUS', 'media_id' => media_id })
+          processing_info = status.dig('data', 'processing_info')
+        end
+      end
 
       def post_json(path, payload)
         url  = "#{API_BASE}#{path}"

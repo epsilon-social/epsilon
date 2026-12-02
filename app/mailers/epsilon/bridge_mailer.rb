@@ -4,6 +4,9 @@ module Epsilon
   # Operational alerts of the bridges (fully sidecar — own templates, no
   # core mailer touched): global cap approaching, burst auto-freezes.
   class BridgeMailer < ApplicationMailer
+    # Mails to end users get the branded template; admin alerts stay plain.
+    USER_FACING = %w(connection_frozen video_not_published).freeze
+
     # User-facing mail: the Epsilon-branded template (rebranded core
     # `mailer` layout — referencing it from a sidecar mailer is consuming
     # native code, not modifying it). Admin alerts: plain text, same
@@ -39,6 +42,15 @@ module Epsilon
       mail subject: default_i18n_subject(instance: @instance)
     end
 
+    # To the author: their video could not be published on a platform
+    # (product decision: no degraded text-only copy, tell them why).
+    def video_not_published(platform, reason)
+      @platform = platform
+      @reason   = reason
+
+      mail subject: default_i18n_subject(platform: platform)
+    end
+
     # To admins: which account tripped the burst detector.
     def connection_frozen_admin(offender, direction)
       @offender  = offender
@@ -58,7 +70,7 @@ module Epsilon
     end
 
     def choose_layout
-      action_name == 'connection_frozen' ? 'mailer' : 'admin_mailer'
+      USER_FACING.include?(action_name) ? 'mailer' : 'admin_mailer'
     end
   end
 end

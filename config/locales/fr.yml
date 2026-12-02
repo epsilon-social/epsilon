@@ -2840,6 +2840,12 @@ fr:
           body_received: Rafale d'imports détectée. Les ponts de @%{username} sont gelés pour une heure.
           body_sent: Rafale d'envois détectée. Les ponts de @%{username} sont gelés pour une heure.
           subject: '%{instance} : ponts de @%{username} gelés (rafale)'
+        video_not_published:
+          body_processing_failed: '%{platform} n''a pas accepté votre vidéo (échec du traitement). Votre post est bien publié sur Epsilon, mais il n''a pas été relayé sur %{platform}.'
+          body_too_long_x: Votre vidéo dépasse la durée maximale autorisée par X (20 minutes). Votre post est bien publié sur Epsilon, mais il n'a pas été relayé sur X.
+          body_too_short_linkedin: LinkedIn refuse les vidéos de moins de 3 secondes. Votre post est bien publié sur Epsilon, mais il n'a pas été relayé sur LinkedIn.
+          explanation: 'Vous pouvez republier une version compatible directement sur %{platform}, ou ajuster la vidéo et reposter. Vos autres propagations ne sont pas affectées.'
+          subject: Votre vidéo n'a pas pu être publiée sur %{platform}
         global_cap_alert:
           action: 'Ajuster le coupe-circuit ou identifier la source :'
           body: 'Le coupe-circuit global des ponts a atteint %{current} opérations sur un plafond de %{cap} (seuil de 80 %% franchi). Au plafond, tous les envois et imports s''arrêtent.'

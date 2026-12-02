@@ -25,6 +25,10 @@ module Epsilon
         status = Status.find_by(id: status_id)
         return if status.nil? || !eligible?(status)
 
+        # Video posts run on the dedicated epsilon_media queue: uploads and
+        # their processing polls must never occupy a bridge thread.
+        return VideoSendWorker.perform_async(status_id) if route_to_video?(status)
+
         @connection = Epsilon::XConnection.sendable_for(status.account_id).first
         return if @connection.nil?
         # Routing matrix: does this destination accept the post's origin?
@@ -42,6 +46,10 @@ module Epsilon
       end
 
       private
+
+      def route_to_video?(status)
+        instance_of?(Epsilon::X::SendWorker) && status.ordered_media_attachments.any? { |media| media.video? || media.gifv? }
+      end
 
       # Polls are NOT skipped: convertible ones become real X polls, the rest
       # are rendered as hard text by the formatter. Quotes are skipped like

@@ -1,0 +1,13 @@
+= content_for :heading do
+  = render 'application/mailer/heading',
+           image_url: frontend_asset_url('images/mailer-new/heading/2fa-disabled.png'),
+           subtitle: t("epsilon.bridge_mailer.video_not_published.body_#{@reason}", platform: @platform),
+           title: t('epsilon.bridge_mailer.video_not_published.subject', platform: @platform)
+%table.email-w-full{ cellspacing: 0, cellpadding: 0, border: 0, role: 'presentation' }
+  %tr
+    %td.email-body-padding-td
+      %table.email-inner-card-table{ cellspacing: 0, cellpadding: 0, border: 0, role: 'presentation' }
+        %tr
+          %td.email-inner-card-td.email-prose
+            %p= t('epsilon.bridge_mailer.video_not_published.explanation', platform: @platform)
+            = render 'application/mailer/button', text: t('epsilon.bridge_flows.title'), url: settings_x_connection_url
