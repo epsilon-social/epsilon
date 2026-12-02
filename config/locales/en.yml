@@ -2845,7 +2845,7 @@ en:
         body_processing_failed: '%{platform} did not accept your video (processing failed). Your post is published on Epsilon, but it was not relayed to %{platform}.'
         body_too_long_x: Your video exceeds the maximum duration allowed by X (20 minutes). Your post is published on Epsilon, but it was not relayed to X.
         body_too_short_linkedin: LinkedIn refuses videos shorter than 3 seconds. Your post is published on Epsilon, but it was not relayed to LinkedIn.
-        explanation: 'You can repost a compatible version directly on %{platform}, or adjust the video and post again. Your other propagations are unaffected.'
+        explanation: 'You can repost directly on %{platform}: if you reuse the exact same text, Epsilon will recognize your copy and link it automatically (no duplicate, and your edits/deletions will follow it). Your other propagations are unaffected.'
         subject: Your video could not be published on %{platform}
       global_cap_alert:
         action: 'Adjust the circuit breaker or identify the source:'
