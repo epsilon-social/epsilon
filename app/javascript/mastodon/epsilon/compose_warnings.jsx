@@ -29,7 +29,24 @@ const messages = defineMessages({
   pollOptionsLinkedin: { id: 'epsilon.compose_warnings.poll_options_linkedin', defaultMessage: 'Poll option over {chars} characters: sent as plain text on LinkedIn' },
 });
 
+// Dev-only visual preview: open any page with #eps-warnings in the URL
+// to render every pill with sample values (stripped from prod builds).
+const previewWarnings = () => [
+  { id: 'truncated_x', message: messages.truncatedX, values: { count: 312, max: 280 } },
+  { id: 'truncated_linkedin', message: messages.truncatedLinkedin, values: { count: 3120, max: 3000 } },
+  { id: 'images_x', message: messages.imagesX, values: { max: 4 } },
+  { id: 'video_short_linkedin', message: messages.videoShortLinkedin, values: { min: 3 } },
+  { id: 'video_long_x', message: messages.videoLongX, values: { minutes: 20 } },
+  { id: 'poll_multiple', message: messages.pollMultiple, values: {} },
+  { id: 'poll_options_x', message: messages.pollOptionsX, values: { chars: 25 } },
+  { id: 'poll_options_linkedin', message: messages.pollOptionsLinkedin, values: { chars: 30 } },
+];
+
+const previewMode = () =>
+  process.env.NODE_ENV === 'development' && window.location.hash === '#eps-warnings';
+
 const activeWarnings = (compose) => {
+  if (previewMode()) return previewWarnings();
   if (!epsilonBridges) return [];
 
   const { x, linkedin, limits } = epsilonBridges;
