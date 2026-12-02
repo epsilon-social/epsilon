@@ -21,6 +21,7 @@ module Epsilon
 
       def perform(status_id)
         return unless Epsilon::Linkedin.enabled?
+        return if ::Epsilon::Bridge.dev_muted?
 
         status = Status.find_by(id: status_id)
         return if status.nil? || !eligible?(status)

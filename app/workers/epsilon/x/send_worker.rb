@@ -21,6 +21,10 @@ module Epsilon
 
       def perform(status_id)
         return unless Epsilon::X.enabled?
+        # Dev safety: real platform calls from a dev machine require an
+        # explicit opt-in (one accidental console flag once published a
+        # whole test session to a real LinkedIn profile).
+        return if Epsilon::Bridge.dev_muted?
 
         status = Status.find_by(id: status_id)
         return if status.nil? || !eligible?(status)

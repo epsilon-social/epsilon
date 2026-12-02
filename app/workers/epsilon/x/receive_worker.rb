@@ -26,6 +26,7 @@ module Epsilon
 
       def perform(connection_id)
         return unless Epsilon::X.enabled?
+        return if Epsilon::Bridge.dev_muted?
 
         @connection = Epsilon::XConnection.receivable.find_by(id: connection_id)
         return if @connection.nil?
