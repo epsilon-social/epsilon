@@ -81,6 +81,29 @@ module Epsilon
         image_urn
       end
 
+      # Videos API multipart upload: initialize (fileSizeBytes) → PUT each
+      # 4 MB part collecting the ETags → finalizeUpload → poll until the
+      # async processing reaches AVAILABLE. Returns the video URN. Meant to
+      # run on the dedicated epsilon_media queue (sleeps between polls).
+      def upload_video(io, owner_urn:, file_size:, max_wait: 300)
+        init  = parse!(http.auth("Bearer #{@access_token}").headers(rest_headers)
+                  .post("#{API_BASE}/rest/videos?action=initializeUpload",
+                        json: { initializeUploadRequest: { owner: owner_urn, fileSizeBytes: file_size, uploadCaptions: false, uploadThumbnail: false } }))
+        value = init.fetch('value')
+
+        etags = value.fetch('uploadInstructions').map do |part|
+          upload_video_part(io, part)
+        end
+
+        finalize = http.auth("Bearer #{@access_token}").headers(rest_headers)
+          .post("#{API_BASE}/rest/videos?action=finalizeUpload",
+                json: { finalizeUploadRequest: { video: value.fetch('video'), uploadToken: value['uploadToken'].to_s, uploadedPartIds: etags } })
+        raise ApiError.new(finalize.code, finalize.body.to_s) unless (200..299).cover?(finalize.code)
+
+        wait_for_video!(value.fetch('video'), max_wait: max_wait)
+        value.fetch('video')
+      end
+
       # Edits are unrestricted on LinkedIn (no Premium gate, no time window):
       # PARTIAL_UPDATE on commentary only — post content is immutable.
       def update_post_commentary(post_urn, text)
@@ -106,6 +129,37 @@ module Epsilon
       end
 
       private
+
+      def upload_video_part(io, part)
+        bytes    = io.read(part.fetch('lastByte') - part.fetch('firstByte') + 1)
+        response = HTTP.timeout(connect: OPEN_TIMEOUT, read: 120)
+          .auth("Bearer #{@access_token}")
+          .headers('Content-Type' => 'application/octet-stream')
+          .put(part.fetch('uploadUrl'), body: bytes)
+
+        raise ApiError.new(response.code, response.body.to_s) unless (200..299).cover?(response.code)
+
+        response.headers['etag'].presence || response.headers['ETag'].presence
+      end
+
+      def wait_for_video!(video_urn, max_wait:)
+        deadline = Time.current + max_wait
+
+        loop do
+          video = parse!(http.auth("Bearer #{@access_token}").headers(rest_headers).get("#{API_BASE}/rest/videos/#{CGI.escape(video_urn)}"))
+
+          case video['status']
+          when 'AVAILABLE'
+            return
+          when 'PROCESSING_FAILED'
+            raise ApiError.new(422, "video processing failed: #{video['processingFailureReason']}")
+          end
+
+          raise ApiError.new(408, 'video processing timed out') if Time.current >= deadline
+
+          sleep 2
+        end
+      end
 
       def rest_headers
         { 'LinkedIn-Version' => API_VERSION, 'X-Restli-Protocol-Version' => '2.0.0' }

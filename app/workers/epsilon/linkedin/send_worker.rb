@@ -26,6 +26,9 @@ module Epsilon
         status = Status.find_by(id: status_id)
         return if status.nil? || !eligible?(status)
 
+        # Video posts run on the dedicated epsilon_media queue.
+        return VideoSendWorker.perform_async(status_id) if route_to_video?(status)
+
         @connection = ::Epsilon::LinkedinConnection.sendable_for(status.account_id).first
         return if @connection.nil?
         # Routing matrix: does this destination accept the post's origin?
@@ -37,6 +40,10 @@ module Epsilon
       end
 
       private
+
+      def route_to_video?(status)
+        instance_of?(Epsilon::Linkedin::SendWorker) && status.ordered_media_attachments.any? { |media| media.video? || media.gifv? }
+      end
 
       def eligible?(status)
         status.local? &&
