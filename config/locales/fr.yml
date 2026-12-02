@@ -2829,6 +2829,21 @@ fr:
           'on': actif (couper)
         title: Propagations
         your_profile: votre profil
+      bridge_limits:
+        hint: Vos posts sont adaptés automatiquement aux règles de chaque plateforme. Voici ce qui change en route.
+        linkedin:
+          images: '%{max} images maximum par post'
+          poll: 'Sondages : %{options} options de %{chars} caractères max, durée arrondie à 1, 3, 7 ou 14 jours'
+          text: '%{max} caractères maximum (tronqué au-delà, avec un lien vers le post complet)'
+          video: 'Vidéos de %{min} secondes à %{minutes} minutes'
+        never_relayed: Les réponses, boosts, citations et posts sensibles ne sont jamais relayés. Les votes des sondages ne sont pas synchronisés entre plateformes.
+        title: Limites des plateformes
+        x:
+          images: 'Les %{max} premières images par post'
+          poll: 'Sondages : %{options} options de %{chars} caractères max'
+          text: '%{max} caractères maximum (tronqué au-delà, avec un lien vers le post complet)'
+          text_premium: '%{max} caractères (compte X Premium, vos posts ne sont jamais tronqués)'
+          video: 'Vidéos jusqu''à %{minutes} minutes'
       bridge_mailer:
         connection_frozen:
           body_received: Vos ponts Epsilon sont suspendus pour une heure. Un volume d'imports inhabituel a été détecté sur votre compte.

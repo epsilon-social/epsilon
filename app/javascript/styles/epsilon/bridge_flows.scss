@@ -231,3 +231,56 @@
 .bridge-flows__group--toggleable:active .bridge-flows__ribbon {
   stroke-width: 16;
 }
+
+// Platform limits recap, under the Propagations schema.
+.bridge-limits {
+  margin-top: 28px;
+
+  &__title {
+    margin: 0 0 4px;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--eps-text-primary);
+  }
+
+  &__hint {
+    margin: 0 0 14px;
+    font-size: 14px;
+    color: var(--eps-text-secondary);
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+
+  &__card {
+    padding: 16px 18px;
+    background: var(--eps-surface);
+    border: 1px solid var(--eps-border);
+    border-radius: var(--eps-radius);
+
+    h4 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--eps-text-primary);
+    }
+
+    ul {
+      padding-inline-start: 18px;
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--eps-text-secondary);
+    }
+  }
+
+  &__note {
+    margin: 12px 0 0;
+    font-size: 13px;
+    color: var(--eps-text-secondary);
+  }
+}

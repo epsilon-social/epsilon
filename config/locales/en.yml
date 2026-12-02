@@ -2830,6 +2830,21 @@ en:
         'on': active (cut)
       title: Propagations
       your_profile: your profile
+    bridge_limits:
+      hint: Your posts are automatically adapted to each platform's rules. Here is what changes on the way.
+      linkedin:
+        images: '%{max} images max per post'
+        poll: 'Polls: %{options} options of %{chars} characters max, duration rounded to 1, 3, 7 or 14 days'
+        text: '%{max} characters max (truncated beyond, with a link to the full post)'
+        video: 'Videos from %{min} seconds to %{minutes} minutes'
+      never_relayed: Replies, boosts, quotes and sensitive posts are never relayed. Poll votes are not synchronized across platforms.
+      title: Platform limits
+      x:
+        images: 'The first %{max} images per post'
+        poll: 'Polls: %{options} options of %{chars} characters max'
+        text: '%{max} characters max (truncated beyond, with a link to the full post)'
+        text_premium: '%{max} characters (X Premium account, your posts are never truncated)'
+        video: 'Videos up to %{minutes} minutes'
     bridge_mailer:
       connection_frozen:
         body_received: Your Epsilon bridges are paused for one hour. An unusual import volume was detected on your account.

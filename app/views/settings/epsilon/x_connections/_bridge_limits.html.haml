@@ -1,0 +1,34 @@
+-#
+  Platform limits recap, fed by Epsilon::Bridge::Limits (single source of
+  truth): what gets adapted (truncation, first N images) and what each
+  platform refuses — so users learn the rules where they set them.
+:ruby
+  x_limits  = Epsilon::Bridge::Limits::X
+  li_limits = Epsilon::Bridge::Limits::LINKEDIN
+  premium   = connection&.premium?
+
+.bridge-limits
+  %h3.bridge-limits__title= t('epsilon.bridge_limits.title')
+  %p.bridge-limits__hint= t('epsilon.bridge_limits.hint')
+
+  .bridge-limits__grid
+    .bridge-limits__card
+      %h4 X
+      %ul
+        - if premium
+          %li= t('epsilon.bridge_limits.x.text_premium', max: number_with_delimiter(x_limits[:text][:premium_max]))
+        - else
+          %li= t('epsilon.bridge_limits.x.text', max: x_limits[:text][:max])
+        %li= t('epsilon.bridge_limits.x.images', max: x_limits[:images][:max])
+        %li= t('epsilon.bridge_limits.x.video', minutes: x_limits[:video][premium ? :premium_max_duration : :max_duration] / 60)
+        %li= t('epsilon.bridge_limits.x.poll', options: x_limits[:poll][:max_options], chars: x_limits[:poll][:option_chars])
+
+    .bridge-limits__card
+      %h4 LinkedIn
+      %ul
+        %li= t('epsilon.bridge_limits.linkedin.text', max: number_with_delimiter(li_limits[:text][:max]))
+        %li= t('epsilon.bridge_limits.linkedin.images', max: Epsilon::Bridge::Limits::EPSILON[:images][:max])
+        %li= t('epsilon.bridge_limits.linkedin.video', min: li_limits[:video][:min_duration], minutes: li_limits[:video][:max_duration] / 60)
+        %li= t('epsilon.bridge_limits.linkedin.poll', options: li_limits[:poll][:max_options], chars: li_limits[:poll][:option_chars])
+
+  %p.bridge-limits__note= t('epsilon.bridge_limits.never_relayed')
