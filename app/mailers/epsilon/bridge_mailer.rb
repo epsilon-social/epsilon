@@ -6,6 +6,9 @@ module Epsilon
   class BridgeMailer < ApplicationMailer
     layout 'admin_mailer'
 
+    # The admin_mailer layout calls display_name(@me) (accounts helper).
+    helper :accounts
+
     before_action { @me = params[:recipient] }
     before_action :set_instance
 
