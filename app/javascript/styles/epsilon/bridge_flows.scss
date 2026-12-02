@@ -45,10 +45,6 @@
       stroke: var(--eps-brand-primary);
     }
 
-    &--youtube {
-      stroke: #e62117;
-    }
-
     &--linkedin {
       stroke: #0a66c2;
     }
@@ -153,10 +149,6 @@
       background: var(--eps-brand-primary);
     }
 
-    &--youtube {
-      background: #e62117;
-    }
-
     &--linkedin {
       background: #0a66c2;
     }
@@ -238,12 +230,4 @@
 
 .bridge-flows__group--toggleable:active .bridge-flows__ribbon {
   stroke-width: 16;
-}
-
-.bridge-flows__ribbon--instagram {
-  stroke: #e1306c;
-}
-
-.bridge-flows__legend-dot--instagram {
-  background: #e1306c;
 }

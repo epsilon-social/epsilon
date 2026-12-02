@@ -2819,19 +2819,10 @@ en:
       cards_hint: Content circulation is controlled in the Propagations section below.
       flow_updated: Propagation updated.
       flows:
-        epsilon_to_instagram: Your Epsilon posts are published on Instagram
         epsilon_to_linkedin: Your Epsilon posts are published on LinkedIn
         epsilon_to_x: Your Epsilon posts are published on X
-        instagram_to_epsilon: Your Instagram posts arrive on Epsilon
-        instagram_to_linkedin: Your Instagram posts travel on to LinkedIn
-        instagram_to_x: Your Instagram posts travel on to X
         x_to_epsilon: Your X posts are republished on Epsilon
-        x_to_instagram: Your X posts travel on to Instagram
         x_to_linkedin: Your X posts travel on to LinkedIn
-        youtube_to_epsilon: Your YouTube videos arrive on Epsilon
-        youtube_to_instagram: Your YouTube videos travel on to Instagram
-        youtube_to_linkedin: Your YouTube videos travel on to LinkedIn
-        youtube_to_x: Your YouTube videos travel on to X
       hint: Each ribbon is a flow, colored by its origin platform. A solid ribbon is flowing, a broken ribbon is cut.
       states:
         none: not linked
