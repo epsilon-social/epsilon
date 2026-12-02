@@ -43,13 +43,13 @@ fr:
           cap_updated: 'Coupe-circuit global réglé à %{cap} opérations/jour.'
           lead: Opérations des ponts (X facturé, LinkedIn gratuit) et coûts calculés, depuis nos registres quotidiens (tarifs appliqués à l'affichage).
           link_share: Posts avec lien
-          link_share_hint: Facturés 0,20 $ au lieu de 0,015 $ — la variable du pricing chapitre 3.
+          link_share_hint: Facturés 0,20 $ au lieu de 0,015 $, la variable du pricing chapitre 3.
           month_cost: Coût du mois
           projection: 'Projection fin de mois : %{amount}'
           reads_gauge: Lectures ce mois
           reads_gauge_hint: 'Plafond pay-per-use : %{cap} lectures/mois.'
           linkedin_ops: Opérations LinkedIn (mois)
-          linkedin_ops_hint: 'API gratuite — %{linked} comptes liés. Surveillé : volumes et rafales.'
+          linkedin_ops_hint: 'API gratuite. %{linked} comptes liés. Surveillé : volumes et rafales.'
           testers: Utilisateurs liés/invités
           testers_hint: '%{active} actifs ce mois'
           title: Coûts
@@ -68,7 +68,7 @@ fr:
         granted_by: Accordé par
         granted_line: accordé le %{date} par %{by}
         last_error: 'Dernière erreur : %{error}'
-        lead: Qui a accès aux ponts (X, LinkedIn — un accès les ouvre tous), et l'état de chaque pont lié.
+        lead: Qui a accès aux ponts (un seul accès ouvre X et LinkedIn), et l'état de chaque pont lié.
         no_access: Ce compte n'a pas accès au pont X.
         no_such_account: Aucun compte local « %{username} ».
         not_linked: non lié
@@ -89,7 +89,7 @@ fr:
         state_unlinked: en attente de liaison
         title: Ponts
         today: 'Aujourd''hui : %{sent}/%{send_cap} envoyés · %{received}/%{receive_cap} importés'
-        too_young: 'Accès accordé à @%{username} — attention : compte créé il y a moins de %{days} jours (signal anti-bot).'
+        too_young: 'Accès accordé à @%{username}. Attention : compte créé il y a moins de %{days} jours (signal anti-bot).'
         unlink: Délier le compte X (conserver l'accès)
         unlink_confirm: Délier ce compte X ? Les tokens sont révoqués ; la personne peut relier sans nouvel accord.
         unlinked: Compte X délié.
@@ -101,7 +101,7 @@ fr:
           pending: Demande enregistrée à %{time}, en attente du prochain passage
           request: Lancer une analyse
           requested: Demande d'analyse enregistrée
-          stale: La demande de %{time} n'a pas encore été traitée — vérifier que l'outil de revue tourne côté serveur
+          stale: La demande de %{time} n'a pas encore été traitée. Vérifier que l'outil de revue tourne côté serveur
         empty: Rien ici pour le moment
         entries:
           add: Ajouter une entrée
@@ -190,9 +190,9 @@ fr:
           view: Voir
           empty: Aucun événement pour l'instant.
         reports:
-          restore_hint: Ce post a été retiré par la modération IA et conservé. Restaurez-le s'il s'agit d'un faux positif — il sera republié et son strike automatique annulé.
-          remove_cw_hint: Ce post est publié avec un avertissement de contenu ajouté par l'IA. Retirez-le s'il s'agit d'un faux positif — le post reste visible, seul l'avertissement est enlevé.
-          restore_note: "Restauré — ce post avait été rejeté par la modération IA mais rétabli comme faux positif. Il a été republié et son strike automatique annulé."
+          restore_hint: Ce post a été retiré par la modération IA et conservé. Restaurez-le s'il s'agit d'un faux positif. Il sera republié et son strike automatique annulé.
+          remove_cw_hint: Ce post est publié avec un avertissement de contenu ajouté par l'IA. Retirez-le s'il s'agit d'un faux positif. Le post reste visible, seul l'avertissement est enlevé.
+          restore_note: "Restauré. Ce post avait été rejeté par la modération IA mais rétabli comme faux positif. Il a été republié et son strike automatique annulé."
         health:
           title: Santé du pipeline
           ok: Opérationnel
@@ -214,7 +214,7 @@ fr:
           queue_value: "%{size} job(s), latence %{latency}s"
         remoderation:
           button: Re-modérer maintenant
-          enqueued: Re-modération lancée — le backlog sera revérifié dès que l'API répond.
+          enqueued: Re-modération lancée. Le backlog sera revérifié dès que l'API répond.
         moderations:
           title: File de modération IA
           filter: Filtre
@@ -222,14 +222,14 @@ fr:
             pending: "En attente (%{count})"
             stuck: "Bloqués (%{count})"
             needs_attention: "Intervention requise (%{count})"
-            rejected: "Rejetés — préservés (%{count})"
+            rejected: "Rejetés, préservés (%{count})"
             sensitive: "Avertissement (%{count})"
           account: Compte
           content: Contenu
           age: En attente depuis
           attempts: Essais du reaper
           manage: Gérer
-          empty: Rien ici — le pipeline est dégagé.
+          empty: Rien ici. Le pipeline est dégagé.
           rejected_hint: Ces posts ont été rejetés par l'IA et sont conservés (masqués, restaurables) jusqu'à la fin de la fenêtre de rétention. Restaurez un faux positif pour le republier.
           restore: Restaurer
           restore_confirm: Restaurer ce post ? Il sera republié et son strike automatique annulé.
@@ -237,7 +237,7 @@ fr:
           approve: Approuver maintenant
           approve_confirm: Publier ce post sans attendre le verdict de l'IA ? Il sera publié et distribué immédiatement.
           approved: Post approuvé et publié.
-          sensitive_hint: Ces posts publiés ont reçu un avertissement de contenu par l'IA. Retirez l'avertissement sur un faux positif — le post reste publié, seul l'avertissement est enlevé.
+          sensitive_hint: Ces posts publiés ont reçu un avertissement de contenu par l'IA. Retirez l'avertissement sur un faux positif. Le post reste publié, seul l'avertissement est enlevé.
           remove_cw: Retirer l'avertissement
           remove_cw_confirm: Retirer l'avertissement de contenu IA de ce post ?
           cw_removed: Avertissement de contenu retiré.
@@ -259,7 +259,7 @@ fr:
         assign_title: Attribuer à un compte
         assigned: 'Badge attribué à %{acct}.'
         assigned_at: Attribué le
-        assigned_pending: 'Aucun compte pour %{email} pour l’instant — le badge est mis en attente et sera attribué automatiquement dès l’inscription.'
+        assigned_pending: 'Aucun compte pour %{email} pour l’instant. Le badge est mis en attente et sera attribué automatiquement dès l’inscription.'
         badge: Badge
         color: Couleur
         created: 'Badge %{name} créé.'
@@ -308,7 +308,7 @@ fr:
       categorization:
         add_category: Ajouter une catégorie
         add_hashtags_button: Ajouter les hashtags
-        add_hashtags_hint: Un ou plusieurs hashtags, séparés par des espaces, virgules ou retours à la ligne. Les hashtags inconnus sont acceptés — le lien se fait automatiquement dès qu'un post les utilise.
+        add_hashtags_hint: Un ou plusieurs hashtags, séparés par des espaces, virgules ou retours à la ligne. Les hashtags inconnus sont acceptés. Le lien se fait automatiquement dès qu'un post les utilise.
         add_hashtags_placeholder: chats, chiens, faune
         add_hashtags_title: Ajouter des hashtags
         add_to_category: Ajouter à une catégorie
@@ -368,14 +368,14 @@ fr:
         icon_label: Icône (optionnel)
         name_label: Nom (%{lang})
         new_title: Nouveau fil d'actu
-        no_feeds: Aucun fil d'actu — lance la tâche de seed ou crées-en un.
-        no_parent: "— fil de premier niveau"
+        no_feeds: Aucun fil d'actu. Lance la tâche de seed ou crées-en un.
+        no_parent: "(fil de premier niveau)"
         parent_label: Fil parent
         position_label: Position
         protected: Le fil Découverte ne peut pas être supprimé.
         published_count: Publiés
         slug: Slug
-        slug_hint: Minuscules, chiffres et tirets — utilisé dans l'URL /discover.
+        slug_hint: Minuscules, chiffres et tirets, utilisé dans l'URL /discover.
         slug_label: Slug (URL)
         starts_at_label: Début (optionnel)
         state: État
@@ -1933,7 +1933,7 @@ fr:
     twemoji: Twemoji
   epsilon_auth:
     title: Un espace social plus sain.
-    description: Des profils mieux identifiés, une modération assistée par IA et un fil qui reste pertinent — sans le bruit habituel.
+    description: Des profils mieux identifiés, une modération assistée par IA et un fil qui reste pertinent, sans le bruit habituel.
     benefit_profiles_title: Profils fiables
     benefit_profiles_copy: Des comptes mieux identifiés, moins de faux profils.
     benefit_moderation_title: Modération par IA
@@ -2816,19 +2816,19 @@ fr:
   epsilon:
       bridge_mailer:
         connection_frozen:
-          body_received: Vos ponts Epsilon sont suspendus pour une heure — un volume d'imports inhabituel a été détecté sur votre compte.
-          body_sent: Vos ponts Epsilon sont suspendus pour une heure — un volume d'envois inhabituel a été détecté sur votre compte.
+          body_received: Vos ponts Epsilon sont suspendus pour une heure. Un volume d'imports inhabituel a été détecté sur votre compte.
+          body_sent: Vos ponts Epsilon sont suspendus pour une heure. Un volume d'envois inhabituel a été détecté sur votre compte.
           button: Voir mes comptes liés
           explanation: Ils se réactivent automatiquement. Si cette activité est normale, contactez l'équipe pour faire ajuster vos plafonds.
           subject: Vos ponts sont suspendus pour une heure
         connection_frozen_admin:
-          body_received: Rafale d'imports détectée — les ponts de @%{username} sont gelés pour une heure.
-          body_sent: Rafale d'envois détectée — les ponts de @%{username} sont gelés pour une heure.
-          subject: '%{instance} — ponts de @%{username} gelés (rafale)'
+          body_received: Rafale d'imports détectée. Les ponts de @%{username} sont gelés pour une heure.
+          body_sent: Rafale d'envois détectée. Les ponts de @%{username} sont gelés pour une heure.
+          subject: '%{instance} : ponts de @%{username} gelés (rafale)'
         global_cap_alert:
           action: 'Ajuster le coupe-circuit ou identifier la source :'
           body: 'Le coupe-circuit global des ponts a atteint %{current} opérations sur un plafond de %{cap} (seuil de 80 %% franchi). Au plafond, tous les envois et imports s''arrêtent.'
-          subject: '%{instance} — coupe-circuit des ponts à 80 %% (%{current}/%{cap})'
+          subject: '%{instance} : coupe-circuit des ponts à 80 %% (%{current}/%{cap})'
       linkedin_connections:
         already_linked: Ce compte LinkedIn est déjà lié à un autre compte Epsilon.
         broken: L'autorisation LinkedIn n'est plus valide (les jetons durent ~60 jours). Reliez votre compte.
@@ -2841,7 +2841,7 @@ fr:
         not_linked: Aucun compte LinkedIn n'est lié pour le moment.
         receive_pending: L'import de vos posts LinkedIn vers Epsilon arrive (en attente de validation LinkedIn).
         relink: Relier le compte
-        send_hint: Posts publics originaux uniquement — réponses, boosts, citations et posts sensibles restent sur Epsilon. Les posts jusqu'à 3 000 caractères passent entiers.
+        send_hint: Posts publics originaux uniquement. Réponses, boosts, citations et posts sensibles restent sur Epsilon. Les posts jusqu'à 3 000 caractères passent entiers.
         send_label: Publier mes posts Epsilon sur LinkedIn
         state_mismatch: Échec de la vérification de sécurité. Réessayez.
         unlink: Délier ce compte LinkedIn
@@ -2859,11 +2859,11 @@ fr:
         linked: 'Compte X lié : @%{handle}'
         linked_as: 'Compte lié : @%{handle}'
         not_linked: Aucun compte X n'est lié pour le moment.
-        premium: Compte Premium — vos posts ne sont jamais tronqués
+        premium: Compte Premium, vos posts ne sont jamais tronqués
         receive_hint: Vos nouveaux posts X sont importés toutes les 5 minutes et passent par la modération normale.
         receive_label: Importer mes posts X sur Epsilon
         relink: Relier le compte
-        send_hint: Posts publics originaux uniquement — réponses, boosts, citations et posts sensibles restent sur Epsilon.
+        send_hint: Posts publics originaux uniquement. Réponses, boosts, citations et posts sensibles restent sur Epsilon.
         send_label: Publier mes posts Epsilon sur X
         state_mismatch: Échec de la vérification de sécurité. Réessayez.
         title: Comptes liés
@@ -2881,13 +2881,13 @@ fr:
             Détail des risques :
             %{details}
           reaper_report: |
-            [MODÉRATION IA — FILET DE SÉCURITÉ]
+            [MODÉRATION IA : FILET DE SÉCURITÉ]
             Ce statut n'a jamais été analysé par l'IA (son job de modération a été perdu). Il a été publié par le filet de sécurité (reaper) et nécessite une vérification manuelle.
           reject_report: |
-            [MODÉRATION IA — RETRAIT AUTOMATIQUE]
+            [MODÉRATION IA : RETRAIT AUTOMATIQUE]
             Ce statut a été retiré par le système automatisé (motif : %{reason}, score : %{score}) et conservé pour vérification. Restaurez-le s'il s'agit d'un faux positif.
           edit_reject_report: |
-            [MODÉRATION IA — ÉDITION REJETÉE]
+            [MODÉRATION IA : ÉDITION REJETÉE]
             L'auteur a tenté de modifier un post en contenu interdit (motif : %{reason}, score : %{score}) ; la modification a été automatiquement annulée vers la dernière version approuvée, le post visible est donc la version sûre. Contenu incriminé : "%{content}"
         message:
           deleted:

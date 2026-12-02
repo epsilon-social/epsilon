@@ -43,13 +43,13 @@ en:
           cap_updated: 'Global circuit breaker set to %{cap} operations/day.'
           lead: Bridge operations (X billed, LinkedIn free) and computed costs, from our own daily ledgers (tariffs applied at display time).
           link_share: Posts with link
-          link_share_hint: Billed $0.20 instead of $0.015 — the chapter-3 pricing variable.
+          link_share_hint: Billed $0.20 instead of $0.015, the chapter-3 pricing variable.
           month_cost: Cost this month
           projection: 'Projected end of month: %{amount}'
           reads_gauge: Reads this month
           reads_gauge_hint: 'Pay-per-use allowance: %{cap} reads/month.'
           linkedin_ops: LinkedIn operations (month)
-          linkedin_ops_hint: 'Free API — %{linked} linked accounts. Monitored: volumes and bursts.'
+          linkedin_ops_hint: 'Free API. %{linked} linked accounts. Monitored: volumes and bursts.'
           testers: Users linked/invited
           testers_hint: '%{active} active this month'
           title: Costs
@@ -68,7 +68,7 @@ en:
         granted_by: Granted by
         granted_line: granted on %{date} by %{by}
         last_error: 'Last error: %{error}'
-        lead: Who has bridge access (X, LinkedIn — one grant opens them all), and the state of each linked bridge.
+        lead: Who has bridge access (one grant opens both X and LinkedIn), and the state of each linked bridge.
         no_access: This account has no X bridge access.
         no_such_account: No local account “%{username}”.
         not_linked: not linked
@@ -89,7 +89,7 @@ en:
         state_unlinked: awaiting link
         title: Bridges
         today: 'Today: %{sent}/%{send_cap} sent · %{received}/%{receive_cap} imported'
-        too_young: 'Access granted to @%{username} — warning: account created less than %{days} days ago (anti-bot signal).'
+        too_young: 'Access granted to @%{username}. Warning: account created less than %{days} days ago (anti-bot signal).'
         unlink: Unlink the X account (keep access)
         unlink_confirm: Unlink this X account? Tokens are revoked; the user can re-link without a new grant.
         unlinked: X account unlinked.
@@ -101,7 +101,7 @@ en:
           pending: Request saved at %{time}, waiting for the next pass
           request: Run an analysis
           requested: Analysis request saved
-          stale: The request from %{time} has not been picked up yet — check that the review tooling is running on the server
+          stale: The request from %{time} has not been picked up yet. Check that the review tooling is running on the server
         empty: Nothing here yet
         entries:
           add: Add entry
@@ -190,9 +190,9 @@ en:
           view: View
           empty: No events yet.
         reports:
-          restore_hint: This post was removed by AI moderation and preserved. Restore it if this was a false positive — it will be republished and its automated strike removed.
-          remove_cw_hint: This post is published with a content warning added by the AI. Lift it if it's a false positive — the post stays up, only the warning is removed.
-          restore_note: "Restored — this post was rejected by AI moderation but reinstated as a false positive. It has been republished and its automated strike removed."
+          restore_hint: This post was removed by AI moderation and preserved. Restore it if this was a false positive. It will be republished and its automated strike removed.
+          remove_cw_hint: This post is published with a content warning added by the AI. Lift it if it's a false positive. The post stays up, only the warning is removed.
+          restore_note: "Restored. This post was rejected by AI moderation but reinstated as a false positive. It has been republished and its automated strike removed."
         health:
           title: Pipeline health
           ok: Operational
@@ -214,7 +214,7 @@ en:
           queue_value: "%{size} job(s), latency %{latency}s"
         remoderation:
           button: Re-moderate now
-          enqueued: Re-moderation started — the backlog will be re-checked once the API responds.
+          enqueued: Re-moderation started. The backlog will be re-checked once the API responds.
         moderations:
           title: AI moderation queue
           filter: Filter
@@ -222,14 +222,14 @@ en:
             pending: "Awaiting (%{count})"
             stuck: "Stuck (%{count})"
             needs_attention: "Needs attention (%{count})"
-            rejected: "Rejected — preserved (%{count})"
+            rejected: "Rejected, preserved (%{count})"
             sensitive: "Content warning (%{count})"
           account: Account
           content: Content
           age: Waiting for
           attempts: Reaper attempts
           manage: Manage
-          empty: Nothing here — the pipeline is clear.
+          empty: Nothing here. The pipeline is clear.
           rejected_hint: These posts were rejected by the AI and are preserved (hidden, restorable) until the retention window elapses. Restore a false positive to republish it.
           restore: Restore
           restore_confirm: Restore this post? It will be republished and its automated strike removed.
@@ -237,7 +237,7 @@ en:
           approve: Approve now
           approve_confirm: Release this post without waiting for the AI verdict? It will be published and distributed immediately.
           approved: Post approved and published.
-          sensitive_hint: These published posts were flagged with a content warning by the AI. Lift the warning on a false positive — the post stays published, only the warning is removed.
+          sensitive_hint: These published posts were flagged with a content warning by the AI. Lift the warning on a false positive. The post stays published, only the warning is removed.
           remove_cw: Remove warning
           remove_cw_confirm: Remove the AI content warning from this post?
           cw_removed: Content warning removed.
@@ -259,7 +259,7 @@ en:
         assign_title: Assign to an account
         assigned: 'Badge assigned to %{acct}.'
         assigned_at: Assigned
-        assigned_pending: 'No account for %{email} yet — the badge is queued and will be granted automatically when they sign up.'
+        assigned_pending: 'No account for %{email} yet. The badge is queued and will be granted automatically when they sign up.'
         badge: Badge
         color: Color
         created: 'Badge %{name} created.'
@@ -308,7 +308,7 @@ en:
       categorization:
         add_category: Add a category
         add_hashtags_button: Add hashtags
-        add_hashtags_hint: One or more hashtags, separated by spaces, commas or new lines. Unknown hashtags are fine — they get linked automatically once a post uses them.
+        add_hashtags_hint: One or more hashtags, separated by spaces, commas or new lines. Unknown hashtags are fine. They get linked automatically once a post uses them.
         add_hashtags_placeholder: cats, dogs, wildlife
         add_hashtags_title: Add hashtags
         add_to_category: Add to a category
@@ -368,14 +368,14 @@ en:
         icon_label: Icon (optional)
         name_label: Name (%{lang})
         new_title: New curated feed
-        no_feeds: No curated feeds yet — run the seed task or create one.
-        no_parent: "— top-level feed"
+        no_feeds: No curated feeds yet. Run the seed task or create one.
+        no_parent: "(top-level feed)"
         parent_label: Parent feed
         position_label: Position
         protected: The Discovery feed cannot be deleted.
         published_count: Published
         slug: Slug
-        slug_hint: Lowercase letters, digits and dashes — used in the /discover URL.
+        slug_hint: Lowercase letters, digits and dashes, used in the /discover URL.
         slug_label: Slug (URL)
         starts_at_label: Starts at (optional)
         state: State
@@ -1933,7 +1933,7 @@ en:
     twemoji: Twemoji
   epsilon_auth:
     title: A healthier social space.
-    description: Better-identified profiles, AI-assisted moderation and a feed that stays relevant — without the usual noise.
+    description: Better-identified profiles, AI-assisted moderation and a feed that stays relevant, without the usual noise.
     benefit_profiles_title: Trusted profiles
     benefit_profiles_copy: Better-identified accounts, fewer fake profiles.
     benefit_moderation_title: AI moderation
@@ -2817,19 +2817,19 @@ en:
   epsilon:
     bridge_mailer:
       connection_frozen:
-        body_received: Your Epsilon bridges are paused for one hour — an unusual import volume was detected on your account.
-        body_sent: Your Epsilon bridges are paused for one hour — an unusual sending volume was detected on your account.
+        body_received: Your Epsilon bridges are paused for one hour. An unusual import volume was detected on your account.
+        body_sent: Your Epsilon bridges are paused for one hour. An unusual sending volume was detected on your account.
         button: View my linked accounts
         explanation: They will reactivate automatically. If this activity is legitimate, contact the team to adjust your caps.
         subject: Your bridges are paused for one hour
       connection_frozen_admin:
-        body_received: Import burst detected — the bridges of @%{username} are frozen for one hour.
-        body_sent: Sending burst detected — the bridges of @%{username} are frozen for one hour.
-        subject: '%{instance} — bridges of @%{username} frozen (burst)'
+        body_received: Import burst detected. The bridges of @%{username} are frozen for one hour.
+        body_sent: Sending burst detected. The bridges of @%{username} are frozen for one hour.
+        subject: '%{instance}: bridges of @%{username} frozen (burst)'
       global_cap_alert:
         action: 'Adjust the circuit breaker or identify the source:'
         body: 'The global bridges circuit breaker reached %{current} operations out of a %{cap} cap (80%% threshold crossed). At the cap, every send and import stops.'
-        subject: '%{instance} — bridges circuit breaker at 80%% (%{current}/%{cap})'
+        subject: '%{instance}: bridges circuit breaker at 80%% (%{current}/%{cap})'
     x_connections:
       already_linked: This X account is already linked to another Epsilon account.
       broken: The X authorization is no longer valid. Link your account again.
@@ -2841,11 +2841,11 @@ en:
       linked: 'X account linked: @%{handle}'
       linked_as: 'Linked account: @%{handle}'
       not_linked: No X account is linked yet.
-      premium: Premium account — your posts are never truncated
+      premium: Premium account, your posts are never truncated
       receive_hint: Your new X posts are imported every 5 minutes and go through the standard moderation.
       receive_label: Import my X posts to Epsilon
       relink: Link again
-      send_hint: Public original posts only — replies, boosts, quotes and sensitive posts stay on Epsilon.
+      send_hint: Public original posts only. Replies, boosts, quotes and sensitive posts stay on Epsilon.
       send_label: Publish my Epsilon posts on X
       state_mismatch: Security check failed. Please try again.
       title: Linked accounts
@@ -2863,13 +2863,13 @@ en:
           Risk details:
           %{details}
         reaper_report: |
-          [AI MODERATION — SAFETY NET]
+          [AI MODERATION: SAFETY NET]
           This status was never analyzed by the AI (its moderation job was lost). It has been published by the safety-net reaper and requires manual review.
         reject_report: |
-          [AI MODERATION — AUTO-REMOVED]
+          [AI MODERATION: AUTO-REMOVED]
           This status was removed by the automated system (reason: %{reason}, score: %{score}) and preserved for review. Restore it if this was a false positive.
         edit_reject_report: |
-          [AI MODERATION — REJECTED EDIT]
+          [AI MODERATION: REJECTED EDIT]
           The author tried to edit a post into banned content (reason: %{reason}, score: %{score}); the edit was automatically reverted to the last approved version, so the visible post is the safe one. Offending edit: "%{content}"
       message:
         deleted:
