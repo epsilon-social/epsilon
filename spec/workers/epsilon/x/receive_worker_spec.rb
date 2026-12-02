@@ -83,6 +83,33 @@ RSpec.describe Epsilon::X::ReceiveWorker do
       expect(link.reload.tweet_id).to eq 301
     end
 
+    it 'reconciles a manual mirror instead of importing a duplicate' do
+      mine = Fabricate(:status, account: account, text: 'Ma super vidéo du jour')
+      allow(client).to receive(:user_tweets).and_return(payload(tweet(400, 'Ma super vidéo du jour')))
+
+      expect { worker.perform(connection.id) }.to_not change(Status, :count)
+
+      expect(Epsilon::XPostLink.where(direction: :sent, status_id: mine.id, tweet_id: 400)).to exist
+      expect(connection.reload.last_received_tweet_id).to eq 400
+    end
+
+    it 'reconciles a TRUNCATED manual mirror by its prefix' do
+      long = "Un très long texte #{'x' * 300} qui dépasse largement la limite"
+      mine = Fabricate(:status, account: account, text: long)
+      truncated = "#{long[0, 200]}… (suite sur Epsilon social)"
+      allow(client).to receive(:user_tweets).and_return(payload(tweet(401, truncated)))
+
+      expect { worker.perform(connection.id) }.to_not change(Status, :count)
+      expect(Epsilon::XPostLink.where(direction: :sent, status_id: mine.id, tweet_id: 401)).to exist
+    end
+
+    it 'still imports a tweet matching nothing recent' do
+      Fabricate(:status, account: account, text: 'Vieux texte', created_at: 3.days.ago)
+      allow(client).to receive(:user_tweets).and_return(payload(tweet(402, 'Texte totalement nouveau')))
+
+      expect { worker.perform(connection.id) }.to change(Status, :count).by(1)
+    end
+
     it 'does nothing when the bridge is disabled' do
       allow(Epsilon::X).to receive(:enabled?).and_return(false)
 

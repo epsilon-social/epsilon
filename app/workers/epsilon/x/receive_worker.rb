@@ -17,6 +17,13 @@ module Epsilon
       # 25 000. Rare, but PostStatusService would reject it outright.
       EPSILON_MAX_CHARS = 9_000
 
+      # Manual-mirror reconciliation: 48h window, newest 30 statuses — wide
+      # enough for "relay failed, user reposted by hand", narrow enough to
+      # keep coincidence false-positives unlikely. Truncated relays are
+      # matched by prefix (formatter suffixes stripped).
+      MIRROR_WINDOW   = 48.hours
+      MIRROR_SUFFIXES = [Epsilon::X::Formatter::SUFFIXES.values, Epsilon::Linkedin::Formatter::SUFFIXES.values].flatten.freeze
+
       def perform(connection_id)
         return unless Epsilon::X.enabled?
 
@@ -104,6 +111,18 @@ module Epsilon
         media_ids = epsilon_poll ? [] : import_media(tweet, media_index)
         return advance_cursor!(tweet_id) if text.blank? && media_ids.empty?
 
+        # Reconciliation: a tweet matching a RECENT local post by the same
+        # account is the user's MANUAL mirror (typically after a failed
+        # video relay, where our own mail suggests reposting directly).
+        # Recording the missing mapping instead of importing prevents the
+        # duplicate — and makes edits/deletions propagate to that copy.
+        if (mirror = manual_mirror_of(text))
+          Epsilon::XPostLink.create!(connection: @connection, direction: :sent, status_id: mirror.id, tweet_id: tweet_id)
+          advance_cursor!(tweet_id)
+          Rails.logger.info("[EPSILON X] Tweet ##{tweet_id} reconciled as manual mirror of status ##{mirror.id}")
+          return
+        end
+
         status = PostStatusService.new.call(
           @connection.account,
           text: text,
@@ -123,6 +142,25 @@ module Epsilon
         Rails.logger.info("[EPSILON X] Imported tweet ##{tweet_id} as status ##{status.id}")
       rescue ActiveRecord::RecordNotUnique
         advance_cursor!(tweet_id)
+      end
+
+      def manual_mirror_of(tweet_text)
+        normalized = normalize_for_mirror(tweet_text)
+        return nil if normalized.blank?
+
+        prefix = MIRROR_SUFFIXES.reduce(normalized) { |text, suffix| text.delete_suffix(normalize_for_mirror(suffix)) }
+
+        @connection.account.statuses.where(reblog_of_id: nil)
+          .where(created_at: MIRROR_WINDOW.ago..)
+          .order(id: :desc).limit(30)
+          .find do |status|
+          candidate = normalize_for_mirror(status.text)
+          candidate == normalized || (prefix != normalized && candidate.start_with?(prefix))
+        end
+      end
+
+      def normalize_for_mirror(text)
+        text.to_s.downcase.gsub(/\s+/, ' ').strip
       end
 
       def advance_cursor!(tweet_id)
