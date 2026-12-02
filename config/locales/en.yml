@@ -2816,27 +2816,19 @@ en:
     registered_on: Registered on %{date}
   epsilon:
     bridge_flows:
-      hint: Each arrow is a flow you control. A solid arrow is flowing, a dashed arrow flows partially, a grey arrow is cut.
-      incoming: What comes in
-      origins:
-        from_x: My posts coming from X
-        native: My posts written on Epsilon
-        never_back: 'My posts coming from %{platform} (never, that is their origin)'
-      origins_summary: Details of propagated content
-      outgoing: What goes out
-      sentences:
-        linkedin_out_active: Your Epsilon posts are published on LinkedIn.
-        linkedin_out_none: No LinkedIn account linked.
-        linkedin_out_off: Nothing goes out to LinkedIn.
-        linkedin_out_partial: Some content goes out to LinkedIn, some does not (see details).
-        x_in_active: Your X posts are republished on Epsilon.
-        x_in_none: No X account linked.
-        x_in_off: Your X posts are not imported.
-        x_out_active: Your Epsilon posts are published on X.
-        x_out_none: No X account linked.
-        x_out_off: Nothing goes out to X.
-        x_out_partial: Some content goes out to X, some does not (see details).
-        youtube_soon: Coming soon.
+      flows:
+        epsilon_to_linkedin: Your Epsilon posts are published on LinkedIn
+        epsilon_to_x: Your Epsilon posts are published on X
+        x_to_epsilon: Your X posts are republished on Epsilon
+        x_to_linkedin: Your X posts travel on to LinkedIn
+        youtube_to_epsilon: Your YouTube videos arrive on Epsilon
+        youtube_to_linkedin: Your YouTube videos travel on to LinkedIn
+        youtube_to_x: Your YouTube videos travel on to X
+      hint: Each ribbon is a flow, colored by its origin platform. A solid ribbon is flowing, a broken ribbon is cut.
+      states:
+        none: not linked
+        'off': cut
+        'on': active
       title: Propagations
       your_profile: your profile
     bridge_mailer:

@@ -1,25 +1,41 @@
 # frozen_string_literal: true
 
 module Epsilon
-  # Visual states of the routing-matrix arrows (settings "Propagations").
-  # States: active (solid), partial (dashed, some origin opted out),
-  # off (toggle down or broken connection), none (not linked).
+  # Flow states of the routing-matrix ribbons (settings "Propagations").
+  # One ribbon per origin→destination flow; a ribbon is binary:
+  # 'on', 'off', or 'none' (platform not linked / coming soon).
   module BridgeFlowsHelper
-    def epsilon_flow_in_state(connection)
-      return 'none' if connection.nil?
+    # Ordered list of every ribbon with its computed state. Each entry:
+    # id (locale + CSS key), origin (color key), state.
+    def epsilon_bridge_flows(connection, linkedin)
+      x_in    = connection&.status_active? && connection.receive_enabled
+      x_out   = connection&.status_active? && connection.send_enabled
+      li_out  = linkedin&.status_active? && linkedin.send_enabled
 
-      connection.status_active? && connection.receive_enabled ? 'active' : 'off'
+      [
+        { id: 'x_to_epsilon',        origin: 'x',       state: flow_state(connection, x_in) },
+        { id: 'epsilon_to_x',        origin: 'native',  state: flow_state(connection, x_out && connection&.accepts_origin?('native')) },
+        { id: 'epsilon_to_linkedin', origin: 'native',  state: flow_state(linkedin, li_out && linkedin&.accepts_origin?('native')) },
+        { id: 'x_to_linkedin',       origin: 'x',       state: transit_state(connection, linkedin, x_in && li_out && linkedin&.accepts_origin?('x')) },
+        { id: 'youtube_to_epsilon',  origin: 'youtube', state: 'none' },
+        { id: 'youtube_to_x',        origin: 'youtube', state: 'none' },
+        { id: 'youtube_to_linkedin', origin: 'youtube', state: 'none' },
+      ]
     end
 
-    def epsilon_flow_out_state(connection, origins)
-      return 'none' if connection.nil?
-      return 'off' unless connection.status_active? && connection.send_enabled
+    private
 
-      origins.all? { |origin| connection.accepts_origin?(origin) } ? 'active' : 'partial'
+    def flow_state(conn, active)
+      return 'none' if conn.nil?
+
+      active ? 'on' : 'off'
     end
 
-    def epsilon_flow_details?(connection)
-      connection&.status_active? && connection.send_enabled
+    # A transit ribbon needs BOTH ends linked.
+    def transit_state(source, destination, active)
+      return 'none' if source.nil? || destination.nil?
+
+      active ? 'on' : 'off'
     end
   end
 end

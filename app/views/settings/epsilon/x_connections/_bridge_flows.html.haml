@@ -1,64 +1,55 @@
 -#
-  Routing matrix visual (B layout: central rail). Read-only v1: states come
-  from the real connections, switches land with the wiring pass.
+  Routing matrix visual, ribbon version: one continuous ribbon per
+  origin→destination flow, colored by ORIGIN, passing UNDER the Epsilon
+  card — a black (X) ribbon landing on LinkedIn IS "your X posts end up
+  on LinkedIn". Read-only v1; the legend doubles every ribbon with a
+  plain sentence.
 :ruby
-  x_in   = epsilon_flow_in_state(connection)
-  x_out  = epsilon_flow_out_state(connection, %w(native))
-  li_out = epsilon_flow_out_state(linkedin_connection, %w(native x))
+  flows = epsilon_bridge_flows(connection, linkedin_connection)
+
+  # Fixed geometry (viewBox 800x330). Ribbons are full source→target
+  # beziers; transits pass under the Epsilon card drawn on top.
+  ribbon_paths = {
+    'x_to_epsilon' => 'M150,75 C270,75 300,165 400,165',
+    'x_to_linkedin' => 'M150,97 C330,97 470,223 650,223',
+    'youtube_to_epsilon' => 'M150,230 C270,230 310,190 400,190',
+    'youtube_to_x' => 'M150,252 C350,252 450,63 650,63',
+    'youtube_to_linkedin' => 'M150,274 C350,274 480,245 650,245',
+    'epsilon_to_x' => 'M400,150 C510,150 540,85 650,85',
+    'epsilon_to_linkedin' => 'M400,201 C510,201 540,201 650,201',
+  }
 
 .bridge-flows
   %h3.bridge-flows__title= t('epsilon.bridge_flows.title')
   %p.bridge-flows__hint= t('epsilon.bridge_flows.hint')
 
-  .bridge-flows__rail
-    .bridge-flows__column.bridge-flows__column--in
-      %span.bridge-flows__column-label= t('epsilon.bridge_flows.incoming')
+  .bridge-flows__canvas
+    %svg{ viewBox: '0 0 800 330', preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': true }
+      - flows.each do |flow|
+        %path{ class: "bridge-flows__ribbon bridge-flows__ribbon--#{flow[:origin]} bridge-flows__ribbon--#{flow[:state]}", d: ribbon_paths[flow[:id]] }
 
-      .bridge-flows__flow
-        .bridge-flows__row
-          .bridge-flows__platform{ class: ('bridge-flows__platform--off' if x_in != 'active') }
-            %span.bridge-flows__platform-name X
-          = render 'settings/epsilon/x_connections/flow_arrow', state: x_in
-        %p.bridge-flows__sentence= t("epsilon.bridge_flows.sentences.x_in_#{x_in}")
+      -# Platform cards (SVG, themed via SCSS)
+      %g.bridge-flows__node{ class: ('bridge-flows__node--dim' if flows[0][:state] != 'on' && flows[3][:state] != 'on') }
+        %rect{ x: 20, y: 56, width: 130, height: 56, rx: 16 }
+        %text{ x: 85, y: 90, 'text-anchor': 'middle' } X
+      %g.bridge-flows__node.bridge-flows__node--soon
+        %rect{ x: 20, y: 218, width: 130, height: 70, rx: 16 }
+        %text{ x: 85, y: 258, 'text-anchor': 'middle' } YouTube
+      %g.bridge-flows__node{ class: ('bridge-flows__node--dim' if flows[1][:state] != 'on') }
+        %rect{ x: 650, y: 48, width: 130, height: 56, rx: 16 }
+        %text{ x: 715, y: 82, 'text-anchor': 'middle' } X
+      %g.bridge-flows__node{ class: ('bridge-flows__node--dim' if flows[2][:state] != 'on' && flows[3][:state] != 'on') }
+        %rect{ x: 650, y: 190, width: 130, height: 70, rx: 16 }
+        %text{ x: 715, y: 230, 'text-anchor': 'middle' } LinkedIn
 
-      .bridge-flows__flow
-        .bridge-flows__row
-          .bridge-flows__platform.bridge-flows__platform--soon
-            %span.bridge-flows__platform-name YouTube
-          = render 'settings/epsilon/x_connections/flow_arrow', state: 'none'
-        %p.bridge-flows__sentence= t('epsilon.bridge_flows.sentences.youtube_soon')
+      %g.bridge-flows__epsilon-node
+        %rect{ x: 330, y: 128, width: 140, height: 90, rx: 20 }
+        %text.bridge-flows__epsilon-name{ x: 400, y: 170, 'text-anchor': 'middle' } Epsilon
+        %text.bridge-flows__epsilon-sub{ x: 400, y: 192, 'text-anchor': 'middle' }= t('epsilon.bridge_flows.your_profile')
 
-    .bridge-flows__center
-      .bridge-flows__epsilon
-        %span.bridge-flows__epsilon-name Epsilon
-        %span.bridge-flows__epsilon-sub= t('epsilon.bridge_flows.your_profile')
-
-    .bridge-flows__column.bridge-flows__column--out
-      %span.bridge-flows__column-label= t('epsilon.bridge_flows.outgoing')
-
-      .bridge-flows__flow
-        .bridge-flows__row
-          = render 'settings/epsilon/x_connections/flow_arrow', state: x_out
-          .bridge-flows__platform{ class: ('bridge-flows__platform--off' if %w(off none).include?(x_out)) }
-            %span.bridge-flows__platform-name X
-        %p.bridge-flows__sentence= t("epsilon.bridge_flows.sentences.x_out_#{x_out}")
-        - if epsilon_flow_details?(connection)
-          %details.bridge-flows__origins
-            %summary= t('epsilon.bridge_flows.origins_summary')
-            %ul
-              %li{ class: ('bridge-flows__origin--off' unless connection.accepts_origin?('native')) }= t('epsilon.bridge_flows.origins.native')
-              %li.bridge-flows__origin--na= t('epsilon.bridge_flows.origins.never_back', platform: 'X')
-
-      .bridge-flows__flow
-        .bridge-flows__row
-          = render 'settings/epsilon/x_connections/flow_arrow', state: li_out
-          .bridge-flows__platform{ class: ('bridge-flows__platform--off' if %w(off none).include?(li_out)) }
-            %span.bridge-flows__platform-name LinkedIn
-        %p.bridge-flows__sentence= t("epsilon.bridge_flows.sentences.linkedin_out_#{li_out}")
-        - if epsilon_flow_details?(linkedin_connection)
-          %details.bridge-flows__origins
-            %summary= t('epsilon.bridge_flows.origins_summary')
-            %ul
-              %li{ class: ('bridge-flows__origin--off' unless linkedin_connection.accepts_origin?('native')) }= t('epsilon.bridge_flows.origins.native')
-              %li{ class: ('bridge-flows__origin--off' unless linkedin_connection.accepts_origin?('x')) }= t('epsilon.bridge_flows.origins.from_x')
-              %li.bridge-flows__origin--na= t('epsilon.bridge_flows.origins.never_back', platform: 'LinkedIn')
+  %ul.bridge-flows__legend
+    - flows.each do |flow|
+      %li.bridge-flows__legend-item{ class: "bridge-flows__legend-item--#{flow[:state]}" }
+        %i.bridge-flows__legend-dot{ class: "bridge-flows__legend-dot--#{flow[:origin]}" }
+        %span= t("epsilon.bridge_flows.flows.#{flow[:id]}")
+        %span.bridge-flows__legend-state= t("epsilon.bridge_flows.states.#{flow[:state]}")

@@ -1,8 +1,8 @@
-// Routing matrix visual ("Propagations" section of the linked-accounts
-// settings page). Central-rail layout: incoming platforms on the left,
-// Epsilon in the middle, destinations on the right. Arrow states carry the
-// meaning (solid = active, dashed = partial, greyed = off, ghost = none)
-// and every arrow is doubled by a plain sentence.
+// Routing matrix visual, ribbon version. One continuous ribbon per
+// origin→destination flow, colored by ORIGIN (X = text-primary black/white,
+// LinkedIn = brand blue, YouTube = brand red, Epsilon-native = eps brand).
+// Ribbons are painted first; the Epsilon card sits on top, so a transit
+// ribbon visibly dives under it and comes out the other side.
 
 .bridge-flows {
   margin-top: 32px;
@@ -16,208 +16,161 @@
   }
 
   &__hint {
-    margin: 0 0 20px;
+    margin: 0 0 16px;
     font-size: 14px;
     line-height: 1.4;
     color: var(--eps-text-secondary);
   }
 
-  &__rail {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    gap: 20px;
-    align-items: center;
+  &__canvas svg {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
-  &__column {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    min-width: 0;
-  }
+  &__ribbon {
+    fill: none;
+    stroke-width: 13;
+    stroke-linecap: round;
+    opacity: 0.8;
+    transition:
+      opacity 160ms ease-out,
+      stroke 160ms ease-out;
 
-  &__column-label {
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    color: var(--eps-text-secondary);
-    text-transform: uppercase;
-  }
+    &--x {
+      stroke: var(--eps-text-primary);
+    }
 
-  &__flow {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
+    &--native {
+      stroke: var(--eps-brand-primary);
+    }
 
-  &__row {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-  }
+    &--youtube {
+      stroke: #e62117;
+    }
 
-  &__column--in &__row {
-    justify-content: flex-end;
-  }
-
-  &__platform {
-    padding: 10px 18px;
-    background: var(--eps-surface);
-    border: 1px solid var(--eps-border);
-    border-radius: var(--eps-radius);
-    transition: opacity 160ms ease-out;
+    &--linkedin {
+      stroke: #0a66c2;
+    }
 
     &--off {
-      opacity: 0.45;
+      stroke: var(--eps-text-secondary);
+      stroke-dasharray: 4 10;
+      opacity: 0.35;
+    }
+
+    &--none {
+      stroke: var(--eps-text-secondary);
+      stroke-dasharray: 2 12;
+      opacity: 0.2;
+    }
+  }
+
+  &__node {
+    rect {
+      fill: var(--eps-surface-solid);
+      stroke: var(--eps-border);
+      stroke-width: 1;
+    }
+
+    text {
+      font-size: 17px;
+      font-weight: 600;
+      fill: var(--eps-text-primary);
+    }
+
+    &--dim {
+      opacity: 0.5;
     }
 
     &--soon {
-      border-style: dashed;
       opacity: 0.45;
+
+      rect {
+        stroke-dasharray: 5 5;
+      }
     }
   }
 
-  &__platform-name {
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--eps-text-primary);
-  }
-
-  &__center {
-    display: flex;
-    justify-content: center;
-  }
-
-  &__epsilon {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    align-items: center;
-    padding: 22px 28px;
-    background: var(--eps-surface-solid);
-    border: 1px solid var(--eps-border-hover);
-    border-radius: var(--eps-radius);
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 8%);
+  &__epsilon-node {
+    rect {
+      fill: var(--eps-surface-solid);
+      stroke: var(--eps-border-hover);
+      stroke-width: 1.5;
+    }
   }
 
   &__epsilon-name {
-    font-size: 17px;
+    font-size: 19px;
     font-weight: 700;
-    letter-spacing: -0.01em;
-    color: var(--eps-text-primary);
+    fill: var(--eps-text-primary);
   }
 
   &__epsilon-sub {
     font-size: 12px;
-    color: var(--eps-text-secondary);
+    fill: var(--eps-text-secondary);
   }
 
-  &__arrow {
+  &__legend {
+    padding: 0;
+    margin: 14px 0 0;
+    list-style: none;
+  }
+
+  &__legend-item {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    font-size: 13px;
+    color: var(--eps-text-primary);
+
+    & + & {
+      margin-top: 4px;
+    }
+
+    &--off {
+      color: var(--eps-text-secondary);
+    }
+
+    &--none {
+      color: var(--eps-text-secondary);
+      opacity: 0.6;
+    }
+  }
+
+  &__legend-dot {
     flex: 0 0 auto;
-    width: 60px;
-    height: 12px;
+    width: 9px;
+    height: 9px;
+    border-radius: var(--eps-radius-pill);
+    transform: translateY(1px);
 
-    line {
-      stroke: var(--eps-brand-primary);
-      stroke-width: 2;
-      transition:
-        stroke 160ms ease-out,
-        opacity 160ms ease-out;
+    &--x {
+      background: var(--eps-text-primary);
     }
 
-    path {
-      fill: var(--eps-brand-primary);
-      transition:
-        fill 160ms ease-out,
-        opacity 160ms ease-out;
+    &--native {
+      background: var(--eps-brand-primary);
     }
 
-    &--partial line {
-      stroke-dasharray: 5 4;
+    &--youtube {
+      background: #e62117;
     }
 
-    &--off line,
-    &--none line {
-      stroke: var(--eps-text-secondary);
-      opacity: 0.5;
-    }
-
-    &--off path,
-    &--none path {
-      fill: var(--eps-text-secondary);
-      opacity: 0.5;
-    }
-
-    &--none line {
-      stroke-dasharray: 2 5;
+    &--linkedin {
+      background: #0a66c2;
     }
   }
 
-  &__sentence {
-    margin: 0;
-    font-size: 13px;
-    line-height: 1.4;
+  &__legend-state {
+    margin-inline-start: auto;
+    font-size: 12px;
     color: var(--eps-text-secondary);
-  }
-
-  &__column--in &__sentence {
-    text-align: end;
-  }
-
-  &__origins {
-    font-size: 13px;
-    color: var(--eps-text-secondary);
-
-    summary {
-      cursor: pointer;
-      color: var(--eps-text-primary);
-    }
-
-    ul {
-      padding-inline-start: 18px;
-      margin: 6px 0 0;
-    }
-
-    li + li {
-      margin-top: 2px;
-    }
-  }
-
-  &__origin--off {
-    text-decoration: line-through;
-    opacity: 0.6;
-  }
-
-  &__origin--na {
-    opacity: 0.55;
-  }
-}
-
-@media (width <= 760px) {
-  .bridge-flows {
-    &__rail {
-      grid-template-columns: 1fr;
-    }
-
-    &__column--in .bridge-flows__row {
-      justify-content: flex-start;
-    }
-
-    &__column--in .bridge-flows__sentence {
-      text-align: start;
-    }
-
-    // Vertical reading: arrows point down between the stacked blocks.
-    &__arrow {
-      transform: rotate(90deg);
-    }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bridge-flows__platform,
-  .bridge-flows__arrow line,
-  .bridge-flows__arrow path {
+  .bridge-flows__ribbon {
     transition: none;
   }
 }
