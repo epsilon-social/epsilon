@@ -4,10 +4,16 @@ module Epsilon
   # Operational alerts of the bridges (fully sidecar — own templates, no
   # core mailer touched): global cap approaching, burst auto-freezes.
   class BridgeMailer < ApplicationMailer
-    layout 'admin_mailer'
+    # The Epsilon-branded mail template (rebranded layouts/mailer +
+    # mailer.scss): REFERENCING a core layout from a sidecar mailer is
+    # consuming the native code, not modifying it.
+    layout 'mailer'
 
-    # The admin_mailer layout calls display_name(@me) (accounts helper).
     helper :accounts
+    helper :application
+    helper :formatting
+    helper :instance
+    helper :routing
 
     before_action { @me = params[:recipient] }
     before_action :set_instance

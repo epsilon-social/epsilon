@@ -2819,15 +2819,20 @@ en:
       connection_frozen:
         body_received: Your Epsilon bridges are paused for one hour — an unusual import volume was detected on your account.
         body_sent: Your Epsilon bridges are paused for one hour — an unusual sending volume was detected on your account.
+        button: View my linked accounts
         explanation: They will reactivate automatically. If this activity is legitimate, contact the team to adjust your caps.
         subject: Your bridges are paused for one hour
       connection_frozen_admin:
         body_received: Import burst detected — the bridges of @%{username} are frozen for one hour.
         body_sent: Sending burst detected — the bridges of @%{username} are frozen for one hour.
+        button: Open the account page
         subject: '%{instance} — bridges of @%{username} frozen (burst)'
+        title: Burst detected on a bridge
       global_cap_alert:
         action: 'Adjust the circuit breaker or identify the source:'
         body: 'The global bridges circuit breaker reached %{current} operations out of a %{cap} cap (80%% threshold crossed). At the cap, every send and import stops.'
+        button: Open the bridges dashboard
+        title: Bridges circuit breaker at 80%%
         subject: '%{instance} — bridges circuit breaker at 80%% (%{current}/%{cap})'
     x_connections:
       already_linked: This X account is already linked to another Epsilon account.
