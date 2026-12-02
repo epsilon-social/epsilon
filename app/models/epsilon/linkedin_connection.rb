@@ -5,6 +5,7 @@
 # Table name: epsilon_linkedin_connections
 #
 #  id                 :bigint(8)        not null, primary key
+#  accepted_origins   :jsonb            not null
 #  access_token       :text
 #  last_error         :text
 #  linkedin_name      :string           default(""), not null
@@ -50,6 +51,12 @@ module Epsilon
 
     def mark_error!(message)
       update!(status: :error, last_error: message.to_s.truncate(500))
+    end
+
+    # Routing matrix: which post origins this destination propagates
+    # ('native', 'x', 'youtube' — never 'linkedin', anti-loop).
+    def accepts_origin?(origin)
+      Array(accepted_origins).include?(origin.to_s)
     end
   end
 end

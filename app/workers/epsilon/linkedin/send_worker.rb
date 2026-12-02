@@ -28,6 +28,8 @@ module Epsilon
 
         @connection = ::Epsilon::LinkedinConnection.sendable_for(status.account_id).first
         return if @connection.nil?
+        # Routing matrix: does this destination accept the post's origin?
+        return unless @connection.accepts_origin?(::Epsilon::Bridge.origin_of(status))
         return if already_bridged?(status)
         return if expired_or_capped?(status)
 

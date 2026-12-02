@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_230147) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_174923) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -706,6 +706,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_230147) do
   end
 
   create_table "epsilon_linkedin_connections", force: :cascade do |t|
+    t.jsonb "accepted_origins", default: ["native", "x", "youtube"], null: false
     t.text "access_token"
     t.bigint "account_id", null: false
     t.datetime "created_at", null: false
@@ -870,6 +871,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_230147) do
   end
 
   create_table "epsilon_x_connections", force: :cascade do |t|
+    t.jsonb "accepted_origins", default: ["native", "linkedin", "youtube"], null: false
     t.text "access_token"
     t.bigint "account_id", null: false
     t.datetime "created_at", null: false

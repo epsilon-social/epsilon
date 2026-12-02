@@ -119,6 +119,33 @@ RSpec.describe Epsilon::Linkedin::SendWorker do
       expect(client).to_not have_received(:create_post)
     end
 
+    it 'relays an X-imported post when the x origin is accepted (hub default)' do
+      imported = Fabricate(:status, account: account, text: 'Venu de X')
+      Fabricate('Epsilon::XPostLink', direction: :received, status: imported)
+
+      worker.perform(imported.id)
+
+      expect(client).to have_received(:create_post)
+    end
+
+    it 'skips an X-imported post when the x origin is opted out' do
+      connection.update!(accepted_origins: %w(native youtube))
+      imported = Fabricate(:status, account: account, text: 'Venu de X')
+      Fabricate('Epsilon::XPostLink', direction: :received, status: imported)
+
+      worker.perform(imported.id)
+
+      expect(client).to_not have_received(:create_post)
+    end
+
+    it 'skips a native post when native is opted out, without touching other origins' do
+      connection.update!(accepted_origins: %w(x youtube))
+
+      worker.perform(status.id)
+
+      expect(client).to_not have_received(:create_post)
+    end
+
     it 'never sends the same status twice' do
       worker.perform(status.id)
       worker.perform(status.id)

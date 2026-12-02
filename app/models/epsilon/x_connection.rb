@@ -5,6 +5,7 @@
 # Table name: epsilon_x_connections
 #
 #  id                     :bigint(8)        not null, primary key
+#  accepted_origins       :jsonb            not null
 #  access_token           :text
 #  last_error             :text
 #  receive_daily_cap      :integer          default(10), not null
@@ -104,6 +105,12 @@ module Epsilon
 
     def mark_error!(message)
       update!(status: :error, last_error: message.to_s.truncate(500))
+    end
+
+    # Routing matrix: which post origins this destination propagates
+    # ('native', 'linkedin', 'youtube' — never 'x', anti-loop).
+    def accepts_origin?(origin)
+      Array(accepted_origins).include?(origin.to_s)
     end
   end
 end
