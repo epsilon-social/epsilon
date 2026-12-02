@@ -89,7 +89,7 @@ fr:
         state_unlinked: en attente de liaison
         title: Ponts
         today: 'Aujourd''hui : %{sent}/%{send_cap} envoyés · %{received}/%{receive_cap} importés'
-        too_young: Compte @%{username} trop récent (moins de %{days} jours) — anti-bot des ponts.
+        too_young: 'Accès accordé à @%{username} — attention : compte créé il y a moins de %{days} jours (signal anti-bot).'
         unlink: Délier le compte X (conserver l'accès)
         unlink_confirm: Délier ce compte X ? Les tokens sont révoqués ; la personne peut relier sans nouvel accord.
         unlinked: Compte X délié.

@@ -89,7 +89,7 @@ en:
         state_unlinked: awaiting link
         title: Bridges
         today: 'Today: %{sent}/%{send_cap} sent · %{received}/%{receive_cap} imported'
-        too_young: Account @%{username} is too recent (less than %{days} days) — bridges anti-bot.
+        too_young: 'Access granted to @%{username} — warning: account created less than %{days} days ago (anti-bot signal).'
         unlink: Unlink the X account (keep access)
         unlink_confirm: Unlink this X account? Tokens are revoked; the user can re-link without a new grant.
         unlinked: X account unlinked.

@@ -101,13 +101,13 @@ RSpec.describe 'Admin X bridge (access grants & connections)' do
       end
     end
 
-    it 'refuses accounts younger than the minimum age (anti-bot)' do
-      Fabricate(:account, username: 'fresh_bot')
+    it 'grants young accounts but warns the admin (anti-bot signal)' do
+      account = Fabricate(:account, username: 'fresh_tester')
 
-      post admin_epsilon_x_connections_path, params: { username: 'fresh_bot' }
+      post admin_epsilon_x_connections_path, params: { username: 'fresh_tester' }
 
-      expect(flash[:error]).to be_present
-      expect(Epsilon::BridgeAccessGrant.count).to eq 0
+      expect(flash[:warning]).to be_present
+      expect(Epsilon::BridgeAccessGrant.find_by(account: account)).to be_present
     end
 
     it 'rejects unknown usernames' do
