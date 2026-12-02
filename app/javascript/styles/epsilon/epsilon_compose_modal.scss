@@ -373,3 +373,25 @@ body.epsilon-compose-open .modal-root__overlay {
     }
   }
 }
+
+// Live bridge warnings under the compose form (truncation, dropped
+// images, video bounds). Informative, not blocking.
+.epsilon-compose-warnings {
+  padding: 0 4px;
+  margin: 10px 0 0;
+  list-style: none;
+
+  li {
+    padding: 7px 12px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--eps-text-primary);
+    background: var(--eps-surface-hover);
+    border-inline-start: 3px solid var(--eps-brand-primary);
+    border-radius: 10px;
+  }
+
+  li + li {
+    margin-top: 6px;
+  }
+}
