@@ -13,12 +13,12 @@ module Epsilon
     # any URL as a flat 23 (t.co wrapping) whatever its real length. A naive
     # String#length gets tweets rejected or overpays truncation.
     class Formatter
-      TWEET_WEIGHT_LIMIT = 280
+      TWEET_WEIGHT_LIMIT = Epsilon::Bridge::Limits::X[:text][:max]
       # X Premium / Verified Orgs: 25 000 chars — above Epsilon's 9 000 cap,
       # so premium-linked accounts are effectively never truncated.
-      PREMIUM_WEIGHT_LIMIT = 25_000
+      PREMIUM_WEIGHT_LIMIT = Epsilon::Bridge::Limits::X[:text][:premium_max]
       SAFETY_MARGIN      = 5
-      URL_WEIGHT         = 23
+      URL_WEIGHT         = Epsilon::Bridge::Limits::X[:text][:url_weight]
 
       SUFFIXES = {
         fr: '… (suite sur Epsilon social)',

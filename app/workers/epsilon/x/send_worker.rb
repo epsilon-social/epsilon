@@ -12,12 +12,12 @@ module Epsilon
 
       sidekiq_options queue: 'epsilon_x', retry: 3
 
-      MAX_IMAGES = 4
+      # Single source of truth: Epsilon::Bridge::Limits.
+      MAX_IMAGES = Epsilon::Bridge::Limits::X[:images][:max]
 
-      # X polls: 2-4 options, 25 chars each, single-choice, 5 min to 7 days.
-      X_POLL_MAX_OPTIONS      = 4
-      X_POLL_MAX_OPTION_CHARS = 25
-      X_POLL_DURATION_RANGE   = (5..10_080)
+      X_POLL_MAX_OPTIONS      = Epsilon::Bridge::Limits::X[:poll][:max_options]
+      X_POLL_MAX_OPTION_CHARS = Epsilon::Bridge::Limits::X[:poll][:option_chars]
+      X_POLL_DURATION_RANGE   = Epsilon::Bridge::Limits::X[:poll][:duration_minutes]
 
       def perform(status_id)
         return unless Epsilon::X.enabled?

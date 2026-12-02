@@ -9,9 +9,9 @@ module Epsilon
     class VideoSendWorker < SendWorker
       sidekiq_options queue: 'epsilon_media', retry: 1
 
-      # LinkedIn hard bounds: 3 seconds to 30 minutes.
-      MIN_DURATION = 3.0
-      MAX_DURATION = 30.minutes.to_f
+      # Single source of truth: Epsilon::Bridge::Limits.
+      MIN_DURATION = ::Epsilon::Bridge::Limits::LINKEDIN[:video][:min_duration].to_f
+      MAX_DURATION = ::Epsilon::Bridge::Limits::LINKEDIN[:video][:max_duration].to_f
 
       sidekiq_retries_exhausted do |msg, _exception|
         status = Status.find_by(id: msg['args'].first)

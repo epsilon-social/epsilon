@@ -13,6 +13,7 @@ Rails.application.config.to_prepare do
   RemoveStatusService.prepend(Epsilon::BridgeRemoveStatusExtension) if defined?(RemoveStatusService)
 
   REST::StatusSerializer.include(Epsilon::StatusSerializerExtension) if defined?(REST::StatusSerializer)
+  InitialStateSerializer.include(Epsilon::InitialStateBridgesExtension) if defined?(InitialStateSerializer)
   REST::AccountSerializer.include(Epsilon::AccountSerializerExtension) if defined?(REST::AccountSerializer)
 
   User.include(Epsilon::UserBadgeExtension) if defined?(User)

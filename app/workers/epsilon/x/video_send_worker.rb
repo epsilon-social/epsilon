@@ -13,9 +13,9 @@ module Epsilon
     class VideoSendWorker < SendWorker
       sidekiq_options queue: 'epsilon_media', retry: 1
 
-      # X standard accounts: 20 minutes max (Premium: 125, checked too).
-      MAX_DURATION_STANDARD = 20.minutes.to_f
-      MAX_DURATION_PREMIUM  = 125.minutes.to_f
+      # Single source of truth: Epsilon::Bridge::Limits.
+      MAX_DURATION_STANDARD = Epsilon::Bridge::Limits::X[:video][:max_duration].to_f
+      MAX_DURATION_PREMIUM  = Epsilon::Bridge::Limits::X[:video][:premium_max_duration].to_f
 
       sidekiq_retries_exhausted do |msg, _exception|
         status = Status.find_by(id: msg['args'].first)

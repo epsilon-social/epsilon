@@ -8,7 +8,7 @@ module Epsilon
     # set of reserved characters MUST be backslash-escaped or the API rejects
     # or mangles the post — parentheses in plain prose included.
     class Formatter
-      CHAR_LIMIT = 3_000
+      CHAR_LIMIT = ::Epsilon::Bridge::Limits::LINKEDIN[:text][:max]
 
       SUFFIXES = {
         fr: '… (suite sur Epsilon social)',

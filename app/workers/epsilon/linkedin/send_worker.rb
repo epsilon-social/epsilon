@@ -10,14 +10,13 @@ module Epsilon
 
       sidekiq_options queue: 'epsilon_x', retry: 3
 
-      # LinkedIn accepts up to 20 images; Epsilon posts cap at 10.
-      MAX_IMAGES = 10
+      # Single source of truth: Epsilon::Bridge::Limits (LinkedIn accepts
+      # 20 images; Epsilon posts cap at 10 anyway).
+      MAX_IMAGES = ::Epsilon::Bridge::Limits::EPSILON[:images][:max]
 
-      # LinkedIn poll constraints (all verified on the versioned docs):
-      # fixed durations only — an Epsilon poll rounds UP to the nearest.
-      POLL_MAX_OPTIONS      = 4
-      POLL_MAX_OPTION_CHARS = 30
-      POLL_QUESTION_CHARS   = 140
+      POLL_MAX_OPTIONS      = ::Epsilon::Bridge::Limits::LINKEDIN[:poll][:max_options]
+      POLL_MAX_OPTION_CHARS = ::Epsilon::Bridge::Limits::LINKEDIN[:poll][:option_chars]
+      POLL_QUESTION_CHARS   = ::Epsilon::Bridge::Limits::LINKEDIN[:poll][:question_chars]
       POLL_DURATIONS        = [[1.day, 'ONE_DAY'], [3.days, 'THREE_DAYS'], [7.days, 'SEVEN_DAYS'], [14.days, 'FOURTEEN_DAYS']].freeze
 
       def perform(status_id)
