@@ -2818,11 +2818,17 @@ fr:
         cards_hint: La circulation de vos contenus se règle dans la section Propagations ci-dessous.
         flow_updated: Propagation mise à jour.
         flows:
+          epsilon_to_instagram: Vos posts Epsilon sont publiés sur Instagram
           epsilon_to_linkedin: Vos posts Epsilon sont publiés sur LinkedIn
           epsilon_to_x: Vos posts Epsilon sont publiés sur X
+          instagram_to_epsilon: Vos posts Instagram arrivent sur Epsilon
+          instagram_to_linkedin: Vos posts Instagram continuent jusqu'à LinkedIn
+          instagram_to_x: Vos posts Instagram continuent jusqu'à X
           x_to_epsilon: Vos posts X sont republiés sur Epsilon
+          x_to_instagram: Vos posts X continuent jusqu'à Instagram
           x_to_linkedin: Vos posts X continuent jusqu'à LinkedIn
           youtube_to_epsilon: Vos vidéos YouTube arrivent sur Epsilon
+          youtube_to_instagram: Vos vidéos YouTube continuent jusqu'à Instagram
           youtube_to_linkedin: Vos vidéos YouTube continuent jusqu'à LinkedIn
           youtube_to_x: Vos vidéos YouTube continuent jusqu'à X
         hint: Chaque ruban est un flux, de la couleur de sa plateforme d'origine. Un ruban plein circule, un ruban discontinu est coupé.
