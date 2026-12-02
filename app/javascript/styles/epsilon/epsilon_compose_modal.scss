@@ -443,3 +443,17 @@ body.epsilon-compose-open .modal-root__overlay {
     transition: none;
   }
 }
+
+// High contrast (the Contrast theme AND the OS preference): stronger text
+// and a defined border, per the house accessibility rules.
+body.theme-contrast .epsilon-compose-warnings__pill {
+  color: var(--eps-text-primary);
+  border-color: var(--eps-border-hover);
+}
+
+@media (prefers-contrast: more) {
+  .epsilon-compose-warnings__pill {
+    color: var(--eps-text-primary);
+    border-color: var(--eps-border-hover);
+  }
+}
