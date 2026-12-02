@@ -383,17 +383,27 @@ body.epsilon-compose-open .modal-root__overlay {
   gap: 6px;
   margin-top: 6px;
 
+  // Same visual family as the neighboring compose chips (language,
+  // visibility): quiet border, secondary text, pill radius. The only
+  // "attention" accent is the small warm icon.
   &__pill {
     display: inline-flex;
-    gap: 8px;
+    gap: 7px;
     align-items: center;
-    padding: 4px 5px 4px 11px;
-    font-size: 12px;
+    padding: 5px 6px 5px 12px;
+    font-size: 13px;
     line-height: 1.3;
-    color: var(--eps-text-primary);
+    color: var(--eps-text-secondary);
     background: transparent;
-    border: 1px solid rgba(230, 126, 34, 60%);
+    border: 1px solid var(--eps-border);
     border-radius: var(--eps-radius-pill);
+  }
+
+  &__icon {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
+    color: #e67e22;
   }
 
   &__close {
@@ -424,7 +434,7 @@ body.epsilon-compose-open .modal-root__overlay {
 @media (hover: hover) {
   .epsilon-compose-warnings__close:hover {
     color: var(--eps-text-primary);
-    background: rgba(230, 126, 34, 25%);
+    background: var(--eps-surface-hover);
   }
 }
 

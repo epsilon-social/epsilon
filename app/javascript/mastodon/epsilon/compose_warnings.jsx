@@ -10,6 +10,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { defineMessages, useIntl } from 'react-intl';
 
 import CloseIcon from '@/material-icons/400-24px/close.svg?react';
+import WarningIcon from '@/material-icons/400-24px/warning-fill.svg?react';
 import { Icon } from 'mastodon/components/icon';
 import { countableText } from 'mastodon/features/compose/util/counter';
 import { useAppSelector } from 'mastodon/store';
@@ -109,6 +110,7 @@ const EpsilonComposeWarnings = () => {
     <div className='epsilon-compose-warnings' aria-live='polite'>
       {visible.map((warning) => (
         <span key={warning.id} className='epsilon-compose-warnings__pill'>
+          <Icon id='warning' icon={WarningIcon} className='epsilon-compose-warnings__icon' />
           {intl.formatMessage(warning.message, warning.values)}
           <button
             type='button'
