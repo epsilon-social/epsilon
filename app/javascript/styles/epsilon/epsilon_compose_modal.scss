@@ -381,18 +381,18 @@ body.epsilon-compose-open .modal-root__overlay {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 10px;
+  margin-top: 6px;
 
   &__pill {
     display: inline-flex;
     gap: 8px;
     align-items: center;
-    padding: 5px 6px 5px 12px;
+    padding: 4px 5px 4px 11px;
     font-size: 12px;
     line-height: 1.3;
     color: var(--eps-text-primary);
-    background: rgba(230, 126, 34, 14%);
-    border: 1px solid rgba(230, 126, 34, 45%);
+    background: transparent;
+    border: 1px solid rgba(230, 126, 34, 60%);
     border-radius: var(--eps-radius-pill);
   }
 

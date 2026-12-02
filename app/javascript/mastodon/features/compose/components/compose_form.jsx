@@ -379,12 +379,13 @@ class ComposeForm extends ImmutablePureComponent {
                 </div>
               </div>
             </div>
+
+            {/* ========================================== */}
+            {/* EPSILON : BRIDGE COMPOSE WARNINGS */}
+            <EpsilonComposeWarnings />
+            {/* ========================================== */}
           </div>
         </div>
-        {/* ========================================== */}
-        {/* EPSILON : BRIDGE COMPOSE WARNINGS */}
-        <EpsilonComposeWarnings />
-        {/* ========================================== */}
       </form>
     );
   }
