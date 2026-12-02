@@ -27,7 +27,10 @@
   .bridge-flows__canvas
     %svg{ viewBox: '0 0 800 330', preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': true }
       - flows.each do |flow|
-        %path{ class: "bridge-flows__ribbon bridge-flows__ribbon--#{flow[:origin]} bridge-flows__ribbon--#{flow[:state]}", d: ribbon_paths[flow[:id]] }
+        %g.bridge-flows__group{ class: ('bridge-flows__group--toggleable' if toggleable.include?(flow[:state])), data: { flow: flow[:id] } }
+          %path{ class: "bridge-flows__ribbon bridge-flows__ribbon--#{flow[:origin]} bridge-flows__ribbon--#{flow[:state]}", d: ribbon_paths[flow[:id]] }
+          -# Invisible widened hit area: a 13px stroke is too thin a target.
+          %path.bridge-flows__ribbon-hit{ d: ribbon_paths[flow[:id]] }
 
       -# Platform cards (SVG, themed via SCSS)
       - if connection.nil?
@@ -64,7 +67,7 @@
     - flows.each do |flow|
       %li.bridge-flows__legend-item{ class: "bridge-flows__legend-item--#{flow[:state]}" }
         - if toggleable.include?(flow[:state])
-          = button_to flow_settings_x_connection_path(id: flow[:id]), method: :patch, class: 'bridge-flows__legend-toggle' do
+          = button_to flow_settings_x_connection_path(id: flow[:id]), method: :patch, class: 'bridge-flows__legend-toggle', form: { data: { flow_form: flow[:id] } } do
             %i.bridge-flows__legend-dot{ class: "bridge-flows__legend-dot--#{flow[:origin]}" }
             %span= t("epsilon.bridge_flows.flows.#{flow[:id]}")
             %span.bridge-flows__legend-state{ class: "bridge-flows__legend-state--#{flow[:state]}" }= t("epsilon.bridge_flows.states.#{flow[:state]}")

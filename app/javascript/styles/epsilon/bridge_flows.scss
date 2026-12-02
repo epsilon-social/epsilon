@@ -212,3 +212,30 @@
     stroke-dasharray: 5 5;
   }
 }
+
+// Direct manipulation: the ribbon itself is a toggle handle.
+.bridge-flows__group--toggleable {
+  cursor: pointer;
+}
+
+.bridge-flows__ribbon-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 28;
+  pointer-events: stroke;
+}
+
+@media (hover: hover) {
+  .bridge-flows__group--toggleable:hover .bridge-flows__ribbon {
+    stroke-width: 15;
+    opacity: 1;
+
+    &--off {
+      opacity: 0.55;
+    }
+  }
+}
+
+.bridge-flows__group--toggleable:active .bridge-flows__ribbon {
+  stroke-width: 16;
+}

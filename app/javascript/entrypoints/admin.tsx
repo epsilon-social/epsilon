@@ -17,6 +17,10 @@ import './epsilon/admin_copy_accounts';
 // EPSILON : SETTINGS NAV
 import './epsilon/admin_nav';
 // ==========================================
+// ==========================================
+// EPSILON : BRIDGE FLOWS (ribbon click-to-toggle)
+import './epsilon/bridge_flows';
+// ==========================================
 
 const setAnnouncementEndsAttributes = (target: HTMLInputElement) => {
   const valid = target.value && target.validity.valid;
