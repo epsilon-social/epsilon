@@ -28,24 +28,7 @@
 
   - if @connection.present?
     - if @connection.status_active?
-      = simple_form_for @connection, url: settings_x_connection_path, method: :put do |form|
-        .fields-group
-          = form.input :send_enabled,
-                       as: :boolean,
-                       wrapper: :with_label,
-                       label: t('epsilon.x_connections.send_label'),
-                       hint: t('epsilon.x_connections.send_hint')
-
-        .fields-group
-          = form.input :receive_enabled,
-                       as: :boolean,
-                       wrapper: :with_label,
-                       label: t('epsilon.x_connections.receive_label'),
-                       hint: t('epsilon.x_connections.receive_hint')
-
-        .actions
-          = form.button :button, t('generic.save_changes'), type: :submit
-
+      %p.muted-hint= t('epsilon.bridge_flows.cards_hint')
       %p.muted-hint
         = t('epsilon.x_connections.counters',
             sent: @sent_today,
@@ -89,17 +72,7 @@
 
     - if @linkedin_connection.present?
       - if @linkedin_connection.status_active?
-        = simple_form_for @linkedin_connection, url: settings_linkedin_connection_path, method: :put do |form|
-          .fields-group
-            = form.input :send_enabled,
-                         as: :boolean,
-                         wrapper: :with_label,
-                         label: t('epsilon.linkedin_connections.send_label'),
-                         hint: t('epsilon.linkedin_connections.send_hint')
-
-          .actions
-            = form.button :button, t('generic.save_changes'), type: :submit
-
+        %p.muted-hint= t('epsilon.bridge_flows.cards_hint')
         %p.muted-hint= t('epsilon.linkedin_connections.receive_pending')
       - else
         %p.lead= t('epsilon.linkedin_connections.broken')

@@ -2816,6 +2816,8 @@ en:
     registered_on: Registered on %{date}
   epsilon:
     bridge_flows:
+      cards_hint: Content circulation is controlled in the Propagations section below.
+      flow_updated: Propagation updated.
       flows:
         epsilon_to_linkedin: Your Epsilon posts are published on LinkedIn
         epsilon_to_x: Your Epsilon posts are published on X
@@ -2827,8 +2829,8 @@ en:
       hint: Each ribbon is a flow, colored by its origin platform. A solid ribbon is flowing, a broken ribbon is cut.
       states:
         none: not linked
-        'off': cut
-        'on': active
+        'off': cut (enable)
+        'on': active (cut)
       title: Propagations
       your_profile: your profile
     bridge_mailer:

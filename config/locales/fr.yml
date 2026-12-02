@@ -2815,6 +2815,8 @@ fr:
     registered_on: Inscrit le %{date}
   epsilon:
       bridge_flows:
+        cards_hint: La circulation de vos contenus se règle dans la section Propagations ci-dessous.
+        flow_updated: Propagation mise à jour.
         flows:
           epsilon_to_linkedin: Vos posts Epsilon sont publiés sur LinkedIn
           epsilon_to_x: Vos posts Epsilon sont publiés sur X
@@ -2826,8 +2828,8 @@ fr:
         hint: Chaque ruban est un flux, de la couleur de sa plateforme d'origine. Un ruban plein circule, un ruban discontinu est coupé.
         states:
           none: non lié
-          'off': coupé
-          'on': actif
+          'off': coupé (activer)
+          'on': actif (couper)
         title: Propagations
         your_profile: votre profil
       bridge_mailer:

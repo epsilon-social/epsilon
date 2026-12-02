@@ -174,3 +174,41 @@
     transition: none;
   }
 }
+
+.bridge-flows__legend-toggle {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  width: 100%;
+  padding: 6px 10px;
+  font-size: 13px;
+  color: inherit;
+  text-align: start;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  transition: background 160ms ease-out;
+
+  &:active {
+    transform: scale(0.99);
+  }
+}
+
+.bridge-flows__legend-item--on .bridge-flows__legend-state--on,
+.bridge-flows__legend-state--off {
+  font-size: 12px;
+}
+
+@media (hover: hover) {
+  .bridge-flows__legend-toggle:hover {
+    background: var(--eps-surface-hover);
+  }
+}
+
+.bridge-flows__node--linkable {
+  cursor: pointer;
+
+  rect {
+    stroke-dasharray: 5 5;
+  }
+}

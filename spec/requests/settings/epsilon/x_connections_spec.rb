@@ -141,13 +141,14 @@ RSpec.describe 'Settings X connection (OAuth linking)' do
       expect(response.body).to include 'Link my X account'
     end
 
-    it 'shows the linked handle and the direction toggles once linked' do
-      Fabricate('Epsilon::XConnection', account: user.account, x_username: 'juliencros00')
+    it 'shows the linked handle and the Propagations ribbons once linked' do
+      Fabricate('Epsilon::XConnection', account: user.account, x_username: 'juliencros00', send_enabled: true)
 
       get settings_x_connection_path
 
       expect(response.body).to include 'juliencros00'
-      expect(response.body).to include 'epsilon_x_connection[send_enabled]'
+      expect(response.body).to include 'bridge-flows__ribbon'
+      expect(response.body).to include flow_settings_x_connection_path(id: 'epsilon_to_x')
     end
   end
 
@@ -192,6 +193,51 @@ RSpec.describe 'Settings X connection (OAuth linking)' do
       expect(response).to redirect_to(settings_x_connection_path)
       expect(revoke_stub).to have_been_requested
       expect(Epsilon::XConnection.where(account: user.account)).to_not exist
+    end
+  end
+
+  describe 'PATCH /settings/x_connection/flow (routing matrix)' do
+    let!(:connection) { Fabricate('Epsilon::XConnection', account: user.account, receive_enabled: true, send_enabled: true) }
+
+    it 'toggles the X import ribbon' do
+      patch flow_settings_x_connection_path(id: 'x_to_epsilon')
+
+      expect(connection.reload.receive_enabled).to be false
+    end
+
+    it 'cuts the native ribbon to X and switches the destination off (no origin left)' do
+      patch flow_settings_x_connection_path(id: 'epsilon_to_x')
+
+      connection.reload
+      expect(connection.accepted_origins).to_not include('native')
+      expect(connection.send_enabled).to be false
+    end
+
+    it 'turns the destination back on when a ribbon reactivates' do
+      connection.update!(accepted_origins: [], send_enabled: false)
+
+      patch flow_settings_x_connection_path(id: 'epsilon_to_x')
+
+      connection.reload
+      expect(connection.accepted_origins).to include('native')
+      expect(connection.send_enabled).to be true
+    end
+
+    it 'cuts only the X transit on LinkedIn, native keeps flowing' do
+      linkedin = Fabricate('Epsilon::LinkedinConnection', account: user.account, send_enabled: true)
+
+      patch flow_settings_x_connection_path(id: 'x_to_linkedin')
+
+      linkedin.reload
+      expect(linkedin.accepted_origins).to_not include('x')
+      expect(linkedin.accepted_origins).to include('native')
+      expect(linkedin.send_enabled).to be true
+    end
+
+    it 'ignores unknown flow ids' do
+      patch flow_settings_x_connection_path(id: 'nope')
+
+      expect(response).to redirect_to(settings_x_connection_path)
     end
   end
 end

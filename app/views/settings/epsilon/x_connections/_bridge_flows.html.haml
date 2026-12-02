@@ -6,6 +6,7 @@
   plain sentence.
 :ruby
   flows = epsilon_bridge_flows(connection, linkedin_connection)
+  toggleable = %w(on off)
 
   # Fixed geometry (viewBox 800x330). Ribbons are full source→target
   # beziers; transits pass under the Epsilon card drawn on top.
@@ -29,18 +30,30 @@
         %path{ class: "bridge-flows__ribbon bridge-flows__ribbon--#{flow[:origin]} bridge-flows__ribbon--#{flow[:state]}", d: ribbon_paths[flow[:id]] }
 
       -# Platform cards (SVG, themed via SCSS)
-      %g.bridge-flows__node{ class: ('bridge-flows__node--dim' if flows[0][:state] != 'on' && flows[3][:state] != 'on') }
-        %rect{ x: 20, y: 56, width: 130, height: 56, rx: 16 }
-        %text{ x: 85, y: 90, 'text-anchor': 'middle' } X
+      - if connection.nil?
+        %a{ href: new_settings_x_connection_path }
+          %g.bridge-flows__node.bridge-flows__node--linkable
+            %rect{ x: 20, y: 56, width: 130, height: 56, rx: 16 }
+            %text{ x: 85, y: 90, 'text-anchor': 'middle' } X
+      - else
+        %g.bridge-flows__node{ class: ('bridge-flows__node--dim' if flows[0][:state] != 'on' && flows[3][:state] != 'on') }
+          %rect{ x: 20, y: 56, width: 130, height: 56, rx: 16 }
+          %text{ x: 85, y: 90, 'text-anchor': 'middle' } X
       %g.bridge-flows__node.bridge-flows__node--soon
         %rect{ x: 20, y: 218, width: 130, height: 70, rx: 16 }
         %text{ x: 85, y: 258, 'text-anchor': 'middle' } YouTube
       %g.bridge-flows__node{ class: ('bridge-flows__node--dim' if flows[1][:state] != 'on') }
         %rect{ x: 650, y: 48, width: 130, height: 56, rx: 16 }
         %text{ x: 715, y: 82, 'text-anchor': 'middle' } X
-      %g.bridge-flows__node{ class: ('bridge-flows__node--dim' if flows[2][:state] != 'on' && flows[3][:state] != 'on') }
-        %rect{ x: 650, y: 190, width: 130, height: 70, rx: 16 }
-        %text{ x: 715, y: 230, 'text-anchor': 'middle' } LinkedIn
+      - if linkedin_connection.nil?
+        %a{ href: new_settings_linkedin_connection_path }
+          %g.bridge-flows__node.bridge-flows__node--linkable
+            %rect{ x: 650, y: 190, width: 130, height: 70, rx: 16 }
+            %text{ x: 715, y: 230, 'text-anchor': 'middle' } LinkedIn
+      - else
+        %g.bridge-flows__node{ class: ('bridge-flows__node--dim' if flows[2][:state] != 'on' && flows[3][:state] != 'on') }
+          %rect{ x: 650, y: 190, width: 130, height: 70, rx: 16 }
+          %text{ x: 715, y: 230, 'text-anchor': 'middle' } LinkedIn
 
       %g.bridge-flows__epsilon-node
         %rect{ x: 330, y: 128, width: 140, height: 90, rx: 20 }
@@ -50,6 +63,12 @@
   %ul.bridge-flows__legend
     - flows.each do |flow|
       %li.bridge-flows__legend-item{ class: "bridge-flows__legend-item--#{flow[:state]}" }
-        %i.bridge-flows__legend-dot{ class: "bridge-flows__legend-dot--#{flow[:origin]}" }
-        %span= t("epsilon.bridge_flows.flows.#{flow[:id]}")
-        %span.bridge-flows__legend-state= t("epsilon.bridge_flows.states.#{flow[:state]}")
+        - if toggleable.include?(flow[:state])
+          = button_to flow_settings_x_connection_path(id: flow[:id]), method: :patch, class: 'bridge-flows__legend-toggle' do
+            %i.bridge-flows__legend-dot{ class: "bridge-flows__legend-dot--#{flow[:origin]}" }
+            %span= t("epsilon.bridge_flows.flows.#{flow[:id]}")
+            %span.bridge-flows__legend-state{ class: "bridge-flows__legend-state--#{flow[:state]}" }= t("epsilon.bridge_flows.states.#{flow[:state]}")
+        - else
+          %i.bridge-flows__legend-dot{ class: "bridge-flows__legend-dot--#{flow[:origin]}" }
+          %span= t("epsilon.bridge_flows.flows.#{flow[:id]}")
+          %span.bridge-flows__legend-state= t("epsilon.bridge_flows.states.#{flow[:state]}")

@@ -78,6 +78,8 @@ namespace :settings do
   # EPSILON : X BRIDGE — OAuth linking flow (chapter 2, allowlist-gated)
   resource :x_connection, only: [:show, :new, :update, :destroy], controller: 'epsilon/x_connections' do
     get :callback
+    # Routing matrix: one switch per origin→destination ribbon.
+    patch :flow
   end
   resource :linkedin_connection, only: [:new, :update, :destroy], controller: 'epsilon/linkedin_connections' do
     get :callback

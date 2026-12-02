@@ -45,6 +45,26 @@ class Settings::Epsilon::XConnectionsController < Settings::BaseController
     redirect_to settings_x_connection_path, notice: t('epsilon.x_connections.updated')
   end
 
+  # Routing matrix: toggles ONE origin→destination ribbon. Each ribbon maps
+  # to (destination toggle, accepted origin); a destination with no origin
+  # left is switched off entirely.
+  def flow
+    case params[:id]
+    when 'x_to_epsilon'
+      toggle_receive!
+    when 'epsilon_to_x'
+      toggle_outbound!(::Epsilon::XConnection.find_by!(account: current_account), 'native')
+    when 'epsilon_to_linkedin'
+      toggle_outbound!(::Epsilon::LinkedinConnection.find_by!(account: current_account), 'native')
+    when 'x_to_linkedin'
+      toggle_outbound!(::Epsilon::LinkedinConnection.find_by!(account: current_account), 'x')
+    else
+      return redirect_to settings_x_connection_path
+    end
+
+    redirect_to settings_x_connection_path, notice: t('epsilon.bridge_flows.flow_updated')
+  end
+
   def callback
     return oauth_failed(:denied) if params[:error].present?
 
@@ -128,6 +148,26 @@ class Settings::Epsilon::XConnectionsController < Settings::BaseController
     Rails.logger.info("[EPSILON X] @#{current_account.username} linked X account @#{connection.x_username} (connection ##{connection.id})")
 
     redirect_to settings_x_connection_path, notice: t('epsilon.x_connections.linked', handle: connection.x_username)
+  end
+
+  def toggle_receive!
+    connection = ::Epsilon::XConnection.find_by!(account: current_account)
+    connection.update!(receive_enabled: !connection.receive_enabled)
+    ::Epsilon::X::SubscriptionManager.sync!(connection)
+  end
+
+  def toggle_outbound!(connection, origin)
+    origins = Array(connection.accepted_origins)
+    origins = origins.include?(origin) ? origins - [origin] : origins + [origin]
+
+    # The destination master switch follows its ribbons: at least one origin
+    # flowing => on, none => off.
+    connection.update!(accepted_origins: origins, send_enabled: origins.intersect?(relevant_origins_for(connection)))
+  end
+
+  # Origins that can actually flow today (youtube is announced, not live).
+  def relevant_origins_for(connection)
+    connection.is_a?(::Epsilon::LinkedinConnection) ? %w(native x) : %w(native)
   end
 
   def valid_state?(stored_state)
