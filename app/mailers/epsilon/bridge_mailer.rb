@@ -4,10 +4,11 @@ module Epsilon
   # Operational alerts of the bridges (fully sidecar — own templates, no
   # core mailer touched): global cap approaching, burst auto-freezes.
   class BridgeMailer < ApplicationMailer
-    # The Epsilon-branded mail template (rebranded layouts/mailer +
-    # mailer.scss): REFERENCING a core layout from a sidecar mailer is
-    # consuming the native code, not modifying it.
-    layout 'mailer'
+    # User-facing mail: the Epsilon-branded template (rebranded core
+    # `mailer` layout — referencing it from a sidecar mailer is consuming
+    # native code, not modifying it). Admin alerts: plain text, same
+    # convention as the native admin mails.
+    layout :choose_layout
 
     helper :accounts
     helper :application
@@ -54,6 +55,10 @@ module Epsilon
 
     def set_locale(&block)
       locale_for_account(@me, &block)
+    end
+
+    def choose_layout
+      action_name == 'connection_frozen' ? 'mailer' : 'admin_mailer'
     end
   end
 end

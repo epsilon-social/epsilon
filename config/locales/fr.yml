@@ -2824,14 +2824,10 @@ fr:
         connection_frozen_admin:
           body_received: Rafale d'imports détectée — les ponts de @%{username} sont gelés pour une heure.
           body_sent: Rafale d'envois détectée — les ponts de @%{username} sont gelés pour une heure.
-          button: Voir la fiche du compte
           subject: '%{instance} — ponts de @%{username} gelés (rafale)'
-          title: Rafale détectée sur un pont
         global_cap_alert:
           action: 'Ajuster le coupe-circuit ou identifier la source :'
           body: 'Le coupe-circuit global des ponts a atteint %{current} opérations sur un plafond de %{cap} (seuil de 80 %% franchi). Au plafond, tous les envois et imports s''arrêtent.'
-          button: Ouvrir le dashboard des ponts
-          title: Coupe-circuit des ponts à 80 %%
           subject: '%{instance} — coupe-circuit des ponts à 80 %% (%{current}/%{cap})'
       linkedin_connections:
         already_linked: Ce compte LinkedIn est déjà lié à un autre compte Epsilon.
