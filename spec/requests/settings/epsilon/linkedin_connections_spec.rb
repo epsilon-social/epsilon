@@ -115,7 +115,7 @@ RSpec.describe 'Settings LinkedIn connection (OAuth linking)' do
       get settings_x_connection_path
 
       expect(response.body).to include 'Julien Cros'
-      expect(response.body).to include 'epsilon_linkedin_connection[send_enabled]'
+      expect(response.body).to include flow_settings_x_connection_path(id: 'epsilon_to_linkedin')
     end
   end
 
