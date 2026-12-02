@@ -2814,6 +2814,30 @@ fr:
     otp_required: Pour utiliser les clés de sécurité, veuillez d'abord activer l'authentification à deux facteurs.
     registered_on: Inscrit le %{date}
   epsilon:
+      bridge_flows:
+        hint: Chaque flèche est un flux que vous contrôlez. Une flèche pleine circule, une flèche pointillée circule partiellement, une flèche grise est coupée.
+        incoming: Ce qui arrive
+        origins:
+          from_x: Mes posts venus de X
+          native: Mes posts écrits sur Epsilon
+          never_back: 'Mes posts venus de %{platform} (jamais, c''est leur origine)'
+        origins_summary: Détail des contenus propagés
+        outgoing: Ce qui part
+        sentences:
+          linkedin_out_active: Vos posts Epsilon sont publiés sur LinkedIn.
+          linkedin_out_none: Aucun compte LinkedIn lié.
+          linkedin_out_off: Rien ne part vers LinkedIn.
+          linkedin_out_partial: Certains contenus partent vers LinkedIn, d'autres non (voir le détail).
+          x_in_active: Vos posts X sont republiés sur Epsilon.
+          x_in_none: Aucun compte X lié.
+          x_in_off: Vos posts X ne sont pas importés.
+          x_out_active: Vos posts Epsilon sont publiés sur X.
+          x_out_none: Aucun compte X lié.
+          x_out_off: Rien ne part vers X.
+          x_out_partial: Certains contenus partent vers X, d'autres non (voir le détail).
+          youtube_soon: Bientôt disponible.
+        title: Propagations
+        your_profile: votre profil
       bridge_mailer:
         connection_frozen:
           body_received: Vos ponts Epsilon sont suspendus pour une heure. Un volume d'imports inhabituel a été détecté sur votre compte.

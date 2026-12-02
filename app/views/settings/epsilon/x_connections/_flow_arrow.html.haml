@@ -1,0 +1,6 @@
+-#
+  One flow arrow. state: active (solid brand), partial (dashed), off
+  (greyed), none (ghost, not linked / coming).
+%svg.bridge-flows__arrow{ class: "bridge-flows__arrow--#{state}", viewBox: '0 0 60 12', 'aria-hidden': true }
+  %line{ x1: 0, y1: 6, x2: 50, y2: 6 }
+  %path{ d: 'M48 1 L58 6 L48 11 Z' }

@@ -1,0 +1,223 @@
+// Routing matrix visual ("Propagations" section of the linked-accounts
+// settings page). Central-rail layout: incoming platforms on the left,
+// Epsilon in the middle, destinations on the right. Arrow states carry the
+// meaning (solid = active, dashed = partial, greyed = off, ghost = none)
+// and every arrow is doubled by a plain sentence.
+
+.bridge-flows {
+  margin-top: 32px;
+
+  &__title {
+    margin: 0 0 4px;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--eps-text-primary);
+  }
+
+  &__hint {
+    margin: 0 0 20px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--eps-text-secondary);
+  }
+
+  &__rail {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 20px;
+    align-items: center;
+  }
+
+  &__column {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+
+  &__column-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--eps-text-secondary);
+    text-transform: uppercase;
+  }
+
+  &__flow {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  &__column--in &__row {
+    justify-content: flex-end;
+  }
+
+  &__platform {
+    padding: 10px 18px;
+    background: var(--eps-surface);
+    border: 1px solid var(--eps-border);
+    border-radius: var(--eps-radius);
+    transition: opacity 160ms ease-out;
+
+    &--off {
+      opacity: 0.45;
+    }
+
+    &--soon {
+      border-style: dashed;
+      opacity: 0.45;
+    }
+  }
+
+  &__platform-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--eps-text-primary);
+  }
+
+  &__center {
+    display: flex;
+    justify-content: center;
+  }
+
+  &__epsilon {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    align-items: center;
+    padding: 22px 28px;
+    background: var(--eps-surface-solid);
+    border: 1px solid var(--eps-border-hover);
+    border-radius: var(--eps-radius);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 8%);
+  }
+
+  &__epsilon-name {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--eps-text-primary);
+  }
+
+  &__epsilon-sub {
+    font-size: 12px;
+    color: var(--eps-text-secondary);
+  }
+
+  &__arrow {
+    flex: 0 0 auto;
+    width: 60px;
+    height: 12px;
+
+    line {
+      stroke: var(--eps-brand-primary);
+      stroke-width: 2;
+      transition:
+        stroke 160ms ease-out,
+        opacity 160ms ease-out;
+    }
+
+    path {
+      fill: var(--eps-brand-primary);
+      transition:
+        fill 160ms ease-out,
+        opacity 160ms ease-out;
+    }
+
+    &--partial line {
+      stroke-dasharray: 5 4;
+    }
+
+    &--off line,
+    &--none line {
+      stroke: var(--eps-text-secondary);
+      opacity: 0.5;
+    }
+
+    &--off path,
+    &--none path {
+      fill: var(--eps-text-secondary);
+      opacity: 0.5;
+    }
+
+    &--none line {
+      stroke-dasharray: 2 5;
+    }
+  }
+
+  &__sentence {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--eps-text-secondary);
+  }
+
+  &__column--in &__sentence {
+    text-align: end;
+  }
+
+  &__origins {
+    font-size: 13px;
+    color: var(--eps-text-secondary);
+
+    summary {
+      cursor: pointer;
+      color: var(--eps-text-primary);
+    }
+
+    ul {
+      padding-inline-start: 18px;
+      margin: 6px 0 0;
+    }
+
+    li + li {
+      margin-top: 2px;
+    }
+  }
+
+  &__origin--off {
+    text-decoration: line-through;
+    opacity: 0.6;
+  }
+
+  &__origin--na {
+    opacity: 0.55;
+  }
+}
+
+@media (width <= 760px) {
+  .bridge-flows {
+    &__rail {
+      grid-template-columns: 1fr;
+    }
+
+    &__column--in .bridge-flows__row {
+      justify-content: flex-start;
+    }
+
+    &__column--in .bridge-flows__sentence {
+      text-align: start;
+    }
+
+    // Vertical reading: arrows point down between the stacked blocks.
+    &__arrow {
+      transform: rotate(90deg);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bridge-flows__platform,
+  .bridge-flows__arrow line,
+  .bridge-flows__arrow path {
+    transition: none;
+  }
+}

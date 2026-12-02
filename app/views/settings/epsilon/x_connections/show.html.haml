@@ -112,3 +112,5 @@
                 method: :delete,
                 data: { confirm: t('epsilon.linkedin_connections.unlink_confirm') },
                 class: 'button negative'
+
+= render 'settings/epsilon/x_connections/bridge_flows', connection: @connection, linkedin_connection: @linkedin_connection

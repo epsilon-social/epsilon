@@ -1,0 +1,64 @@
+-#
+  Routing matrix visual (B layout: central rail). Read-only v1: states come
+  from the real connections, switches land with the wiring pass.
+:ruby
+  x_in   = epsilon_flow_in_state(connection)
+  x_out  = epsilon_flow_out_state(connection, %w(native))
+  li_out = epsilon_flow_out_state(linkedin_connection, %w(native x))
+
+.bridge-flows
+  %h3.bridge-flows__title= t('epsilon.bridge_flows.title')
+  %p.bridge-flows__hint= t('epsilon.bridge_flows.hint')
+
+  .bridge-flows__rail
+    .bridge-flows__column.bridge-flows__column--in
+      %span.bridge-flows__column-label= t('epsilon.bridge_flows.incoming')
+
+      .bridge-flows__flow
+        .bridge-flows__row
+          .bridge-flows__platform{ class: ('bridge-flows__platform--off' if x_in != 'active') }
+            %span.bridge-flows__platform-name X
+          = render 'settings/epsilon/x_connections/flow_arrow', state: x_in
+        %p.bridge-flows__sentence= t("epsilon.bridge_flows.sentences.x_in_#{x_in}")
+
+      .bridge-flows__flow
+        .bridge-flows__row
+          .bridge-flows__platform.bridge-flows__platform--soon
+            %span.bridge-flows__platform-name YouTube
+          = render 'settings/epsilon/x_connections/flow_arrow', state: 'none'
+        %p.bridge-flows__sentence= t('epsilon.bridge_flows.sentences.youtube_soon')
+
+    .bridge-flows__center
+      .bridge-flows__epsilon
+        %span.bridge-flows__epsilon-name Epsilon
+        %span.bridge-flows__epsilon-sub= t('epsilon.bridge_flows.your_profile')
+
+    .bridge-flows__column.bridge-flows__column--out
+      %span.bridge-flows__column-label= t('epsilon.bridge_flows.outgoing')
+
+      .bridge-flows__flow
+        .bridge-flows__row
+          = render 'settings/epsilon/x_connections/flow_arrow', state: x_out
+          .bridge-flows__platform{ class: ('bridge-flows__platform--off' if %w(off none).include?(x_out)) }
+            %span.bridge-flows__platform-name X
+        %p.bridge-flows__sentence= t("epsilon.bridge_flows.sentences.x_out_#{x_out}")
+        - if epsilon_flow_details?(connection)
+          %details.bridge-flows__origins
+            %summary= t('epsilon.bridge_flows.origins_summary')
+            %ul
+              %li{ class: ('bridge-flows__origin--off' unless connection.accepts_origin?('native')) }= t('epsilon.bridge_flows.origins.native')
+              %li.bridge-flows__origin--na= t('epsilon.bridge_flows.origins.never_back', platform: 'X')
+
+      .bridge-flows__flow
+        .bridge-flows__row
+          = render 'settings/epsilon/x_connections/flow_arrow', state: li_out
+          .bridge-flows__platform{ class: ('bridge-flows__platform--off' if %w(off none).include?(li_out)) }
+            %span.bridge-flows__platform-name LinkedIn
+        %p.bridge-flows__sentence= t("epsilon.bridge_flows.sentences.linkedin_out_#{li_out}")
+        - if epsilon_flow_details?(linkedin_connection)
+          %details.bridge-flows__origins
+            %summary= t('epsilon.bridge_flows.origins_summary')
+            %ul
+              %li{ class: ('bridge-flows__origin--off' unless linkedin_connection.accepts_origin?('native')) }= t('epsilon.bridge_flows.origins.native')
+              %li{ class: ('bridge-flows__origin--off' unless linkedin_connection.accepts_origin?('x')) }= t('epsilon.bridge_flows.origins.from_x')
+              %li.bridge-flows__origin--na= t('epsilon.bridge_flows.origins.never_back', platform: 'LinkedIn')
