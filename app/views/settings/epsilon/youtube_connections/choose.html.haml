@@ -1,0 +1,15 @@
+- content_for :page_title, t('epsilon.youtube_connections.choose_title')
+
+- content_for :heading do
+  %h1= t('epsilon.youtube_connections.choose_title')
+
+.epsilon-connections-page
+  %p.lead= t('epsilon.youtube_connections.choose_hint')
+
+  - @channels.each do |channel|
+    = form_tag settings_youtube_connection_path, method: :post, class: 'epsilon-connection-card epsilon-youtube-choice' do
+      = hidden_field_tag :channel_id, channel['id']
+      .epsilon-connection-card__body
+        %h3= channel['title']
+      .epsilon-connection-card__action
+        %button.button= t('epsilon.youtube_connections.choose_submit')

@@ -86,6 +86,20 @@
   &--linked &__icon--linkedin {
     background: #0a66c2; // LinkedIn brand blue
   }
+
+  &--linked &__icon--youtube {
+    background: #f00; // YouTube brand red
+  }
+}
+
+// Channel picker (Google account owning several channels): the cards are
+// submit forms, laid out like the connection cards.
+.epsilon-youtube-choice {
+  width: 100%;
+  text-align: start;
+  cursor: pointer;
+  background: var(--eps-surface);
+  border: 1px solid var(--eps-border);
 }
 
 // Buttons on these pages: Epsilon brand pills instead of the native Mastodon

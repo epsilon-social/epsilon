@@ -2884,6 +2884,23 @@ fr:
         unlink_confirm: Délier ce compte LinkedIn ? La publication s'arrête immédiatement ; le contenu déjà publié reste.
         unlinked: Compte LinkedIn délié.
         updated: Préférences LinkedIn enregistrées.
+      youtube_connections:
+        already_linked: Cette chaîne YouTube est déjà liée à un autre compte Epsilon.
+        choose_hint: Votre compte Google gère plusieurs chaînes. Choisissez celle à relier à Epsilon.
+        choose_submit: Relier cette chaîne
+        choose_title: Choisir une chaîne
+        denied: L'autorisation Google a été refusée.
+        exchange_failed: La liaison avec YouTube a échoué. Réessayez.
+        heading: YouTube
+        link: Lier ma chaîne YouTube
+        linked: 'Chaîne YouTube liée : %{channel}'
+        linked_as: 'Chaîne liée : %{channel}'
+        no_channel: Aucune chaîne YouTube trouvée sur ce compte Google.
+        not_linked: Aucune chaîne YouTube n'est liée pour le moment.
+        state_mismatch: Échec de la vérification de sécurité. Réessayez.
+        unlink: Délier cette chaîne YouTube
+        unlink_confirm: Délier cette chaîne ? Les nouvelles vidéos ne seront plus importées.
+        unlinked: Chaîne YouTube déliée.
       x_connections:
         already_linked: Ce compte X est déjà lié à un autre compte Epsilon.
         broken: L'autorisation X n'est plus valide. Reliez votre compte.

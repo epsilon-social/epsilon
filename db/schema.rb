@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_174923) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_185512) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -929,6 +929,41 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_174923) do
     t.datetime "updated_at", null: false
     t.text "value"
     t.index ["key"], name: "index_epsilon_x_settings_on_key", unique: true
+  end
+
+  create_table "epsilon_youtube_connections", force: :cascade do |t|
+    t.jsonb "accepted_origins", default: ["youtube"], null: false
+    t.bigint "account_id", null: false
+    t.string "channel_id", null: false
+    t.string "channel_title", default: "", null: false
+    t.datetime "created_at", null: false
+    t.text "last_error"
+    t.string "last_video_id"
+    t.datetime "lease_expires_at"
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_epsilon_youtube_connections_on_account_id", unique: true
+    t.index ["channel_id"], name: "index_epsilon_youtube_connections_on_channel_id", unique: true
+  end
+
+  create_table "epsilon_youtube_operation_rollups", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.date "day", null: false
+    t.bigint "epsilon_youtube_connection_id"
+    t.integer "received", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["epsilon_youtube_connection_id", "day"], name: "idx_epsilon_youtube_rollups_connection_day", unique: true
+  end
+
+  create_table "epsilon_youtube_post_links", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "direction", default: 0, null: false
+    t.bigint "epsilon_youtube_connection_id", null: false
+    t.bigint "status_id"
+    t.datetime "updated_at", null: false
+    t.string "video_id", null: false
+    t.index ["status_id"], name: "index_epsilon_youtube_post_links_on_status_id"
+    t.index ["video_id"], name: "index_epsilon_youtube_post_links_on_video_id", unique: true
   end
 
   create_table "fasp_backfill_requests", force: :cascade do |t|
@@ -2014,6 +2049,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_174923) do
   add_foreign_key "epsilon_x_operation_rollups", "epsilon_x_connections", on_delete: :nullify
   add_foreign_key "epsilon_x_post_links", "epsilon_x_connections", on_delete: :cascade
   add_foreign_key "epsilon_x_post_links", "statuses", on_delete: :nullify
+  add_foreign_key "epsilon_youtube_connections", "accounts", on_delete: :cascade
+  add_foreign_key "epsilon_youtube_operation_rollups", "epsilon_youtube_connections", on_delete: :nullify
+  add_foreign_key "epsilon_youtube_post_links", "epsilon_youtube_connections", on_delete: :cascade
   add_foreign_key "fasp_backfill_requests", "fasp_providers"
   add_foreign_key "fasp_debug_callbacks", "fasp_providers"
   add_foreign_key "fasp_follow_recommendations", "accounts", column: "recommended_account_id"

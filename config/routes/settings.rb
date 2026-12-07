@@ -84,5 +84,9 @@ namespace :settings do
   resource :linkedin_connection, only: [:new, :update, :destroy], controller: 'epsilon/linkedin_connections' do
     get :callback
   end
+  resource :youtube_connection, only: [:new, :create, :destroy], controller: 'epsilon/youtube_connections' do
+    get :callback
+    get :choose
+  end
   # ==========================================
 end

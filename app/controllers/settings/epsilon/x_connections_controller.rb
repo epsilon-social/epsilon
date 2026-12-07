@@ -11,9 +11,9 @@ class Settings::Epsilon::XConnectionsController < Settings::BaseController
 
   def show
     @linkedin_connection = ::Epsilon::LinkedinConnection.find_by(account: current_account) if ::Epsilon::Linkedin.enabled?
+    @youtube_connection  = ::Epsilon::YoutubeConnection.find_by(account: current_account) if ::Epsilon::Youtube.enabled?
 
     @connection = ::Epsilon::XConnection.find_by(account: current_account)
-    return if @connection.nil?
 
     # Unified product quota (one count across every bridge), grant-level caps.
     quota           = ::Epsilon::Bridge::Quota.new
