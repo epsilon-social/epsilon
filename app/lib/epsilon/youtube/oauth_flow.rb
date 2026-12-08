@@ -47,16 +47,16 @@ module Epsilon
             grant_type: 'authorization_code',
           })
 
-          raise FlowError, "token exchange failed (HTTP #{response.code})" unless response.status.success?
+          raise FlowError, "token exchange failed (HTTP #{response.code}): #{response.body.to_s.truncate(300)}" unless response.status.success?
 
-          JSON.parse(response.body.to_s)['access_token'].presence || raise(FlowError, 'no access token')
+          JSON.parse(response.body.to_s)['access_token'].presence || raise(FlowError, 'no access token in token response')
         end
 
         def list_channels(access_token)
           response = http.auth("Bearer #{access_token}")
             .get(CHANNELS_URL, params: { part: 'snippet', mine: 'true', maxResults: 50 })
 
-          raise FlowError, "channels.list failed (HTTP #{response.code})" unless response.status.success?
+          raise FlowError, "channels.list failed (HTTP #{response.code}): #{response.body.to_s.truncate(300)}" unless response.status.success?
 
           (JSON.parse(response.body.to_s)['items'] || []).map do |item|
             { id: item['id'], title: item.dig('snippet', 'title').to_s }
