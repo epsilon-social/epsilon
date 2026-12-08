@@ -240,6 +240,26 @@
   stroke-width: 16;
 }
 
+// Cross-highlight: a legend line and its ribbon light up together on hover,
+// driven by JS toggling --peek on both (see bridge_flows.ts). Same look as
+// the native ribbon :hover above.
+.bridge-flows__group--peek .bridge-flows__ribbon {
+  stroke-width: 15;
+  opacity: 1;
+
+  &--off {
+    opacity: 0.55;
+  }
+}
+
+.bridge-flows__legend-item--peek {
+  color: var(--eps-text-primary);
+
+  .bridge-flows__legend-toggle {
+    background: var(--eps-surface-hover);
+  }
+}
+
 // Platform limits recap, under the Propagations schema.
 .bridge-limits {
   margin-top: 28px;
@@ -309,5 +329,16 @@
 
   rect {
     stroke-dasharray: 5 5;
+  }
+}
+
+// Structurally impossible direction (LinkedIn as a source, YouTube as a
+// destination): never linkable, not merely unlinked. Flattened, no fill, so
+// it reads as "not a slot" rather than "a slot waiting to be filled".
+.bridge-flows__node--unavailable {
+  opacity: 0.3;
+
+  rect {
+    fill: transparent;
   }
 }
