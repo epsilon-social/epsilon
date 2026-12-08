@@ -58,6 +58,10 @@ class Settings::Epsilon::XConnectionsController < Settings::BaseController
       toggle_outbound!(::Epsilon::LinkedinConnection.find_by!(account: current_account), 'native')
     when 'x_to_linkedin'
       toggle_outbound!(::Epsilon::LinkedinConnection.find_by!(account: current_account), 'x')
+    when 'youtube_to_x'
+      toggle_outbound!(::Epsilon::XConnection.find_by!(account: current_account), 'youtube')
+    when 'youtube_to_linkedin'
+      toggle_outbound!(::Epsilon::LinkedinConnection.find_by!(account: current_account), 'youtube')
     else
       return redirect_to settings_x_connection_path
     end
@@ -167,7 +171,7 @@ class Settings::Epsilon::XConnectionsController < Settings::BaseController
 
   # Origins that can actually flow today (youtube is announced, not live).
   def relevant_origins_for(connection)
-    connection.is_a?(::Epsilon::LinkedinConnection) ? %w(native x) : %w(native)
+    connection.is_a?(::Epsilon::LinkedinConnection) ? %w(native x youtube) : %w(native youtube)
   end
 
   def valid_state?(stored_state)

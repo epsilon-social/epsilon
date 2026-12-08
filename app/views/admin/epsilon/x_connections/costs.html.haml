@@ -38,6 +38,11 @@
       %strong.epsilon-xadmin-stat__value= number_with_delimiter(@linkedin_month_ops)
       %span.epsilon-xadmin-stat__hint= t('admin.epsilon.x_connections.costs.linkedin_ops_hint', linked: @linkedin_linked)
 
+    .epsilon-xadmin-card.epsilon-xadmin-stat
+      %h4= t('admin.epsilon.x_connections.costs.youtube_ops')
+      %strong.epsilon-xadmin-stat__value= number_with_delimiter(@youtube_month_ops)
+      %span.epsilon-xadmin-stat__hint= t('admin.epsilon.x_connections.costs.youtube_ops_hint', linked: @youtube_linked)
+
     - if @top_spender.present?
       .epsilon-xadmin-card.epsilon-xadmin-stat
         %h4= t('admin.epsilon.x_connections.costs.top_spender')

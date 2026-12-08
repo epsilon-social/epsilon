@@ -50,6 +50,8 @@ en:
           reads_gauge_hint: 'Pay-per-use allowance: %{cap} reads/month.'
           linkedin_ops: LinkedIn operations (month)
           linkedin_ops_hint: 'Free API. %{linked} linked accounts. Monitored: volumes and bursts.'
+          youtube_ops: YouTube operations (month)
+          youtube_ops_hint: 'Free API. %{linked} linked channels. Monitored: volumes and bursts.'
           testers: Users linked/invited
           testers_hint: '%{active} active this month'
           title: Costs
@@ -2823,6 +2825,9 @@ en:
         epsilon_to_x: Your Epsilon posts are published on X
         x_to_epsilon: Your X posts are republished on Epsilon
         x_to_linkedin: Your X posts travel on to LinkedIn
+        youtube_to_epsilon: Your YouTube videos arrive on Epsilon
+        youtube_to_linkedin: Your YouTube videos travel on to LinkedIn
+        youtube_to_x: Your YouTube videos travel on to X
       hint: Each ribbon is a flow, colored by its origin platform. A solid ribbon is flowing, a broken ribbon is cut.
       states:
         none: not linked

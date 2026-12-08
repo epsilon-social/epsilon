@@ -1,67 +1,81 @@
 -#
   Routing matrix visual, ribbon version: one continuous ribbon per
   origin→destination flow, colored by ORIGIN, passing UNDER the Epsilon
-  card — the black X ribbon landing on LinkedIn IS "your X posts travel
-  on to LinkedIn". The legend doubles every ribbon with a plain sentence
+  card. Sources on the left (X, YouTube), destinations on the right
+  (X, LinkedIn). The legend doubles every ribbon with a plain sentence
   and is the canonical switch; clicking a ribbon submits the same form.
 :ruby
-  flows = epsilon_bridge_flows(connection, linkedin_connection)
+  flows = epsilon_bridge_flows(connection, linkedin_connection, youtube_connection)
   flows_by_id = flows.index_by { |flow| flow[:id] }
   toggleable = %w(on off)
 
-  # Fixed geometry (viewBox 800x300). Ribbons are full source→target
+  # Fixed geometry (viewBox 800x340). Ribbons are full source→target
   # beziers; transits pass under the Epsilon card drawn on top.
   ribbon_paths = {
-    'x_to_epsilon' => 'M150,125 C260,125 290,140 400,140',
-    'x_to_linkedin' => 'M150,155 C330,155 470,238 650,238',
-    'epsilon_to_x' => 'M400,130 C510,130 540,70 650,70',
-    'epsilon_to_linkedin' => 'M400,170 C510,170 540,210 650,210',
+    'x_to_epsilon' => 'M150,80 C270,80 300,150 400,150',
+    'youtube_to_epsilon' => 'M150,260 C270,260 300,190 400,190',
+    'x_to_linkedin' => 'M150,100 C330,100 470,250 650,250',
+    'youtube_to_x' => 'M150,280 C350,280 460,70 650,70',
+    'youtube_to_linkedin' => 'M150,300 C350,300 480,270 650,270',
+    'epsilon_to_x' => 'M400,160 C510,160 540,80 650,80',
+    'epsilon_to_linkedin' => 'M400,180 C510,180 540,240 650,240',
   }
 
-  x_node_dim        = flows_by_id['x_to_epsilon'][:state] != 'on' && flows_by_id['x_to_linkedin'][:state] != 'on'
-  x_dest_dim        = flows_by_id['epsilon_to_x'][:state] != 'on'
-  linkedin_dest_dim = flows_by_id['epsilon_to_linkedin'][:state] != 'on' && flows_by_id['x_to_linkedin'][:state] != 'on'
+  x_src_dim  = flows_by_id['x_to_epsilon'][:state] != 'on' && flows_by_id['x_to_linkedin'][:state] != 'on'
+  yt_src_dim = %w(youtube_to_epsilon youtube_to_x youtube_to_linkedin).none? { |id| flows_by_id[id][:state] == 'on' }
+  x_dst_dim  = flows_by_id['epsilon_to_x'][:state] != 'on' && flows_by_id['youtube_to_x'][:state] != 'on'
+  li_dst_dim = %w(epsilon_to_linkedin x_to_linkedin youtube_to_linkedin).none? { |id| flows_by_id[id][:state] == 'on' }
 
 .bridge-flows
   %h3.bridge-flows__title= t('epsilon.bridge_flows.title')
   %p.bridge-flows__hint= t('epsilon.bridge_flows.hint')
 
   .bridge-flows__canvas
-    %svg{ viewBox: '0 0 800 300', preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': true }
+    %svg{ viewBox: '0 0 800 340', preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': true }
       - flows.each do |flow|
         %g.bridge-flows__group{ class: ('bridge-flows__group--toggleable' if toggleable.include?(flow[:state])), data: { flow: flow[:id] } }
           %path{ class: "bridge-flows__ribbon bridge-flows__ribbon--#{flow[:origin]} bridge-flows__ribbon--#{flow[:state]}", d: ribbon_paths[flow[:id]] }
           -# Invisible widened hit area: a 13px stroke is too thin a target.
           %path.bridge-flows__ribbon-hit{ d: ribbon_paths[flow[:id]] }
 
-      -# Platform cards (SVG, themed via SCSS)
+      -# Sources (left)
       - if connection.nil?
         %a{ href: new_settings_x_connection_path }
           %g.bridge-flows__node.bridge-flows__node--linkable
-            %rect{ x: 20, y: 110, width: 130, height: 60, rx: 16 }
-            %text{ x: 85, y: 146, 'text-anchor': 'middle' } X
+            %rect{ x: 20, y: 65, width: 130, height: 56, rx: 16 }
+            %text{ x: 85, y: 99, 'text-anchor': 'middle' } X
       - else
-        %g.bridge-flows__node{ class: ('bridge-flows__node--dim' if x_node_dim) }
-          %rect{ x: 20, y: 110, width: 130, height: 60, rx: 16 }
-          %text{ x: 85, y: 146, 'text-anchor': 'middle' } X
+        %g.bridge-flows__node{ class: ('bridge-flows__node--dim' if x_src_dim) }
+          %rect{ x: 20, y: 65, width: 130, height: 56, rx: 16 }
+          %text{ x: 85, y: 99, 'text-anchor': 'middle' } X
+      - if youtube_connection.nil?
+        %a{ href: new_settings_youtube_connection_path }
+          %g.bridge-flows__node.bridge-flows__node--linkable
+            %rect{ x: 20, y: 245, width: 130, height: 56, rx: 16 }
+            %text{ x: 85, y: 279, 'text-anchor': 'middle' } YouTube
+      - else
+        %g.bridge-flows__node{ class: ('bridge-flows__node--dim' if yt_src_dim) }
+          %rect{ x: 20, y: 245, width: 130, height: 56, rx: 16 }
+          %text{ x: 85, y: 279, 'text-anchor': 'middle' } YouTube
 
-      %g.bridge-flows__node{ class: ('bridge-flows__node--dim' if x_dest_dim) }
-        %rect{ x: 650, y: 40, width: 130, height: 60, rx: 16 }
-        %text{ x: 715, y: 76, 'text-anchor': 'middle' } X
+      -# Destinations (right)
+      %g.bridge-flows__node{ class: ('bridge-flows__node--dim' if x_dst_dim) }
+        %rect{ x: 650, y: 52, width: 130, height: 56, rx: 16 }
+        %text{ x: 715, y: 86, 'text-anchor': 'middle' } X
       - if linkedin_connection.nil?
         %a{ href: new_settings_linkedin_connection_path }
           %g.bridge-flows__node.bridge-flows__node--linkable
-            %rect{ x: 650, y: 190, width: 130, height: 70, rx: 16 }
-            %text{ x: 715, y: 230, 'text-anchor': 'middle' } LinkedIn
+            %rect{ x: 650, y: 212, width: 130, height: 56, rx: 16 }
+            %text{ x: 715, y: 246, 'text-anchor': 'middle' } LinkedIn
       - else
-        %g.bridge-flows__node{ class: ('bridge-flows__node--dim' if linkedin_dest_dim) }
-          %rect{ x: 650, y: 190, width: 130, height: 70, rx: 16 }
-          %text{ x: 715, y: 230, 'text-anchor': 'middle' } LinkedIn
+        %g.bridge-flows__node{ class: ('bridge-flows__node--dim' if li_dst_dim) }
+          %rect{ x: 650, y: 212, width: 130, height: 56, rx: 16 }
+          %text{ x: 715, y: 246, 'text-anchor': 'middle' } LinkedIn
 
       %g.bridge-flows__epsilon-node
-        %rect{ x: 330, y: 105, width: 140, height: 90, rx: 20 }
-        %text.bridge-flows__epsilon-name{ x: 400, y: 147, 'text-anchor': 'middle' } Epsilon
-        %text.bridge-flows__epsilon-sub{ x: 400, y: 169, 'text-anchor': 'middle' }= t('epsilon.bridge_flows.your_profile')
+        %rect{ x: 330, y: 125, width: 140, height: 90, rx: 20 }
+        %text.bridge-flows__epsilon-name{ x: 400, y: 167, 'text-anchor': 'middle' } Epsilon
+        %text.bridge-flows__epsilon-sub{ x: 400, y: 189, 'text-anchor': 'middle' }= t('epsilon.bridge_flows.your_profile')
 
   %ul.bridge-flows__legend
     - flows.each do |flow|

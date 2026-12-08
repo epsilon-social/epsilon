@@ -20,6 +20,8 @@ module Admin
 
       LINKEDIN_SUMS_SQL = ::Epsilon::LinkedinOperationRollup::FIELDS.map { |field| "COALESCE(SUM(#{field}), 0) AS #{field}" }.join(', ').freeze
 
+      YOUTUBE_SUMS_SQL = ::Epsilon::YoutubeOperationRollup::FIELDS.map { |field| "COALESCE(SUM(#{field}), 0) AS #{field}" }.join(', ').freeze
+
       def index
         authorize :epsilon_x_connection, :index?
 
@@ -170,6 +172,11 @@ module Admin
         @linkedin_month_ops = ::Epsilon::LinkedinOperationRollup::FIELDS.sum { |field| linkedin_totals[field].to_i }
         @linkedin_linked    = ::Epsilon::LinkedinConnection.count
 
+        youtube_month      = ::Epsilon::YoutubeOperationRollup.for_month(today)
+        youtube_totals     = youtube_month.select(Arel.sql(YOUTUBE_SUMS_SQL)).take
+        @youtube_month_ops = ::Epsilon::YoutubeOperationRollup::FIELDS.sum { |field| youtube_totals[field].to_i }
+        @youtube_linked    = ::Epsilon::YoutubeConnection.count
+
         @top_spender = top_spender(month)
       end
 
@@ -188,6 +195,7 @@ module Admin
         period         = params[:period].presence_in(%w(7d 30d 12m all)) || '30d'
         scope          = series_scope
         linkedin_scope = linkedin_series_scope
+        youtube_scope  = youtube_series_scope
 
         from, granularity =
           case period
@@ -200,9 +208,10 @@ module Admin
         if from
           scope          = scope.where(day: from..)
           linkedin_scope = linkedin_scope.where(day: from..)
+          youtube_scope  = youtube_scope.where(day: from..)
         end
 
-        { granularity: granularity, points: series_points(scope, linkedin_scope, from, granularity) }
+        { granularity: granularity, points: series_points(scope, linkedin_scope, youtube_scope, from, granularity) }
       end
 
       def series_scope
@@ -225,15 +234,28 @@ module Admin
         connection ? scope.where(epsilon_linkedin_connection_id: connection.id) : scope.none
       end
 
+      def youtube_series_scope
+        scope = ::Epsilon::YoutubeOperationRollup.all
+        return scope if params[:username].blank?
+
+        account    = filtered_account
+        connection = account && ::Epsilon::YoutubeConnection.find_by(account: account)
+
+        connection ? scope.where(epsilon_youtube_connection_id: connection.id) : scope.none
+      end
+
       def filtered_account
         @filtered_account ||= Account.find_local(params[:username].to_s.strip.delete_prefix('@'))
       end
 
-      def series_points(scope, linkedin_scope, from, granularity)
+      def series_points(scope, linkedin_scope, youtube_scope, from, granularity)
         bucket_sql = granularity == :day ? 'day' : "DATE_TRUNC('month', day)::date"
         rows = scope.group(Arel.sql(bucket_sql)).select(Arel.sql("#{bucket_sql} AS bucket, #{SUMS_SQL}")).index_by { |row| row[:bucket].to_date }
         linkedin_rows = linkedin_scope.group(Arel.sql(bucket_sql))
           .select(Arel.sql("#{bucket_sql} AS bucket, #{LINKEDIN_SUMS_SQL}"))
+          .index_by { |row| row[:bucket].to_date }
+        youtube_rows = youtube_scope.group(Arel.sql(bucket_sql))
+          .select(Arel.sql("#{bucket_sql} AS bucket, #{YOUTUBE_SUMS_SQL}"))
           .index_by { |row| row[:bucket].to_date }
 
         each_bucket(from, granularity).map do |bucket|
@@ -247,6 +269,8 @@ module Admin
           # LinkedIn series: operations only — the API is free, its cost
           # line is a flat zero by construction.
           point[:linkedin_operations] = linkedin_row ? ::Epsilon::LinkedinOperationRollup::FIELDS.sum { |field| linkedin_row[field].to_i } : 0
+          youtube_row = youtube_rows[bucket]
+          point[:youtube_operations] = youtube_row ? ::Epsilon::YoutubeOperationRollup::FIELDS.sum { |field| youtube_row[field].to_i } : 0
           point
         end
       end

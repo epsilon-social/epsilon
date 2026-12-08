@@ -430,3 +430,16 @@
     align-items: flex-start;
   }
 }
+
+// YouTube series on the bridges chart (free API: operations metric only).
+.epsilon-xcost-chart__line--youtube {
+  stroke: #f00;
+}
+
+.epsilon-xcost-chart__dot--youtube {
+  fill: #f00;
+}
+
+.epsilon-xcost-chart__legend-dot--youtube {
+  background: #f00;
+}

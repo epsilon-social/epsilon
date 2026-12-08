@@ -49,6 +49,10 @@
       stroke: #0a66c2;
     }
 
+    &--youtube {
+      stroke: #f00;
+    }
+
     &--off {
       stroke: var(--eps-text-secondary);
       stroke-dasharray: 4 10;
@@ -151,6 +155,10 @@
 
     &--linkedin {
       background: #0a66c2;
+    }
+
+    &--youtube {
+      background: #f00;
     }
   }
 

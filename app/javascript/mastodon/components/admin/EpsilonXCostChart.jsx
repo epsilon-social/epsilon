@@ -44,6 +44,13 @@ const SERIES = [
     dotClass: 'epsilon-xcost-chart__legend-dot--linkedin',
     valueFor: (point, metric) => (metric === 'cost' ? 0 : point.linkedin_operations) || 0,
   },
+  {
+    bridge: 'youtube',
+    label: 'YouTube',
+    lineClass: 'epsilon-xcost-chart__line epsilon-xcost-chart__line--youtube',
+    dotClass: 'epsilon-xcost-chart__legend-dot--youtube',
+    valueFor: (point, metric) => (metric === 'cost' ? 0 : point.youtube_operations) || 0,
+  },
 ];
 
 const reducedMotion = () =>
@@ -210,14 +217,14 @@ const EpsilonXCostChart = ({ src }) => {
         </div>
 
         <div className='epsilon-xcost-chart__pills'>
-          {['all', 'x', 'linkedin'].map((value) => (
+          {['all', 'x', 'linkedin', 'youtube'].map((value) => (
             <button
               key={value}
               type='button'
               className={value === bridge ? 'epsilon-xcost-chart__pill epsilon-xcost-chart__pill--active' : 'epsilon-xcost-chart__pill'}
               onClick={() => setBridge(value)}
             >
-              {value === 'all' ? intl.formatMessage(messages.bridgeAll) : value === 'x' ? 'X' : 'LinkedIn'}
+              {value === 'all' ? intl.formatMessage(messages.bridgeAll) : value === 'x' ? 'X' : value === 'linkedin' ? 'LinkedIn' : 'YouTube'}
             </button>
           ))}
         </div>
@@ -277,7 +284,7 @@ const EpsilonXCostChart = ({ src }) => {
                 {visibleSeries.map((series) => (
                   <circle
                     key={series.bridge}
-                    className={series.bridge === 'linkedin' ? 'epsilon-xcost-chart__dot epsilon-xcost-chart__dot--linkedin' : 'epsilon-xcost-chart__dot'}
+                    className={`epsilon-xcost-chart__dot${series.bridge === 'x' ? '' : ` epsilon-xcost-chart__dot--${series.bridge}`}`}
                     cx={xFor(hover)}
                     cy={coordsFor(series)[hover].y}
                     r={4}

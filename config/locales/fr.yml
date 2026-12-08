@@ -50,6 +50,8 @@ fr:
           reads_gauge_hint: 'Plafond pay-per-use : %{cap} lectures/mois.'
           linkedin_ops: Opérations LinkedIn (mois)
           linkedin_ops_hint: 'API gratuite. %{linked} comptes liés. Surveillé : volumes et rafales.'
+          youtube_ops: Opérations YouTube (mois)
+          youtube_ops_hint: 'API gratuite. %{linked} chaînes liées. Surveillé : volumes et rafales.'
           testers: Utilisateurs liés/invités
           testers_hint: '%{active} actifs ce mois'
           title: Coûts
@@ -2822,6 +2824,9 @@ fr:
           epsilon_to_x: Vos posts Epsilon sont publiés sur X
           x_to_epsilon: Vos posts X sont republiés sur Epsilon
           x_to_linkedin: Vos posts X continuent jusqu'à LinkedIn
+          youtube_to_epsilon: Vos vidéos YouTube arrivent sur Epsilon
+          youtube_to_linkedin: Vos vidéos YouTube continuent jusqu'à LinkedIn
+          youtube_to_x: Vos vidéos YouTube continuent jusqu'à X
         hint: Chaque ruban est un flux, de la couleur de sa plateforme d'origine. Un ruban plein circule, un ruban discontinu est coupé.
         states:
           none: non lié

@@ -205,7 +205,19 @@ RSpec.describe 'Settings X connection (OAuth linking)' do
       expect(connection.reload.receive_enabled).to be false
     end
 
-    it 'cuts the native ribbon to X and switches the destination off (no origin left)' do
+    it 'cuts the native ribbon to X but keeps the destination on while another origin flows' do
+      # Default X accepted_origins include youtube: cutting native alone
+      # leaves a relayable origin, so the destination stays enabled.
+      patch flow_settings_x_connection_path(id: 'epsilon_to_x')
+
+      connection.reload
+      expect(connection.accepted_origins).to_not include('native')
+      expect(connection.send_enabled).to be true
+    end
+
+    it 'switches the destination off when the last relevant ribbon is cut' do
+      connection.update!(accepted_origins: %w(native))
+
       patch flow_settings_x_connection_path(id: 'epsilon_to_x')
 
       connection.reload
