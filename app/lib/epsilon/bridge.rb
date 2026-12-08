@@ -19,6 +19,7 @@ module Epsilon
     def self.origin_of(status)
       return 'x' if ::Epsilon::XPostLink.exists?(status_id: status.id, direction: :received)
       return 'linkedin' if ::Epsilon::LinkedinPostLink.exists?(status_id: status.id, direction: :received)
+      return 'youtube' if ::Epsilon::YoutubePostLink.exists?(status_id: status.id, direction: :received)
 
       'native'
     end

@@ -11,6 +11,8 @@ namespace :api, format: false do
   # authenticity is the HMAC signature, not a user session.
   namespace :epsilon do
     match 'x/webhook', to: 'x_webhooks#receive', via: [:get, :post], as: :x_webhook
+    # WebSub: GET = hub challenge, POST = signed Atom notification.
+    match 'youtube/webhook', to: 'youtube_webhooks#receive', via: [:get, :post], as: :youtube_webhook
   end
   # ==========================================
 

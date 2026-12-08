@@ -35,6 +35,11 @@
       interval: 30 minutes
       class: Epsilon::X::ReceivePollScheduler
       queue: scheduler
+    # EPSILON : YOUTUBE BRIDGE — RSS safety poll behind WebSub + subscription lease renewal (no-op unless EPSILON_YOUTUBE_BRIDGE_ENABLED)
+    epsilon_youtube_poll_scheduler:
+      interval: 30 minutes
+      class: Epsilon::Youtube::PollScheduler
+      queue: scheduler
     # EPSILON : LINKEDIN BRIDGE — daily revocation check (LinkedIn sends no webhook when a member revokes the app).
     # One free userinfo call per connection; a revoked token is already inert server-side, so the detection delay
     # is purely cosmetic — daily keeps it at 1 request/user/day instead of 24.
