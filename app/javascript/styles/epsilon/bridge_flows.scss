@@ -292,3 +292,22 @@
     color: var(--eps-text-secondary);
   }
 }
+
+// Column headers above the schema (sources / destinations).
+.bridge-flows__col {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  fill: var(--eps-text-secondary);
+}
+
+// Unlinked platforms: shown for context but inert (linking is in the cards
+// above). Greyed, dashed, no pointer.
+.bridge-flows__node--inactive {
+  opacity: 0.4;
+
+  rect {
+    stroke-dasharray: 5 5;
+  }
+}

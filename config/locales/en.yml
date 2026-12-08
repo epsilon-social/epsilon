@@ -2829,6 +2829,8 @@ en:
         youtube_to_linkedin: Your YouTube videos travel on to LinkedIn
         youtube_to_x: Your YouTube videos travel on to X
       hint: Each ribbon is a flow, colored by its origin platform. A solid ribbon is flowing, a broken ribbon is cut.
+      incoming: What comes in
+      outgoing: What goes out
       states:
         none: not linked
         'off': cut (enable)

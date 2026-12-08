@@ -2828,6 +2828,8 @@ fr:
           youtube_to_linkedin: Vos vidéos YouTube continuent jusqu'à LinkedIn
           youtube_to_x: Vos vidéos YouTube continuent jusqu'à X
         hint: Chaque ruban est un flux, de la couleur de sa plateforme d'origine. Un ruban plein circule, un ruban discontinu est coupé.
+        incoming: Ce qui arrive
+        outgoing: Ce qui repart
         states:
           none: non lié
           'off': coupé (activer)
