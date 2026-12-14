@@ -338,6 +338,11 @@ Rails.application.routes.draw do
   # ==========================================
 
   # ==========================================
+  # EPSILON : HELP & SAFETY (always-reachable child-safety entry point)
+  get '/safety', to: 'home#index'
+  # ==========================================
+
+  # ==========================================
   # EPSILON : CURATED EDITORIAL FEEDS
   get '/discover(/:slug)', to: 'home#index'
   get '/curation', to: 'home#index'

@@ -5,6 +5,16 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Unreleased]
 
+## [0.10.4] - 2026-12-14
+
+### Added
+
+- **Page « Aide et sécurité » (`/safety`)** : point d'entrée child-safety visible (nav « Plus » + page À propos), signalement par post en 5 étapes, tolérance zéro CSAE, contact sélectionnable in-app (pas de `mailto`). Répond à l'exigence Google Play « in-app feedback mechanism ». `features/epsilon/safety/`, `styles/epsilon/safety.scss`, `routes.rb`.
+
+### Fixed
+
+- **Boutons de marque : fin du violet natif au survol** — `--color-bg-brand-base-hover` (indigo Mastodon) remappé sur `--eps-brand-primary` assombri. `styles/epsilon/layout.scss`.
+
 ## [0.10.3] - 2026-11-17
 
 ### Added

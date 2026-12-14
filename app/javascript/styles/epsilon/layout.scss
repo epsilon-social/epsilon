@@ -76,6 +76,14 @@ $eps-navbar-height: 56px;
   --color-text-brand: var(--eps-brand-primary) !important;
   --color-border-brand: var(--eps-brand-primary) !important;
   --color-bg-brand-base: var(--eps-brand-primary) !important;
+
+  // Native brand buttons darken to --color-indigo-800 (the Mastodon blurple) on
+  // hover/active/focus; without this the native hover token leaks through.
+  --color-bg-brand-base-hover: color-mix(
+    in srgb,
+    var(--eps-brand-primary) 88%,
+    #000
+  ) !important;
   --color-bg-brand-soft: rgba(93, 149, 255, 15%) !important;
   --color-text-brand-soft: var(--eps-brand-primary) !important;
   --color-bg-brand-softest: rgba(0, 0, 0, 0%) !important;
@@ -139,6 +147,14 @@ $eps-navbar-height: 56px;
   --color-text-brand: var(--eps-brand-primary) !important;
   --color-border-brand: var(--eps-brand-primary) !important;
   --color-bg-brand-base: var(--eps-brand-primary) !important;
+
+  // Native brand buttons darken to --color-indigo-800 (the Mastodon blurple) on
+  // hover/active/focus; without this the native hover token leaks through.
+  --color-bg-brand-base-hover: color-mix(
+    in srgb,
+    var(--eps-brand-primary) 88%,
+    #000
+  ) !important;
   --color-bg-brand-soft: rgba(93, 149, 255, 15%) !important;
   --color-text-brand-soft: var(--eps-brand-primary) !important;
   --color-bg-brand-softest: rgba(0, 0, 0, 0%) !important;

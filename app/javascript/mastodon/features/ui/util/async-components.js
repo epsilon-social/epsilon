@@ -248,6 +248,13 @@ export function EpsilonAbout () {
 }
 // ==========================================
 
+// ==========================================
+// EPSILON : Help & Safety page (always-reachable child-safety entry point)
+export function EpsilonSafety () {
+  return import('../../epsilon/safety');
+}
+// ==========================================
+
 export function PrivacyPolicy () {
   return import('../../privacy_policy');
 }
