@@ -1,0 +1,168 @@
+.epsilon-safety {
+  box-sizing: border-box;
+  max-width: 720px;
+  padding: 24px 20px 48px;
+  margin: 0 auto;
+
+  &__hero {
+    margin-bottom: 24px;
+  }
+
+  &__hero-title {
+    margin: 0 0 8px;
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--eps-text-primary);
+  }
+
+  &__hero-lead {
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--eps-text-secondary);
+  }
+
+  &__card {
+    padding: 28px;
+    margin-bottom: 16px;
+    border: 1px solid var(--eps-border);
+    border-radius: var(--eps-radius);
+    box-shadow: var(--eps-shadow-card);
+    background: var(--eps-surface);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  &__card-title {
+    margin: 0 0 10px;
+    font-size: 1.3125rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--eps-text-primary);
+  }
+
+  &__card-body {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--eps-text-secondary);
+  }
+
+  &__steps {
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: epsilon-safety-step;
+
+    li {
+      position: relative;
+      padding: 0 0 0 40px;
+      font-size: 0.9375rem;
+      line-height: 1.55;
+      color: var(--eps-text-secondary);
+      counter-increment: epsilon-safety-step;
+
+      &:not(:last-child) {
+        margin-bottom: 14px;
+      }
+
+      &::before {
+        content: counter(epsilon-safety-step);
+        position: absolute;
+        top: -1px;
+        left: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--eps-surface-hover);
+        font-size: 0.8125rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--eps-brand-primary);
+      }
+    }
+  }
+
+  &__card-label {
+    margin: 18px 0 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--eps-text-secondary);
+  }
+
+  &__card-note {
+    margin: 16px 0 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--eps-text-secondary);
+
+    a {
+      color: var(--eps-brand-primary);
+      font-weight: 600;
+
+      &:hover,
+      &:focus {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+
+  &__contact-email {
+    padding: 10px 14px;
+    border: 1px solid var(--eps-border);
+    border-radius: var(--eps-radius-sm);
+    background: var(--eps-surface-hover);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--eps-text-primary);
+    overflow-wrap: anywhere;
+
+    // Let a single tap select the whole address (no mailto, stays in-app).
+    user-select: all;
+  }
+
+  &__contact-copy {
+    flex: none;
+
+    // Hold the widest label width so the button never jumps between
+    // "Copy" and "Copied" as the text swaps.
+    min-width: 6.5ch;
+  }
+
+  &__copy-label {
+    display: inline-block;
+    animation: epsilon-safety-copy-swap 180ms ease-out;
+  }
+}
+
+@keyframes epsilon-safety-copy-swap {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .epsilon-safety__copy-label {
+    animation: none;
+  }
+}

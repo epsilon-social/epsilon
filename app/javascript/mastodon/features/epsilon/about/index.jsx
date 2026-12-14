@@ -187,6 +187,12 @@ const EpsilonAbout = ({ multiColumn }) => {
               }}
             />
           </p>
+
+          <p className='epsilon-about__contact-legal'>
+            <Link to='/safety'>
+              <FormattedMessage id='epsilon.about.contact.safety' defaultMessage='Help & Safety' />
+            </Link>
+          </p>
         </section>
 
         <LinkFooter context='about' />

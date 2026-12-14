@@ -27,6 +27,7 @@ import ProfileIcon from '@/material-icons/400-24px/account_circle.svg?react';
 import ProfileActiveIcon from '@/material-icons/400-24px/account_circle-fill.svg?react';
 import PublicIcon from '@/material-icons/400-24px/public.svg?react';
 import SearchIcon from '@/material-icons/400-24px/search.svg?react';
+import ShieldIcon from '@/material-icons/400-24px/shield.svg?react';
 import SettingsIcon from '@/material-icons/400-24px/settings.svg?react';
 import StarActiveIcon from '@/material-icons/400-24px/heart-fill.svg?react';
 import StarIcon from '@/material-icons/400-24px/heart.svg?react';
@@ -95,6 +96,7 @@ const messages = defineMessages({
   followRequests: { id: 'navigation_bar.follow_requests', defaultMessage: 'Follow requests', },
   categories: { id: 'epsilon_cat.column_settings.categories', defaultMessage: 'Categories' },
   compose: { id: 'tabs_bar.publish', defaultMessage: 'New Post' },
+  safety: { id: 'epsilon.safety.nav', defaultMessage: 'Help & Safety' },
 });
 
 const EpsilonFollowRequestsLink = ({ getNavClass }) => {
@@ -338,6 +340,7 @@ const EpsilonSidebar = () => {
                 <ColumnLink to='/mutes' icon='volume-off' iconComponent={VolumeOffIcon} activeIconComponent={VolumeOffActiveIcon} text={intl.formatMessage(messages.mutes)} className={getNavClass('/mutes')} />
                 <ColumnLink to='/blocks' icon='ban' iconComponent={BlockIcon} activeIconComponent={BlockActiveIcon} text={intl.formatMessage(messages.blocks)} className={getNavClass('/blocks')} />
                 <ColumnLink to='/domain_blocks' icon='minus-circle' iconComponent={DomainDisabledIcon} activeIconComponent={DomainDisabledActiveIcon} text={intl.formatMessage(messages.domainBlocks)} className={getNavClass('/domain_blocks')} />
+                <ColumnLink to='/safety' icon='shield' iconComponent={ShieldIcon} text={intl.formatMessage(messages.safety)} className={getNavClass('/safety')} />
               </div>
             </div>
           </>

@@ -79,6 +79,8 @@ import {
   Search,
   // EPSILON : custom branded /about (manifesto) replaces native About
   EpsilonAbout,
+  // EPSILON : always-reachable Help & Safety page
+  EpsilonSafety,
   PrivacyPolicy,
   TermsOfService,
   AccountFeatured,
@@ -222,6 +224,7 @@ class SwitchingColumnsArea extends PureComponent {
             {/* EPSILON : ABOUT PAGE (custom manifesto)    */}
             {/* ========================================== */}
             <WrappedRoute path='/about' component={EpsilonAbout} content={children} />
+            <WrappedRoute path='/safety' component={EpsilonSafety} content={children} />
             {/* ========================================== */}
             <WrappedRoute path='/privacy-policy' component={PrivacyPolicy} content={children} />
             <WrappedRoute path='/terms-of-service/:date?' component={TermsOfService} content={children} />
