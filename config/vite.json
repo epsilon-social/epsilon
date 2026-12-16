@@ -5,6 +5,7 @@
       "~/{fonts,icons,images}/**/*",
       "~/styles/entrypoints/*.scss"
     ],
+    "devServerConnectionCheck": true,
     "watchAdditionalPaths": []
   },
   "production": {
