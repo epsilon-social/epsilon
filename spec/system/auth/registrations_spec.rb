@@ -8,17 +8,21 @@ RSpec.describe 'Auth Registration' do
     let!(:rule_translation) { Fabricate :rule_translation, rule:, hint: 'Rule translation hint', text: rule.text }
     let(:invite) { Fabricate :invite, autofollow: true }
 
-    it 'shows rules page before proceeding with sign up' do
+    # ==========================================
+    # EPSILON : SIGNUP
+    # The native rules-acceptance interstitial is skipped on purpose
+    # (Epsilon::SkipRulesInterstitialExtension): the mandatory agreement
+    # checkbox on the registration form carries rules acceptance, so sign-up
+    # must land directly on the form even though server rules exist.
+    # ==========================================
+    it 'skips the rules page and shows the sign-up form directly' do
       visit new_user_registration_path(invite_code: invite.code)
       expect(page)
         .to have_title(I18n.t('auth.register'))
-        .and have_text(rule.text)
-        .and have_text(rule_translation.hint)
-
-      click_on I18n.t('auth.rules.accept')
-      expect(page)
-        .to have_text(I18n.t('auth.sign_up.preamble'))
+        .and have_text(I18n.t('auth.sign_up.preamble'))
         .and have_text(I18n.t('invites.invited_by'))
+        .and have_no_text(rule.text)
+        .and have_no_text(rule_translation.hint)
     end
   end
 

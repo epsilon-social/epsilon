@@ -123,6 +123,69 @@ RSpec.describe 'Epsilon : Pending AI moderation visibility' do
       end
     end
 
+    describe 'GET /@:username.rss (profile RSS feed)' do
+      it 'drops held statuses from the feed', :aggregate_failures do
+        get "/@#{author.account.username}.rss"
+
+        expect(response).to have_http_status(200)
+        expect(response.body).to include(published_status.text)
+        expect(response.body).to_not include(held_status.text)
+      end
+    end
+
+    describe 'tag surfaces' do
+      let(:tag) { Fabricate(:tag) }
+
+      before do
+        held_status.tags << tag
+        published_status.tags << tag
+      end
+
+      describe 'GET /tags/:tag.rss (tag RSS feed)' do
+        it 'drops held statuses from the feed', :aggregate_failures do
+          get "/tags/#{tag.name}.rss"
+
+          expect(response).to have_http_status(200)
+          expect(response.body).to include(published_status.text)
+          expect(response.body).to_not include(held_status.text)
+        end
+      end
+
+      describe 'GET /api/v1/timelines/tag/:tag (TagFeed)' do
+        it 'hides held statuses from regular users', :aggregate_failures do
+          get "/api/v1/timelines/tag/#{tag.name}", headers: auth_headers(viewer)
+
+          expect(response).to have_http_status(200)
+          expect(response_ids).to include(published_status.id.to_s)
+          expect(response_ids).to_not include(held_status.id.to_s)
+        end
+
+        it 'keeps held statuses visible to staff' do
+          get "/api/v1/timelines/tag/#{tag.name}", headers: auth_headers(staff)
+
+          expect(response_ids).to include(held_status.id.to_s)
+        end
+      end
+    end
+
+    describe 'GET /api/v1/trends/statuses' do
+      before do
+        Setting.trends = true
+
+        [held_status, published_status].each do |status|
+          StatusTrend.create!(status: status, account: status.account, score: 10, rank: 1, allowed: true, language: 'en')
+        end
+      end
+
+      it 'drops held statuses from trending statuses', :aggregate_failures do
+        get '/api/v1/trends/statuses'
+
+        expect(response).to have_http_status(200)
+        expect(response_ids).to include(published_status.id.to_s)
+        expect(response_ids).to_not include(held_status.id.to_s)
+      end
+    end
+
     describe 'GET /api/oembed' do
       it 'returns 404 for a held status' do
         get '/api/oembed', params: { url: short_account_status_url(author.account.username, held_status) }

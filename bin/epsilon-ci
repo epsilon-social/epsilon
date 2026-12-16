@@ -53,7 +53,13 @@ want format    && run "Formatting (oxfmt)"        yarn format:check
 # interactive watch mode locally (CI runs it non-interactively).
 want testjs    && run "JavaScript Testing"        yarn test:js --run
 # Ruby suite: CI uses flatware to shard; locally plain rspec is simpler and equivalent.
-want ruby      && run "Ruby Testing (rspec)"      bundle exec rspec
+# Mailer specs render CSS through premailer, which needs precompiled test assets.
+# CI=true mirrors GitHub and makes vite_ruby skip its dev-server probe in test
+# mode: that probe (Socket.tcp with connect_timeout) can spuriously "succeed" on
+# a closed port behind VPN/content-filter network extensions (observed on macOS
+# with Proton VPN), which would fail every mail-rendering spec with ECONNREFUSED.
+want ruby      && run "Assets precompile (test)"  env RAILS_ENV=test NODE_ENV=test bin/rails assets:precompile
+want ruby      && run "Ruby Testing (rspec)"      env CI=true bundle exec rspec
 
 # — i18n (workflow: check-i18n)
 # NOTE: `i18n-tasks check-normalized` fails on en.yml/fr.yml as pre-existing

@@ -28,7 +28,9 @@ module Api
 
         return render json: { error: 'Only remote accounts can be imported' }, status: 422 if account.local?
 
-        Epsilon::Curation::FetchOutboxWorker.perform_async(account.id)
+        # Top-level lookup required: inside Api::V1, a bare Epsilon resolves to
+        # the Api::V1::Epsilon controller namespace, not the worker's.
+        ::Epsilon::Curation::FetchOutboxWorker.perform_async(account.id)
         render json: { queued: true }, status: 202
       end
 

@@ -10,8 +10,10 @@
 #   hard gate.
 # - Multi-word queries matched each word independently (OR), burying the
 #   full-name match under thousands of accounts matching a single stopword
-#   (e.g. "a"). The `combined_fields` clause with `operator: 'and'` requires
-#   every term to match, adapted from Gargron's draft PR mastodon/mastodon#37403.
+#   (e.g. "a"). The `combined_fields` clause with `operator: 'and'` outscores
+#   them: accounts matching every term rank first. It does NOT gate the result
+#   set (the other dis_max branches still match single terms), which is the
+#   desired UX. Adapted from Gargron's draft PR mastodon/mastodon#37403.
 # - The search results page only matched whole tokens, so "presidentielle"
 #   could not find @presidentielle2027. Prefix matching is enabled by
 #   querying the edge_ngram subfields already present in the accounts index,

@@ -23,12 +23,20 @@ module Epsilon
     # approval or email confirmation still show up. Keep them out: they have
     # their own "pending" filter. Subqueries on users leave remote accounts
     # (no local user) untouched.
+    #
+    # Both scopes below carry conditions on accounts.id, and
+    # AccountFilter#results combines scopes with merge!, where same-column
+    # conditions REPLACE the receiver's: without the explicit
+    # without_instance_actor re-anchor, the base scope's instance-actor guard
+    # (id != -99) is dropped and the seeded instance actor shows up in the
+    # admin accounts listings.
     def status_scope(value)
       return super unless value.to_s == 'active'
 
       super
         .where.not(id: User.pending.select(:account_id))
         .where.not(id: User.where(confirmed_at: nil).select(:account_id))
+        .without_instance_actor
     end
 
     def scope_for(key, value)
@@ -41,9 +49,9 @@ module Epsilon
       value = value.to_s
 
       if value == 'none'
-        Account.where.not(id: ::Epsilon::AccountReview.select(:account_id))
+        Account.without_instance_actor.where.not(id: ::Epsilon::AccountReview.select(:account_id))
       elsif ::Epsilon::AccountReview.statuses.key?(value)
-        Account.where(id: ::Epsilon::AccountReview.where(status: value).select(:account_id))
+        Account.without_instance_actor.where(id: ::Epsilon::AccountReview.where(status: value).select(:account_id))
       else
         Account.none
       end
