@@ -44,7 +44,12 @@ RSpec.describe 'Status embed' do
         expect(response.parsed_body.at('#mastodon-status')['data-props'])
           .to eq({ locale: 'en', id: status.id.to_s }.to_json)
         expect(response.headers).to include(
-          'Vary' => 'Accept, Accept-Language, Cookie',
+          # ==========================================
+          # EPSILON : GEM SECURITY PATCHES
+          # Rails 8.1.4.1 (content-negotiation cache-poisoning fix) adds
+          # X-Requested-With to the negotiated Vary set.
+          # ==========================================
+          'Vary' => 'Accept, Accept-Language, Cookie, X-Requested-With',
           'Cache-Control' => include('public'),
           'Link' => include('activity+json')
         )

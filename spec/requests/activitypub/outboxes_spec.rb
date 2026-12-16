@@ -31,8 +31,13 @@ RSpec.describe 'ActivityPub Outboxes' do
 
           expect(response.media_type)
             .to eq 'application/activity+json'
+          # ==========================================
+          # EPSILON : GEM SECURITY PATCHES
+          # Rails 8.1.4.1 (content-negotiation cache-poisoning fix) adds
+          # Accept and X-Requested-With to Vary on negotiated responses.
+          # ==========================================
           expect(response.headers['Vary'])
-            .to be_nil
+            .to eq 'Accept, X-Requested-With'
           expect(response.parsed_body[:totalItems])
             .to eq 4
         end

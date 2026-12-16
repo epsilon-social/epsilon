@@ -95,7 +95,12 @@ gem 'tzinfo-data', '~> 1.2023'
 gem 'webauthn', '~> 3.0'
 gem 'webpush', github: 'mastodon/webpush', ref: '9631ac63045cfabddacc69fc06e919b4c13eb913'
 
-gem 'json'
+# ==========================================
+# EPSILON : GEM SECURITY PATCHES
+# Stay on the 2.x line: json 3.x breaks twitter-text 3.1.0 (positional
+# options hash to JSON.parse). The 2026-12 advisory only needs >= 2.21.2.
+gem 'json', '~> 2.21'
+# ==========================================
 gem 'json-ld'
 gem 'json-ld-preloaded', '~> 3.2'
 gem 'rdf-normalize', '~> 0.5'

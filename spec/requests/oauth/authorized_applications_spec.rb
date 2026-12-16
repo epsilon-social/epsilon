@@ -29,6 +29,14 @@ RSpec.describe 'OAuth Authorized Applications' do
 
         expect(response)
           .to redirect_to '/auth/sign_in'
+
+        # ==========================================
+        # EPSILON : GEM SECURITY PATCHES
+        # Rails 8.1.4.1 session fixes defer the session-cookie commit on the
+        # redirect response; the stored location is observable once the
+        # sign-in page has responded. End-to-end contract unchanged.
+        # ==========================================
+        follow_redirect!
         expect(controller.stored_location_for(:user))
           .to eq '/oauth/authorized_applications'
       end
