@@ -185,7 +185,13 @@ jobs:
 
   test-e2e:
     name: End to End testing
-    runs-on: ubuntu-latest
+    # ==========================================
+    # EPSILON : CI
+    # Pinned to 24.04: Playwright 1.60 cannot install Chromium deps on the
+    # ubuntu-26.04 image that ubuntu-latest now points to. Drop the pin when
+    # the Mastodon upgrade bumps Playwright to a 26.04-aware release.
+    # ==========================================
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
 
     needs:

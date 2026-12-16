@@ -655,7 +655,6 @@ en:
           avg_severity: Avg. severity
           breakdown: Breakdown
           category: Category
-          counters: Totals
           cw_tag: "(CW)"
           date: Date
           decision:
@@ -693,7 +692,6 @@ en:
           approve: Approve now
           approve_confirm: Release this post without waiting for the AI verdict? It will be published and distributed immediately.
           approved: Post approved and published.
-          attempts: Reaper attempts
           content: Content
           cw_removed: Content warning removed.
           empty: Nothing here — the pipeline is clear.
@@ -754,7 +752,6 @@ en:
         delete_confirm: Delete the badge %{name}? It will be removed from every account that carries it.
         deleted: Badge %{name} deleted.
         description: Description
-        description_hint: Shown in the badge tooltip. Keep it short.
         edit: Edit
         empty: No badges yet.
         hint: Certification badges are shown on local profiles and posts. They never federate to other instances.
@@ -768,7 +765,6 @@ en:
         is_active_hint: Inactive badges stay assigned but are hidden everywhere.
         manage_holders: Manage holders
         name: Name
-        name_hint: Displayed as the badge label and accessibility text.
         new: New badge
         no_holders: No account carries this badge yet.
         no_pending: No pending grants.
@@ -1910,7 +1906,6 @@ en:
     title: A healthier social space.
   epsilon_cat:
     category_saved: Subscriptions updated!
-    save: Save my choice
     vote:
       has_voted: has already voted for this category on this post
   errors:

@@ -655,7 +655,6 @@ fr:
           avg_severity: Sévérité moy.
           breakdown: Découpage
           category: Catégorie
-          counters: Totaux
           cw_tag: "(CW)"
           date: Date
           decision:
@@ -693,7 +692,6 @@ fr:
           approve: Approuver maintenant
           approve_confirm: Publier ce post sans attendre le verdict de l'IA ? Il sera publié et distribué immédiatement.
           approved: Post approuvé et publié.
-          attempts: Essais du reaper
           content: Contenu
           cw_removed: Avertissement de contenu retiré.
           empty: Rien ici — le pipeline est dégagé.
@@ -754,7 +752,6 @@ fr:
         delete_confirm: Supprimer le badge %{name} ? Il sera retiré de tous les comptes qui le portent.
         deleted: Badge %{name} supprimé.
         description: Description
-        description_hint: Affichée dans l’infobulle du badge. À garder courte.
         edit: Modifier
         empty: Aucun badge pour le moment.
         hint: Les badges de certification s’affichent sur les profils et les posts locaux. Ils ne sont jamais fédérés vers les autres instances.
@@ -768,7 +765,6 @@ fr:
         is_active_hint: Un badge inactif reste attribué mais est masqué partout.
         manage_holders: Gérer les porteurs
         name: Nom
-        name_hint: Affiché comme libellé du badge et texte d’accessibilité.
         new: Nouveau badge
         no_holders: Aucun compte ne porte ce badge pour l’instant.
         no_pending: Aucun grant en attente.
@@ -1910,7 +1906,6 @@ fr:
     title: Un espace social plus sain.
   epsilon_cat:
     category_saved: Abonnements mis à jour !
-    save: Sauvegarder mes choix
     vote:
       has_voted: a déjà voté pour cette catégorie sur ce post
   errors:

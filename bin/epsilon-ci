@@ -61,9 +61,15 @@ want testjs    && run "JavaScript Testing"        yarn test:js --run
 want ruby      && run "Assets precompile (test)"  env RAILS_ENV=test NODE_ENV=test bin/rails assets:precompile
 want ruby      && run "Ruby Testing (rspec)"      env CI=true bundle exec rspec
 
-# — i18n (workflow: check-i18n)
+# — i18n (workflow: check-i18n, all six steps; the workflow's extra
+# `git diff --exit-code` after extract is skipped here: local trees
+# legitimately carry work in progress)
 want i18n      && run "i18n extract"              yarn i18n:extract --throws
 want i18n      && run "i18n normalized"           bin/i18n-tasks check-normalized
+want i18n      && run "i18n unused"               bin/i18n-tasks unused -l en
+want i18n      && run "i18n missing"              bin/i18n-tasks missing -t used -l en
+want i18n      && run "i18n interpolations"       bin/i18n-tasks check-consistent-interpolations
+want i18n      && run "i18n locale files"         env RAILS_ENV=test bin/rake repo:check_locales_files
 
 if [ ${#failed[@]} -eq 0 ]; then
   echo "All checks passed."

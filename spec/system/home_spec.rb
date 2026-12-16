@@ -46,7 +46,12 @@ RSpec.describe 'Home page' do
       it 'visits the root path and is redirected to the trends page', :js do
         visit root_path
 
-        expect(page).to have_current_path('/explore')
+        # ==========================================
+        # EPSILON : DEFAULT EXPLORE TAB TO PEOPLE
+        # The fork redirects /explore to an explicit tab (PR #57): posts for
+        # anonymous visitors, suggestions for signed-in users.
+        # ==========================================
+        expect(page).to have_current_path('/explore/posts')
       end
     end
 

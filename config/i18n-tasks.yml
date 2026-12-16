@@ -78,3 +78,9 @@ ignore_unused:
 
 ignore_inconsistent_interpolations:
   - '*.one'
+  # ==========================================
+  # EPSILON : REBRANDING
+  # en/fr intentionally drop the %{apps_path} link (no native-apps page);
+  # the other locales are upstream-managed and keep it.
+  # ==========================================
+  - 'errors.noscript_html'

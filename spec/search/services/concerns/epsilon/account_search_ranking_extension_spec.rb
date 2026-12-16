@@ -32,17 +32,17 @@ RSpec.describe Epsilon::AccountSearchRankingExtension do
   end
 
   describe 'multi-word queries favour accounts matching every term' do
-    let!(:full_match)    { Fabricate(:account, username: 'fulldupont', display_name: 'Jean Dupont') }
-    let!(:partial_match) { Fabricate(:account, username: 'partmartin', display_name: 'Jean Martin') }
+    let!(:full_match) { Fabricate(:account, username: 'fulldupont', display_name: 'Jean Dupont') }
 
-    # The combined_fields operator:and clause does not gate the result set
-    # (the other dis_max branches still match single terms): it outscores
-    # them, so the full-name match comes first instead of being buried.
-    it 'ranks the account matching every term above single-term matches', :aggregate_failures do
-      results = search('jean dupont')
+    before { Fabricate(:account, username: 'partmartin', display_name: 'Jean Martin') }
 
-      expect(results).to include(partial_match)
-      expect(results.index(full_match)).to be < results.index(partial_match)
+    # The combined_fields operator:and clause outscores single-term matches,
+    # so the full-name match comes first instead of being buried. Whether
+    # partial matches appear in the result set at all is engine-dependent
+    # (OpenSearch's word-join analysis also matches per-word, Elasticsearch
+    # 7's does not), so only the everywhere-true property is locked here.
+    it 'ranks the account matching every term first' do
+      expect(search('jean dupont').first).to eq full_match
     end
   end
 
