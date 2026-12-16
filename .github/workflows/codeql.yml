@@ -3,13 +3,13 @@ name: 'CodeQL'
 on:
   # ==========================================
   # EPSILON : CI
-  # Fork policy: run only on the production branch, plus manual dispatch.
-  # Upstream PR / merge_group / main|stable-* triggers are intentionally
-  # dropped so CI does not run on feature branches or pull requests.
+  # Fork policy: manual dispatch only. Uploading code-scanning results
+  # requires GitHub Advanced Security on private repositories, so the push
+  # trigger only produced a guaranteed red lane here (every production push
+  # since the fork). CodeQL runs for free on the public mirror instead
+  # (epsilon-social/epsilon, Settings > Code security > default setup).
+  # Re-add the production push trigger if GHAS is ever enabled.
   # ==========================================
-  push:
-    branches:
-      - 'production'
   workflow_dispatch:
 jobs:
   analyze:
