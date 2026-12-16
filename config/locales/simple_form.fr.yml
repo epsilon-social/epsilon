@@ -409,14 +409,14 @@ fr:
         events: Événements activés
         template: Modèle de payload
         url: URL du point de terminaison
+    'no': Non
+    not_recommended: Non recommandé
+    overridden: Surchargé
     placeholders:
       user:
         date_of_birth_1i: AAAA
         date_of_birth_2i: MM
         date_of_birth_3i: JJ
-    'no': Non
-    not_recommended: Non recommandé
-    overridden: Surchargé
     recommended: Recommandé
     required:
       mark: "*"

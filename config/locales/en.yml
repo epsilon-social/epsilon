@@ -28,304 +28,6 @@ en:
     posts_tab_heading: Posts
     self_follow_error: Following your own account is not allowed
   admin:
-    epsilon:
-      account_reviews:
-        analysis:
-          pending: Request saved at %{time}, waiting for the next pass
-          request: Run an analysis
-          requested: Analysis request saved
-          stale: The request from %{time} has not been picked up yet — check that the review tooling is running on the server
-        empty: Nothing here yet
-        entries:
-          add: Add entry
-          confirm: Confirm
-          deleted: Entry removed
-          hits: Hits
-          kind: Kind
-          saved: Entry saved
-          status: Status
-          statuses:
-            candidate: Candidate
-            confirmed: Confirmed
-          title: Lists
-          value: Value
-        filter_title: Review
-        infos: Details
-        reason: Reason
-        reports:
-          title: Reports
-        runs:
-          finished: Finished
-          started: Started
-          stats: Details
-          title: Runs
-        settings:
-          add: Add setting
-          delete: Delete
-          deleted: Setting removed
-          key: Key
-          saved: Setting saved
-          title: Settings
-          value: Value
-        statuses:
-          kept: Validated
-          none: Not reviewed
-          pending: Pending
-          rejected: Rejected
-          review: To review
-          watch: Watch
-        title: Signup review
-      accounts:
-        copied: Copied
-        copy: Copy selection
-        copy_none: Nothing selected
-        order:
-          most_followers: Most followers
-          most_following: Most following
-          most_statuses: Most posts
-      ai_moderation:
-        title: AI Moderation Settings
-        updated: AI moderation settings successfully updated
-        history:
-          title: Moderation history
-          counters: Totals
-          total: Total
-          decision:
-            all: All
-            approved: Approved
-            manual_review: Manual review
-            rejected: Rejected
-            reaper_released: Recovered (lost job)
-            fail_open: Published during outage
-            manual_approved: Manually approved
-          sensitive: With content warning
-          breakdown: Breakdown
-          range_label: Range
-          range:
-            day: 1 day
-            week: 7 days
-            month: 1 month
-            year: 1 year
-            all: All time
-          search_placeholder: Search by account…
-          search: Search
-          period: Period
-          avg_severity: Avg. severity
-          severity: Severity
-          top_accounts: Most moderated accounts
-          detail: Event log
-          date: Date
-          decision_label: Decision
-          category: Category
-          cw_tag: (CW)
-          post: Post
-          report: Report
-          view: View
-          empty: No events yet.
-        reports:
-          restore_hint: This post was removed by AI moderation and preserved. Restore it if this was a false positive — it will be republished and its automated strike removed.
-          remove_cw_hint: This post is published with a content warning added by the AI. Lift it if it's a false positive — the post stays up, only the warning is removed.
-          restore_note: "Restored — this post was rejected by AI moderation but reinstated as a false positive. It has been republished and its automated strike removed."
-        health:
-          title: Pipeline health
-          ok: Operational
-          attention: Attention required
-          ai_enabled: AI moderation
-          enabled: Enabled
-          disabled: Disabled
-          api_key: Mistral API key
-          configured: Configured
-          missing: Missing
-          pending_now: Awaiting a verdict
-          oldest_pending: Oldest awaiting
-          ago: "%{time} ago"
-          stuck: Stuck (past grace window)
-          reaped_24h: Recovered by safety net (24h)
-          failed_open: Published during an outage (to re-check)
-          needs_attention: Needs manual attention
-          queue: Moderation queue
-          queue_value: "%{size} job(s), latency %{latency}s"
-        remoderation:
-          button: Re-moderate now
-          enqueued: Re-moderation started — the backlog will be re-checked once the API responds.
-        moderations:
-          title: AI moderation queue
-          filter: Filter
-          filters:
-            pending: "Awaiting (%{count})"
-            stuck: "Stuck (%{count})"
-            needs_attention: "Needs attention (%{count})"
-            rejected: "Rejected — preserved (%{count})"
-            sensitive: "Content warning (%{count})"
-          account: Account
-          content: Content
-          age: Waiting for
-          attempts: Reaper attempts
-          manage: Manage
-          empty: Nothing here — the pipeline is clear.
-          rejected_hint: These posts were rejected by the AI and are preserved (hidden, restorable) until the retention window elapses. Restore a false positive to republish it.
-          restore: Restore
-          restore_confirm: Restore this post? It will be republished and its automated strike removed.
-          restored: Post restored and republished.
-          approve: Approve now
-          approve_confirm: Release this post without waiting for the AI verdict? It will be published and distributed immediately.
-          approved: Post approved and published.
-          sensitive_hint: These published posts were flagged with a content warning by the AI. Lift the warning on a false positive — the post stays published, only the warning is removed.
-          remove_cw: Remove warning
-          remove_cw_confirm: Remove the AI content warning from this post?
-          cw_removed: Content warning removed.
-      badges:
-        account: Account
-        account_add_button: Add badge
-        account_add_prompt: Choose a badge…
-        account_added: 'Badge %{name} added.'
-        account_none: This account has no badge yet.
-        account_not_found: 'No local account found for %{acct}.'
-        account_remove_confirm: 'Remove the %{name} badge from this account?'
-        account_removed: Badge removed.
-        account_section_title: Certification badges
-        active: Active
-        all: All badges
-        assign_button: Assign badge
-        assign_hint: Enter a local username (with or without @) or an email. An email with no account yet is queued and granted automatically on sign-up.
-        assign_placeholder: username or email
-        assign_title: Assign to an account
-        assigned: 'Badge assigned to %{acct}.'
-        assigned_at: Assigned
-        assigned_pending: 'No account for %{email} yet — the badge is queued and will be granted automatically when they sign up.'
-        badge: Badge
-        color: Color
-        created: 'Badge %{name} created.'
-        csv:
-          button: Import CSV
-          hint: One identifier per line (local username or email). Matching local accounts get the badge now; unknown emails are queued and granted automatically on sign-up. Unknown usernames are skipped.
-          missing_file: Please choose a CSV file.
-          summary: 'Import done: %{assigned} assigned, %{skipped} already had it, %{pending} queued for sign-up, %{not_found} not found.'
-          title: Batch import
-        delete: Delete
-        delete_confirm: 'Delete the badge %{name}? It will be removed from every account that carries it.'
-        deleted: 'Badge %{name} deleted.'
-        description: Description
-        description_hint: Shown in the badge tooltip. Keep it short.
-        edit: Edit
-        empty: No badges yet.
-        hint: Certification badges are shown on local profiles and posts. They never federate to other instances.
-        holders: Holders
-        holders_title: Accounts with this badge
-        icon: Icon
-        icon_hint: Pick the icon shown on the badge. It is tinted with the color above.
-        icon_more: Show more icons
-        inactive: Inactive
-        is_active: Active
-        is_active_hint: Inactive badges stay assigned but are hidden everywhere.
-        manage_holders: Manage holders
-        name: Name
-        name_hint: Displayed as the badge label and accessibility text.
-        new: New badge
-        no_holders: No account carries this badge yet.
-        no_pending: No pending grants.
-        pending_email: Email
-        pending_hint: Emails waiting for an account. The badge is granted automatically once someone confirms an account with that email.
-        pending_removed: Pending grant removed.
-        pending_title: Pending grants (not registered yet)
-        position: Priority
-        position_hint: Lower numbers show first. The top badge is the one pinned on posts.
-        remove_button: Remove
-        remove_confirm: 'Remove this badge from @%{acct}?'
-        remove_pending_confirm: 'Remove the pending grant for %{email}?'
-        removed: Badge removed.
-        save: Save
-        status: Status
-        title: Badges
-        updated: 'Badge %{name} updated.'
-      categorization:
-        add_category: Add a category
-        add_hashtags_button: Add hashtags
-        add_hashtags_hint: One or more hashtags, separated by spaces, commas or new lines. Unknown hashtags are fine — they get linked automatically once a post uses them.
-        add_hashtags_placeholder: cats, dogs, wildlife
-        add_hashtags_title: Add hashtags
-        add_to_category: Add to a category
-        all_categories: All Epsilon categories
-        categories: Categories
-        category_created: Category %{name} added.
-        category_deleted: Category %{name} deleted.
-        category_name: Category name
-        category_updated: Category updated.
-        column_title: Categories
-        copy_button: Copy
-        create_button: Add
-        dashboard_title: Epsilon Categories
-        delete_button: Delete
-        delete_confirm: 'Delete %{name}? Its hashtag mappings and user subscriptions will be removed.'
-        hashtags_added:
-          one: '%{count} hashtag added.'
-          other: '%{count} hashtags added.'
-        hashtags_copied:
-          one: '%{count} hashtag copied to %{category}.'
-          other: '%{count} hashtags copied to %{category}.'
-        hashtags_migrated:
-          one: '%{count} hashtag moved to %{category}.'
-          other: '%{count} hashtags moved to %{category}.'
-        hashtags_removed:
-          one: '%{count} hashtag removed.'
-          other: '%{count} hashtags removed.'
-        migrate_button: Migrate
-        migrate_confirm: Move the selected hashtags to the chosen category?
-        migrate_target_missing: Target category not found.
-        migrate_target_prompt: Move to a category…
-        no_categories: This tag is not linked to any Epsilon category.
-        no_hashtags: No hashtags mapped to this category yet.
-        no_results: No category is mapped to this hashtag.
-        rename_button: Rename
-        remove_button: Remove
-        remove_confirm: Remove the selected hashtags from this category?
-        search_button: Search
-        search_hashtag: Hashtag
-        search_placeholder: e.g. ruby
-        search_results: Search results
-        tag_categories: Epsilon categories
-        view_all_hashtags:
-          one: See the only hashtag
-          other: See all %{count} hashtags
-      curated_feeds:
-        create_button: Create feed
-        created: Curated feed created
-        delete: Delete
-        deleted: Curated feed deleted
-        description_label: Description (%{lang})
-        draft_count: Drafts
-        edit: Edit
-        edit_title: Edit curated feed
-        ends_at_label: Ends at (optional)
-        feed_name: Name
-        icon_label: Icon (optional)
-        name_label: Name (%{lang})
-        new_title: New curated feed
-        no_feeds: No curated feeds yet — run the seed task or create one.
-        no_parent: "— top-level feed"
-        parent_label: Parent feed
-        position_label: Position
-        protected: The Discovery feed cannot be deleted.
-        published_count: Published
-        slug: Slug
-        slug_hint: Lowercase letters, digits and dashes — used in the /discover URL.
-        slug_label: Slug (URL)
-        starts_at_label: Starts at (optional)
-        state: State
-        state_archived: Archived
-        state_draft: Draft
-        state_label: State
-        state_published: Published
-        studio_link: Open the curation studio (content selection happens there)
-        title: Curated feeds
-        updated: Curated feed updated
-        window: Time window
-      settings_nav:
-        no_results: No matching pages
-        search: Search settings
-        section_administration: Administration
-        section_settings: Settings
-        toggle_section: Show or hide this section
     account_actions:
       action: Perform action
       already_silenced: This account has already been limited.
@@ -874,6 +576,304 @@ en:
             2_feature_explanation: When visitors sign up on an account’s profile page and confirm their subscription, they’ll begin to receive email updates when the account creates new public posts.
             3_privacy_policy_warning: Server admins will have access to PII (email addresses) collected. As such, the privacy policy and Terms of Service for the server must be updated before using this feature.
             4_cost_warning: Emails may incur a fee depending on hosting setup. Discuss with your hosting provider before enabling, as this feature could drastically increase the amount of emails sent from your server.
+    epsilon:
+      account_reviews:
+        analysis:
+          pending: Request saved at %{time}, waiting for the next pass
+          request: Run an analysis
+          requested: Analysis request saved
+          stale: The request from %{time} has not been picked up yet — check that the review tooling is running on the server
+        empty: Nothing here yet
+        entries:
+          add: Add entry
+          confirm: Confirm
+          deleted: Entry removed
+          hits: Hits
+          kind: Kind
+          saved: Entry saved
+          status: Status
+          statuses:
+            candidate: Candidate
+            confirmed: Confirmed
+          title: Lists
+          value: Value
+        filter_title: Review
+        infos: Details
+        reason: Reason
+        reports:
+          title: Reports
+        runs:
+          finished: Finished
+          started: Started
+          stats: Details
+          title: Runs
+        settings:
+          add: Add setting
+          delete: Delete
+          deleted: Setting removed
+          key: Key
+          saved: Setting saved
+          title: Settings
+          value: Value
+        statuses:
+          kept: Validated
+          none: Not reviewed
+          pending: Pending
+          rejected: Rejected
+          review: To review
+          watch: Watch
+        title: Signup review
+      accounts:
+        copied: Copied
+        copy: Copy selection
+        copy_none: Nothing selected
+        order:
+          most_followers: Most followers
+          most_following: Most following
+          most_statuses: Most posts
+      ai_moderation:
+        health:
+          ago: "%{time} ago"
+          ai_enabled: AI moderation
+          api_key: Mistral API key
+          attention: Attention required
+          configured: Configured
+          disabled: Disabled
+          enabled: Enabled
+          failed_open: Published during an outage (to re-check)
+          missing: Missing
+          needs_attention: Needs manual attention
+          ok: Operational
+          oldest_pending: Oldest awaiting
+          pending_now: Awaiting a verdict
+          queue: Moderation queue
+          queue_value: "%{size} job(s), latency %{latency}s"
+          reaped_24h: Recovered by safety net (24h)
+          stuck: Stuck (past grace window)
+          title: Pipeline health
+        history:
+          avg_severity: Avg. severity
+          breakdown: Breakdown
+          category: Category
+          counters: Totals
+          cw_tag: "(CW)"
+          date: Date
+          decision:
+            all: All
+            approved: Approved
+            fail_open: Published during outage
+            manual_approved: Manually approved
+            manual_review: Manual review
+            reaper_released: Recovered (lost job)
+            rejected: Rejected
+          decision_label: Decision
+          detail: Event log
+          empty: No events yet.
+          period: Period
+          post: Post
+          range:
+            all: All time
+            day: 1 day
+            month: 1 month
+            week: 7 days
+            year: 1 year
+          range_label: Range
+          report: Report
+          search: Search
+          search_placeholder: Search by account…
+          sensitive: With content warning
+          severity: Severity
+          title: Moderation history
+          top_accounts: Most moderated accounts
+          total: Total
+          view: View
+        moderations:
+          account: Account
+          age: Waiting for
+          approve: Approve now
+          approve_confirm: Release this post without waiting for the AI verdict? It will be published and distributed immediately.
+          approved: Post approved and published.
+          attempts: Reaper attempts
+          content: Content
+          cw_removed: Content warning removed.
+          empty: Nothing here — the pipeline is clear.
+          filter: Filter
+          filters:
+            needs_attention: Needs attention (%{count})
+            pending: Awaiting (%{count})
+            rejected: Rejected — preserved (%{count})
+            sensitive: Content warning (%{count})
+            stuck: Stuck (%{count})
+          manage: Manage
+          rejected_hint: These posts were rejected by the AI and are preserved (hidden, restorable) until the retention window elapses. Restore a false positive to republish it.
+          remove_cw: Remove warning
+          remove_cw_confirm: Remove the AI content warning from this post?
+          restore: Restore
+          restore_confirm: Restore this post? It will be republished and its automated strike removed.
+          restored: Post restored and republished.
+          sensitive_hint: These published posts were flagged with a content warning by the AI. Lift the warning on a false positive — the post stays published, only the warning is removed.
+          title: AI moderation queue
+        remoderation:
+          button: Re-moderate now
+          enqueued: Re-moderation started — the backlog will be re-checked once the API responds.
+        reports:
+          remove_cw_hint: This post is published with a content warning added by the AI. Lift it if it's a false positive — the post stays up, only the warning is removed.
+          restore_hint: This post was removed by AI moderation and preserved. Restore it if this was a false positive — it will be republished and its automated strike removed.
+          restore_note: Restored — this post was rejected by AI moderation but reinstated as a false positive. It has been republished and its automated strike removed.
+        title: AI Moderation Settings
+        updated: AI moderation settings successfully updated
+      badges:
+        account: Account
+        account_add_button: Add badge
+        account_add_prompt: Choose a badge…
+        account_added: Badge %{name} added.
+        account_none: This account has no badge yet.
+        account_not_found: No local account found for %{acct}.
+        account_remove_confirm: Remove the %{name} badge from this account?
+        account_removed: Badge removed.
+        account_section_title: Certification badges
+        active: Active
+        all: All badges
+        assign_button: Assign badge
+        assign_hint: Enter a local username (with or without @) or an email. An email with no account yet is queued and granted automatically on sign-up.
+        assign_placeholder: username or email
+        assign_title: Assign to an account
+        assigned: Badge assigned to %{acct}.
+        assigned_at: Assigned
+        assigned_pending: No account for %{email} yet — the badge is queued and will be granted automatically when they sign up.
+        badge: Badge
+        color: Color
+        created: Badge %{name} created.
+        csv:
+          button: Import CSV
+          hint: One identifier per line (local username or email). Matching local accounts get the badge now; unknown emails are queued and granted automatically on sign-up. Unknown usernames are skipped.
+          missing_file: Please choose a CSV file.
+          summary: 'Import done: %{assigned} assigned, %{skipped} already had it, %{pending} queued for sign-up, %{not_found} not found.'
+          title: Batch import
+        delete: Delete
+        delete_confirm: Delete the badge %{name}? It will be removed from every account that carries it.
+        deleted: Badge %{name} deleted.
+        description: Description
+        description_hint: Shown in the badge tooltip. Keep it short.
+        edit: Edit
+        empty: No badges yet.
+        hint: Certification badges are shown on local profiles and posts. They never federate to other instances.
+        holders: Holders
+        holders_title: Accounts with this badge
+        icon: Icon
+        icon_hint: Pick the icon shown on the badge. It is tinted with the color above.
+        icon_more: Show more icons
+        inactive: Inactive
+        is_active: Active
+        is_active_hint: Inactive badges stay assigned but are hidden everywhere.
+        manage_holders: Manage holders
+        name: Name
+        name_hint: Displayed as the badge label and accessibility text.
+        new: New badge
+        no_holders: No account carries this badge yet.
+        no_pending: No pending grants.
+        pending_email: Email
+        pending_hint: Emails waiting for an account. The badge is granted automatically once someone confirms an account with that email.
+        pending_removed: Pending grant removed.
+        pending_title: Pending grants (not registered yet)
+        position: Priority
+        position_hint: Lower numbers show first. The top badge is the one pinned on posts.
+        remove_button: Remove
+        remove_confirm: Remove this badge from @%{acct}?
+        remove_pending_confirm: Remove the pending grant for %{email}?
+        removed: Badge removed.
+        save: Save
+        status: Status
+        title: Badges
+        updated: Badge %{name} updated.
+      categorization:
+        add_category: Add a category
+        add_hashtags_button: Add hashtags
+        add_hashtags_hint: One or more hashtags, separated by spaces, commas or new lines. Unknown hashtags are fine — they get linked automatically once a post uses them.
+        add_hashtags_placeholder: cats, dogs, wildlife
+        add_hashtags_title: Add hashtags
+        add_to_category: Add to a category
+        all_categories: All Epsilon categories
+        categories: Categories
+        category_created: Category %{name} added.
+        category_deleted: Category %{name} deleted.
+        category_name: Category name
+        category_updated: Category updated.
+        column_title: Categories
+        copy_button: Copy
+        create_button: Add
+        dashboard_title: Epsilon Categories
+        delete_button: Delete
+        delete_confirm: Delete %{name}? Its hashtag mappings and user subscriptions will be removed.
+        hashtags_added:
+          one: "%{count} hashtag added."
+          other: "%{count} hashtags added."
+        hashtags_copied:
+          one: "%{count} hashtag copied to %{category}."
+          other: "%{count} hashtags copied to %{category}."
+        hashtags_migrated:
+          one: "%{count} hashtag moved to %{category}."
+          other: "%{count} hashtags moved to %{category}."
+        hashtags_removed:
+          one: "%{count} hashtag removed."
+          other: "%{count} hashtags removed."
+        migrate_button: Migrate
+        migrate_confirm: Move the selected hashtags to the chosen category?
+        migrate_target_missing: Target category not found.
+        migrate_target_prompt: Move to a category…
+        no_categories: This tag is not linked to any Epsilon category.
+        no_hashtags: No hashtags mapped to this category yet.
+        no_results: No category is mapped to this hashtag.
+        remove_button: Remove
+        remove_confirm: Remove the selected hashtags from this category?
+        rename_button: Rename
+        search_button: Search
+        search_hashtag: Hashtag
+        search_placeholder: e.g. ruby
+        search_results: Search results
+        tag_categories: Epsilon categories
+        view_all_hashtags:
+          one: See the only hashtag
+          other: See all %{count} hashtags
+      curated_feeds:
+        create_button: Create feed
+        created: Curated feed created
+        delete: Delete
+        deleted: Curated feed deleted
+        description_label: Description (%{lang})
+        draft_count: Drafts
+        edit: Edit
+        edit_title: Edit curated feed
+        ends_at_label: Ends at (optional)
+        feed_name: Name
+        icon_label: Icon (optional)
+        name_label: Name (%{lang})
+        new_title: New curated feed
+        no_feeds: No curated feeds yet — run the seed task or create one.
+        no_parent: "— top-level feed"
+        parent_label: Parent feed
+        position_label: Position
+        protected: The Discovery feed cannot be deleted.
+        published_count: Published
+        slug: Slug
+        slug_hint: Lowercase letters, digits and dashes — used in the /discover URL.
+        slug_label: Slug (URL)
+        starts_at_label: Starts at (optional)
+        state: State
+        state_archived: Archived
+        state_draft: Draft
+        state_label: State
+        state_published: Published
+        studio_link: Open the curation studio (content selection happens there)
+        title: Curated feeds
+        updated: Curated feed updated
+        window: Time window
+      settings_nav:
+        no_results: No matching pages
+        search: Search settings
+        section_administration: Administration
+        section_settings: Settings
+        toggle_section: Show or hide this section
     export_domain_allows:
       new:
         title: Import domain allows
@@ -1713,7 +1713,7 @@ en:
       manual_review: Sign-ups on %{domain} go through manual review by our moderators. To help us process your registration, write a bit about yourself and why you want an account on %{domain}.
       preamble: With an account on this Epsilon server, you'll be able to follow any other person on the fediverse, regardless of where their account is hosted.
       title: Let's get you set up on %{domain}.
-      username_example: "Example: john_smith75"
+      username_example: 'Example: john_smith75'
       vpn_warning: 'Please note: if you are using a VPN, your sign-up is more likely to be rejected.'
     status:
       account_status: Account status
@@ -1864,55 +1864,55 @@ en:
     auto: Auto
     native: Native
     twemoji: Twemoji
-  epsilon_auth:
-    title: A healthier social space.
-    description: Better-identified profiles, AI-assisted moderation and a feed that stays relevant — without the usual noise.
-    benefit_profiles_title: Trusted profiles
-    benefit_profiles_copy: Better-identified accounts, fewer fake profiles.
-    benefit_moderation_title: AI moderation
-    benefit_moderation_copy: Content is verified before it is shown.
-    benefit_feed_title: Relevant feed
-    benefit_feed_copy: Choose your topics, keep control of your feed.
-    show_password: Show password
-    hide_password: Hide password
-    support_hint_html: Having trouble signing in or creating your account? If the problem persists, email us at %{email}.
-  epsilon_cat:
-    category_saved: "Subscriptions updated!"
-    save: "Save my choice"
-    vote:
-      has_voted: "has already voted for this category on this post"
   epsilon:
-    categories:
-      news: "News"
-      politics: "Politics"
-      economy: "Economy"
-      technology: "Technology"
-      science: "Science"
-      health: "Health"
-      education: "Education"
-      history: "History"
-      philosophy: "Philosophy"
-      religion: "Religion & Spirituality"
-      environment: "Environment"
-      space: "Space & Astronomy"
-      sports: "Sports"
-      gaming: "Gaming"
-      entertainment: "Entertainment"
-      movies_tv: "Movies & TV"
-      music: "Music"
-      literature: "Books & Literature"
-      art_design: "Art & Design"
-      photography_video: "Photography & Video"
-      fashion_beauty: "Fashion & Beauty"
-      food_gastronomy: "Food & Gastronomy"
-      travel: "Travel"
-      automotive: "Automotive & Mobility"
-      home_garden: "Home & Garden"
-      animals: "Animals"
-      family_lifestyle: "Family & Lifestyle"
-      humor_memes: "Humor & Memes"
-      business_career: "Business & Career"
-      hobbies: "Hobbies & Passions"
+    moderation:
+      message:
+        deleted:
+          dm: "@%{username} Sorry, your post has been blocked by our automated security system. Detected reason: %{reason}. We strive to keep this space safe for everyone."
+          reason: |-
+            Your post has been removed by our automated system (Reason: %{reason}, Score: %{score}).
+
+            Blocked original content: "%{content}"
+        edit_reverted:
+          dm: "@%{username} Sorry, your edit was blocked by our automated security system (Detected reason: %{reason}). We've restored the previous version of your post."
+          reason: |-
+            The author's edit was blocked by our automated system (Reason: %{reason}, Score: %{score}).
+
+            Blocked edit content: "%{content}"
+        review: "@%{username} Hello, your post is pending manual validation by our moderators as our AI detected a potential risk (%{reason}). It will be published once a human has validated it."
+      system:
+        edit_reject_report: |
+          [AI MODERATION — REJECTED EDIT]
+          The author tried to edit a post into banned content (reason: %{reason}, score: %{score}); the edit was automatically reverted to the last approved version, so the visible post is the safe one. Offending edit: "%{content}"
+        reaper_report: |
+          [AI MODERATION — SAFETY NET]
+          This status was never analyzed by the AI (its moderation job was lost). It has been published by the safety-net reaper and requires manual review.
+        reject_report: |
+          [AI MODERATION — AUTO-REMOVED]
+          This status was removed by the automated system (reason: %{reason}, score: %{score}) and preserved for review. Restore it if this was a false positive.
+        report: |
+          [FULL AI MODERATION]
+          Main alert: %{reason} (Score: %{score})
+
+          Risk details:
+          %{details}
+  epsilon_auth:
+    benefit_feed_copy: Choose your topics, keep control of your feed.
+    benefit_feed_title: Relevant feed
+    benefit_moderation_copy: Content is verified before it is shown.
+    benefit_moderation_title: AI moderation
+    benefit_profiles_copy: Better-identified accounts, fewer fake profiles.
+    benefit_profiles_title: Trusted profiles
+    description: Better-identified profiles, AI-assisted moderation and a feed that stays relevant — without the usual noise.
+    hide_password: Hide password
+    show_password: Show password
+    support_hint_html: Having trouble signing in or creating your account? If the problem persists, email us at %{email}.
+    title: A healthier social space.
+  epsilon_cat:
+    category_saved: Subscriptions updated!
+    save: Save my choice
+    vote:
+      has_voted: has already voted for this category on this post
   errors:
     '400': The request you submitted was invalid or malformed.
     '403': You don't have permission to view this page.
@@ -2747,56 +2747,6 @@ en:
     not_supported: This browser doesn't support security keys
     otp_required: To use security keys please enable two-factor authentication first.
     registered_on: Registered on %{date}
-  epsilon:
-    moderation:
-      system:
-        report: |
-          [FULL AI MODERATION]
-          Main alert: %{reason} (Score: %{score})
-
-          Risk details:
-          %{details}
-        reaper_report: |
-          [AI MODERATION — SAFETY NET]
-          This status was never analyzed by the AI (its moderation job was lost). It has been published by the safety-net reaper and requires manual review.
-        reject_report: |
-          [AI MODERATION — AUTO-REMOVED]
-          This status was removed by the automated system (reason: %{reason}, score: %{score}) and preserved for review. Restore it if this was a false positive.
-        edit_reject_report: |
-          [AI MODERATION — REJECTED EDIT]
-          The author tried to edit a post into banned content (reason: %{reason}, score: %{score}); the edit was automatically reverted to the last approved version, so the visible post is the safe one. Offending edit: "%{content}"
-      message:
-        deleted:
-          reason: "Your post has been removed by our automated system (Reason: %{reason}, Score: %{score}).\n\nBlocked original content: \"%{content}\""
-          dm: "@%{username} Sorry, your post has been blocked by our automated security system. Detected reason: %{reason}. We strive to keep this space safe for everyone."
-        review: "@%{username} Hello, your post is pending manual validation by our moderators as our AI detected a potential risk (%{reason}). It will be published once a human has validated it."
-        edit_reverted:
-          dm: "@%{username} Sorry, your edit was blocked by our automated security system (Detected reason: %{reason}). We've restored the previous version of your post."
-          reason: "The author's edit was blocked by our automated system (Reason: %{reason}, Score: %{score}).\n\nBlocked edit content: \"%{content}\""
-  simple_form:
-      labels:
-        epsilon_ai_moderation_setting:
-          use_native_moderation: Use Native Moderation API
-          custom_prompt: Custom AI Prompt
-          ban_violence: Ban Threshold - Violence
-          ban_vulgarity: Ban Threshold - Vulgarity
-          ban_sexual: Ban Threshold - Sexual Content
-          sensitive_violence: Sensitive Threshold - Violence
-          sensitive_vulgarity: Sensitive Threshold - Vulgarity
-          sensitive_sexual: Sensitive Threshold - Sexual Content
-          review_threshold: Manual Review Threshold
-
-      hints:
-        epsilon_ai_moderation_setting:
-          use_native_moderation: Use Mistral's native moderation API instead of LLM chat completion
-          custom_prompt: "Custom instructions for the AI moderator. The scoring scale, category list, and JSON format requirements are automatically appended and should not be included here."
-          ban_violence: Score above which content is automatically rejected for violence (0.0 to 1.0)
-          ban_vulgarity: Score above which content is automatically rejected for vulgarity (0.0 to 1.0)
-          ban_sexual: Score above which content is automatically rejected for sexual content (0.0 to 1.0)
-          sensitive_violence: Score above which content is marked as sensitive for violence (0.0 to 1.0)
-          sensitive_vulgarity: Score above which content is marked as sensitive for vulgarity (0.0 to 1.0)
-          sensitive_sexual: Score above which content is marked as sensitive for sexual content (0.0 to 1.0)
-          review_threshold: Score above which content is sent for manual review (0.0 to 1.0)
   wrapstodon:
     description: See how %{name} used Mastodon this year!
     title: Wrapstodon %{year} for %{name}

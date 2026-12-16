@@ -62,10 +62,8 @@ want ruby      && run "Assets precompile (test)"  env RAILS_ENV=test NODE_ENV=te
 want ruby      && run "Ruby Testing (rspec)"      env CI=true bundle exec rspec
 
 # — i18n (workflow: check-i18n)
-# NOTE: `i18n-tasks check-normalized` fails on en.yml/fr.yml as pre-existing
-# debt (see CLAUDE.md) -- only the extract check is run here to avoid a
-# guaranteed-red, off-topic failure.
 want i18n      && run "i18n extract"              yarn i18n:extract --throws
+want i18n      && run "i18n normalized"           bin/i18n-tasks check-normalized
 
 if [ ${#failed[@]} -eq 0 ]; then
   echo "All checks passed."

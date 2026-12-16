@@ -28,304 +28,6 @@ fr:
     posts_tab_heading: Messages
     self_follow_error: Suivre votre propre compte n'est pas autorisé
   admin:
-    epsilon:
-      account_reviews:
-        analysis:
-          pending: Demande enregistrée à %{time}, en attente du prochain passage
-          request: Lancer une analyse
-          requested: Demande d'analyse enregistrée
-          stale: La demande de %{time} n'a pas encore été traitée — vérifier que l'outil de revue tourne côté serveur
-        empty: Rien ici pour le moment
-        entries:
-          add: Ajouter une entrée
-          confirm: Confirmer
-          deleted: Entrée supprimée
-          hits: Occurrences
-          kind: Type
-          saved: Entrée enregistrée
-          status: Statut
-          statuses:
-            candidate: Candidat
-            confirmed: Confirmé
-          title: Listes
-          value: Valeur
-        filter_title: Revue
-        infos: Infos
-        reason: Raison
-        reports:
-          title: Rapports
-        runs:
-          finished: Terminé
-          started: Démarré
-          stats: Détails
-          title: Exécutions
-        settings:
-          add: Ajouter un réglage
-          delete: Supprimer
-          deleted: Réglage supprimé
-          key: Clé
-          saved: Réglage enregistré
-          title: Réglages
-          value: Valeur
-        statuses:
-          kept: Validé
-          none: Sans revue
-          pending: En attente
-          rejected: Rejeté
-          review: À revoir
-          watch: Surveillance
-        title: Revue des inscriptions
-      accounts:
-        copied: Copié
-        copy: Copier la sélection
-        copy_none: Aucun compte coché
-        order:
-          most_followers: Plus d’abonnés
-          most_following: Plus d’abonnements
-          most_statuses: Plus de messages
-      ai_moderation:
-        title: Paramètres de Modération IA
-        updated: Paramètres de modération IA mis à jour avec succès
-        history:
-          title: Historique de modération
-          counters: Totaux
-          total: Total
-          decision:
-            all: Toutes
-            approved: Approuvé
-            manual_review: Revue manuelle
-            rejected: Rejeté
-            reaper_released: Rattrapé (job perdu)
-            fail_open: Publié pendant une panne
-            manual_approved: Approuvé manuellement
-          sensitive: Avec avertissement
-          breakdown: Découpage
-          range_label: Plage
-          range:
-            day: 1 jour
-            week: 7 jours
-            month: 1 mois
-            year: 1 an
-            all: Toujours
-          search_placeholder: Rechercher par compte…
-          search: Rechercher
-          period: Période
-          avg_severity: Sévérité moy.
-          severity: Sévérité
-          top_accounts: Comptes les plus modérés
-          detail: Journal des événements
-          date: Date
-          decision_label: Décision
-          category: Catégorie
-          cw_tag: (CW)
-          post: Post
-          report: Signalement
-          view: Voir
-          empty: Aucun événement pour l'instant.
-        reports:
-          restore_hint: Ce post a été retiré par la modération IA et conservé. Restaurez-le s'il s'agit d'un faux positif — il sera republié et son strike automatique annulé.
-          remove_cw_hint: Ce post est publié avec un avertissement de contenu ajouté par l'IA. Retirez-le s'il s'agit d'un faux positif — le post reste visible, seul l'avertissement est enlevé.
-          restore_note: "Restauré — ce post avait été rejeté par la modération IA mais rétabli comme faux positif. Il a été republié et son strike automatique annulé."
-        health:
-          title: Santé du pipeline
-          ok: Opérationnel
-          attention: Intervention requise
-          ai_enabled: Modération IA
-          enabled: Activée
-          disabled: Désactivée
-          api_key: Clé API Mistral
-          configured: Configurée
-          missing: Manquante
-          pending_now: En attente de verdict
-          oldest_pending: Plus ancien en attente
-          ago: "il y a %{time}"
-          stuck: Bloqués (au-delà du délai)
-          reaped_24h: Rattrapés par le filet de sécurité (24 h)
-          failed_open: Publiés pendant une panne (à re-modérer)
-          needs_attention: Intervention manuelle requise
-          queue: File de modération
-          queue_value: "%{size} job(s), latence %{latency}s"
-        remoderation:
-          button: Re-modérer maintenant
-          enqueued: Re-modération lancée — le backlog sera revérifié dès que l'API répond.
-        moderations:
-          title: File de modération IA
-          filter: Filtre
-          filters:
-            pending: "En attente (%{count})"
-            stuck: "Bloqués (%{count})"
-            needs_attention: "Intervention requise (%{count})"
-            rejected: "Rejetés — préservés (%{count})"
-            sensitive: "Avertissement (%{count})"
-          account: Compte
-          content: Contenu
-          age: En attente depuis
-          attempts: Essais du reaper
-          manage: Gérer
-          empty: Rien ici — le pipeline est dégagé.
-          rejected_hint: Ces posts ont été rejetés par l'IA et sont conservés (masqués, restaurables) jusqu'à la fin de la fenêtre de rétention. Restaurez un faux positif pour le republier.
-          restore: Restaurer
-          restore_confirm: Restaurer ce post ? Il sera republié et son strike automatique annulé.
-          restored: Post restauré et republié.
-          approve: Approuver maintenant
-          approve_confirm: Publier ce post sans attendre le verdict de l'IA ? Il sera publié et distribué immédiatement.
-          approved: Post approuvé et publié.
-          sensitive_hint: Ces posts publiés ont reçu un avertissement de contenu par l'IA. Retirez l'avertissement sur un faux positif — le post reste publié, seul l'avertissement est enlevé.
-          remove_cw: Retirer l'avertissement
-          remove_cw_confirm: Retirer l'avertissement de contenu IA de ce post ?
-          cw_removed: Avertissement de contenu retiré.
-      badges:
-        account: Compte
-        account_add_button: Ajouter le badge
-        account_add_prompt: Choisir un badge…
-        account_added: 'Badge %{name} ajouté.'
-        account_none: Ce compte n’a pas encore de badge.
-        account_not_found: 'Aucun compte local trouvé pour %{acct}.'
-        account_remove_confirm: 'Retirer le badge %{name} de ce compte ?'
-        account_removed: Badge retiré.
-        account_section_title: Badges de certification
-        active: Actif
-        all: Tous les badges
-        assign_button: Attribuer le badge
-        assign_hint: Saisis un nom d’utilisateur local (avec ou sans @) ou un e-mail. Un e-mail sans compte encore créé est mis en attente et attribué automatiquement à l’inscription.
-        assign_placeholder: nom d’utilisateur ou e-mail
-        assign_title: Attribuer à un compte
-        assigned: 'Badge attribué à %{acct}.'
-        assigned_at: Attribué le
-        assigned_pending: 'Aucun compte pour %{email} pour l’instant — le badge est mis en attente et sera attribué automatiquement dès l’inscription.'
-        badge: Badge
-        color: Couleur
-        created: 'Badge %{name} créé.'
-        csv:
-          button: Importer le CSV
-          hint: Un identifiant par ligne (nom d’utilisateur local ou e-mail). Les comptes locaux correspondants reçoivent le badge tout de suite ; les e-mails sans compte sont mis en attente et attribués automatiquement à l’inscription. Les noms d’utilisateur inconnus sont ignorés.
-          missing_file: Merci de choisir un fichier CSV.
-          summary: 'Import terminé : %{assigned} attribué(s), %{skipped} déjà présent(s), %{pending} en attente d’inscription, %{not_found} introuvable(s).'
-          title: Import en masse
-        delete: Supprimer
-        delete_confirm: 'Supprimer le badge %{name} ? Il sera retiré de tous les comptes qui le portent.'
-        deleted: 'Badge %{name} supprimé.'
-        description: Description
-        description_hint: Affichée dans l’infobulle du badge. À garder courte.
-        edit: Modifier
-        empty: Aucun badge pour le moment.
-        hint: Les badges de certification s’affichent sur les profils et les posts locaux. Ils ne sont jamais fédérés vers les autres instances.
-        holders: Porteurs
-        holders_title: Comptes avec ce badge
-        icon: Icône
-        icon_hint: Choisis l’icône affichée sur le badge. Elle est teintée avec la couleur ci-dessus.
-        icon_more: Voir plus d’icônes
-        inactive: Inactif
-        is_active: Actif
-        is_active_hint: Un badge inactif reste attribué mais est masqué partout.
-        manage_holders: Gérer les porteurs
-        name: Nom
-        name_hint: Affiché comme libellé du badge et texte d’accessibilité.
-        new: Nouveau badge
-        no_holders: Aucun compte ne porte ce badge pour l’instant.
-        no_pending: Aucun grant en attente.
-        pending_email: E-mail
-        pending_hint: E-mails en attente d’un compte. Le badge est attribué automatiquement dès qu’un compte est confirmé avec cet e-mail.
-        pending_removed: Grant en attente retiré.
-        pending_title: Grants en attente (pas encore inscrits)
-        position: Priorité
-        position_hint: Les plus petits nombres s’affichent en premier. Le badge du haut est celui épinglé sur les posts.
-        remove_button: Retirer
-        remove_confirm: 'Retirer ce badge de @%{acct} ?'
-        remove_pending_confirm: 'Retirer le grant en attente pour %{email} ?'
-        removed: Badge retiré.
-        save: Enregistrer
-        status: Statut
-        title: Badges
-        updated: 'Badge %{name} mis à jour.'
-      categorization:
-        add_category: Ajouter une catégorie
-        add_hashtags_button: Ajouter les hashtags
-        add_hashtags_hint: Un ou plusieurs hashtags, séparés par des espaces, virgules ou retours à la ligne. Les hashtags inconnus sont acceptés — le lien se fait automatiquement dès qu'un post les utilise.
-        add_hashtags_placeholder: chats, chiens, faune
-        add_hashtags_title: Ajouter des hashtags
-        add_to_category: Ajouter à une catégorie
-        all_categories: Toutes les catégories Epsilon
-        categories: Catégories
-        category_created: Catégorie %{name} ajoutée.
-        category_deleted: Catégorie %{name} supprimée.
-        category_name: Nom de la catégorie
-        category_updated: Catégorie mise à jour.
-        column_title: Catégories
-        copy_button: Copier
-        create_button: Ajouter
-        dashboard_title: Catégories Epsilon
-        delete_button: Supprimer
-        delete_confirm: 'Supprimer %{name} ? Ses associations de hashtags et les abonnements des utilisateurs seront supprimés.'
-        hashtags_added:
-          one: '%{count} hashtag ajouté.'
-          other: '%{count} hashtags ajoutés.'
-        hashtags_copied:
-          one: '%{count} hashtag copié vers %{category}.'
-          other: '%{count} hashtags copiés vers %{category}.'
-        hashtags_migrated:
-          one: '%{count} hashtag déplacé vers %{category}.'
-          other: '%{count} hashtags déplacés vers %{category}.'
-        hashtags_removed:
-          one: '%{count} hashtag retiré.'
-          other: '%{count} hashtags retirés.'
-        migrate_button: Migrer
-        migrate_confirm: Déplacer les hashtags sélectionnés vers la catégorie choisie ?
-        migrate_target_missing: Catégorie cible introuvable.
-        migrate_target_prompt: Déplacer vers une catégorie…
-        no_categories: Ce tag n’est lié à aucune catégorie Epsilon.
-        no_hashtags: Aucun hashtag associé à cette catégorie pour le moment.
-        no_results: Aucune catégorie n’est associée à ce hashtag.
-        rename_button: Renommer
-        remove_button: Retirer
-        remove_confirm: Retirer les hashtags sélectionnés de cette catégorie ?
-        search_button: Rechercher
-        search_hashtag: Hashtag
-        search_placeholder: ex. ruby
-        search_results: Résultats de la recherche
-        tag_categories: Catégories Epsilon
-        view_all_hashtags:
-          one: Voir le seul hashtag
-          other: Voir les %{count} hashtags
-      curated_feeds:
-        create_button: Créer le fil
-        created: Fil d'actu créé
-        delete: Supprimer
-        deleted: Fil d'actu supprimé
-        description_label: Description (%{lang})
-        draft_count: Brouillons
-        edit: Modifier
-        edit_title: Modifier le fil d'actu
-        ends_at_label: Fin (optionnel)
-        feed_name: Nom
-        icon_label: Icône (optionnel)
-        name_label: Nom (%{lang})
-        new_title: Nouveau fil d'actu
-        no_feeds: Aucun fil d'actu — lance la tâche de seed ou crées-en un.
-        no_parent: "— fil de premier niveau"
-        parent_label: Fil parent
-        position_label: Position
-        protected: Le fil Découverte ne peut pas être supprimé.
-        published_count: Publiés
-        slug: Slug
-        slug_hint: Minuscules, chiffres et tirets — utilisé dans l'URL /discover.
-        slug_label: Slug (URL)
-        starts_at_label: Début (optionnel)
-        state: État
-        state_archived: Archivé
-        state_draft: Brouillon
-        state_label: État
-        state_published: Publié
-        studio_link: Ouvrir le studio de curation (la sélection du contenu se fait là-bas)
-        title: Fils d'actu
-        updated: Fil d'actu mis à jour
-        window: Fenêtre
-      settings_nav:
-        no_results: Aucune page trouvée
-        search: Rechercher un réglage
-        section_administration: Administration
-        section_settings: Paramètres
-        toggle_section: Afficher ou masquer cette section
     account_actions:
       action: Effectuer l'action
       already_silenced: Ce compte est déjà limité.
@@ -874,6 +576,304 @@ fr:
             2_feature_explanation: Lorsque des visiteur·euse·s s'inscrivent sur la page de profil d'un compte et confirment leur abonnement, des notifications par courriel seront envoyées lorsque le compte publie de nouveaux messages publics.
             3_privacy_policy_warning: L'équipe d'administration du serveur aura accès aux informations personnelles (adresses de courriel) collectées. Pour cette raison, la politique de confidentialité et les conditions d'utilisation du serveur doivent être mises à jour avant d'utiliser cette fonctionnalité.
             4_cost_warning: Les courriels peuvent entraîner des frais en fonction de la configuration de l'hébergement. Discutez avec votre hébergeur avant de l'activer, car cette fonctionnalité pourrait considérablement augmenter le nombre de courriels envoyés par votre serveur.
+    epsilon:
+      account_reviews:
+        analysis:
+          pending: Demande enregistrée à %{time}, en attente du prochain passage
+          request: Lancer une analyse
+          requested: Demande d'analyse enregistrée
+          stale: La demande de %{time} n'a pas encore été traitée — vérifier que l'outil de revue tourne côté serveur
+        empty: Rien ici pour le moment
+        entries:
+          add: Ajouter une entrée
+          confirm: Confirmer
+          deleted: Entrée supprimée
+          hits: Occurrences
+          kind: Type
+          saved: Entrée enregistrée
+          status: Statut
+          statuses:
+            candidate: Candidat
+            confirmed: Confirmé
+          title: Listes
+          value: Valeur
+        filter_title: Revue
+        infos: Infos
+        reason: Raison
+        reports:
+          title: Rapports
+        runs:
+          finished: Terminé
+          started: Démarré
+          stats: Détails
+          title: Exécutions
+        settings:
+          add: Ajouter un réglage
+          delete: Supprimer
+          deleted: Réglage supprimé
+          key: Clé
+          saved: Réglage enregistré
+          title: Réglages
+          value: Valeur
+        statuses:
+          kept: Validé
+          none: Sans revue
+          pending: En attente
+          rejected: Rejeté
+          review: À revoir
+          watch: Surveillance
+        title: Revue des inscriptions
+      accounts:
+        copied: Copié
+        copy: Copier la sélection
+        copy_none: Aucun compte coché
+        order:
+          most_followers: Plus d’abonnés
+          most_following: Plus d’abonnements
+          most_statuses: Plus de messages
+      ai_moderation:
+        health:
+          ago: il y a %{time}
+          ai_enabled: Modération IA
+          api_key: Clé API Mistral
+          attention: Intervention requise
+          configured: Configurée
+          disabled: Désactivée
+          enabled: Activée
+          failed_open: Publiés pendant une panne (à re-modérer)
+          missing: Manquante
+          needs_attention: Intervention manuelle requise
+          ok: Opérationnel
+          oldest_pending: Plus ancien en attente
+          pending_now: En attente de verdict
+          queue: File de modération
+          queue_value: "%{size} job(s), latence %{latency}s"
+          reaped_24h: Rattrapés par le filet de sécurité (24 h)
+          stuck: Bloqués (au-delà du délai)
+          title: Santé du pipeline
+        history:
+          avg_severity: Sévérité moy.
+          breakdown: Découpage
+          category: Catégorie
+          counters: Totaux
+          cw_tag: "(CW)"
+          date: Date
+          decision:
+            all: Toutes
+            approved: Approuvé
+            fail_open: Publié pendant une panne
+            manual_approved: Approuvé manuellement
+            manual_review: Revue manuelle
+            reaper_released: Rattrapé (job perdu)
+            rejected: Rejeté
+          decision_label: Décision
+          detail: Journal des événements
+          empty: Aucun événement pour l'instant.
+          period: Période
+          post: Post
+          range:
+            all: Toujours
+            day: 1 jour
+            month: 1 mois
+            week: 7 jours
+            year: 1 an
+          range_label: Plage
+          report: Signalement
+          search: Rechercher
+          search_placeholder: Rechercher par compte…
+          sensitive: Avec avertissement
+          severity: Sévérité
+          title: Historique de modération
+          top_accounts: Comptes les plus modérés
+          total: Total
+          view: Voir
+        moderations:
+          account: Compte
+          age: En attente depuis
+          approve: Approuver maintenant
+          approve_confirm: Publier ce post sans attendre le verdict de l'IA ? Il sera publié et distribué immédiatement.
+          approved: Post approuvé et publié.
+          attempts: Essais du reaper
+          content: Contenu
+          cw_removed: Avertissement de contenu retiré.
+          empty: Rien ici — le pipeline est dégagé.
+          filter: Filtre
+          filters:
+            needs_attention: Intervention requise (%{count})
+            pending: En attente (%{count})
+            rejected: Rejetés — préservés (%{count})
+            sensitive: Avertissement (%{count})
+            stuck: Bloqués (%{count})
+          manage: Gérer
+          rejected_hint: Ces posts ont été rejetés par l'IA et sont conservés (masqués, restaurables) jusqu'à la fin de la fenêtre de rétention. Restaurez un faux positif pour le republier.
+          remove_cw: Retirer l'avertissement
+          remove_cw_confirm: Retirer l'avertissement de contenu IA de ce post ?
+          restore: Restaurer
+          restore_confirm: Restaurer ce post ? Il sera republié et son strike automatique annulé.
+          restored: Post restauré et republié.
+          sensitive_hint: Ces posts publiés ont reçu un avertissement de contenu par l'IA. Retirez l'avertissement sur un faux positif — le post reste publié, seul l'avertissement est enlevé.
+          title: File de modération IA
+        remoderation:
+          button: Re-modérer maintenant
+          enqueued: Re-modération lancée — le backlog sera revérifié dès que l'API répond.
+        reports:
+          remove_cw_hint: Ce post est publié avec un avertissement de contenu ajouté par l'IA. Retirez-le s'il s'agit d'un faux positif — le post reste visible, seul l'avertissement est enlevé.
+          restore_hint: Ce post a été retiré par la modération IA et conservé. Restaurez-le s'il s'agit d'un faux positif — il sera republié et son strike automatique annulé.
+          restore_note: Restauré — ce post avait été rejeté par la modération IA mais rétabli comme faux positif. Il a été republié et son strike automatique annulé.
+        title: Paramètres de Modération IA
+        updated: Paramètres de modération IA mis à jour avec succès
+      badges:
+        account: Compte
+        account_add_button: Ajouter le badge
+        account_add_prompt: Choisir un badge…
+        account_added: Badge %{name} ajouté.
+        account_none: Ce compte n’a pas encore de badge.
+        account_not_found: Aucun compte local trouvé pour %{acct}.
+        account_remove_confirm: Retirer le badge %{name} de ce compte ?
+        account_removed: Badge retiré.
+        account_section_title: Badges de certification
+        active: Actif
+        all: Tous les badges
+        assign_button: Attribuer le badge
+        assign_hint: Saisis un nom d’utilisateur local (avec ou sans @) ou un e-mail. Un e-mail sans compte encore créé est mis en attente et attribué automatiquement à l’inscription.
+        assign_placeholder: nom d’utilisateur ou e-mail
+        assign_title: Attribuer à un compte
+        assigned: Badge attribué à %{acct}.
+        assigned_at: Attribué le
+        assigned_pending: Aucun compte pour %{email} pour l’instant — le badge est mis en attente et sera attribué automatiquement dès l’inscription.
+        badge: Badge
+        color: Couleur
+        created: Badge %{name} créé.
+        csv:
+          button: Importer le CSV
+          hint: Un identifiant par ligne (nom d’utilisateur local ou e-mail). Les comptes locaux correspondants reçoivent le badge tout de suite ; les e-mails sans compte sont mis en attente et attribués automatiquement à l’inscription. Les noms d’utilisateur inconnus sont ignorés.
+          missing_file: Merci de choisir un fichier CSV.
+          summary: 'Import terminé : %{assigned} attribué(s), %{skipped} déjà présent(s), %{pending} en attente d’inscription, %{not_found} introuvable(s).'
+          title: Import en masse
+        delete: Supprimer
+        delete_confirm: Supprimer le badge %{name} ? Il sera retiré de tous les comptes qui le portent.
+        deleted: Badge %{name} supprimé.
+        description: Description
+        description_hint: Affichée dans l’infobulle du badge. À garder courte.
+        edit: Modifier
+        empty: Aucun badge pour le moment.
+        hint: Les badges de certification s’affichent sur les profils et les posts locaux. Ils ne sont jamais fédérés vers les autres instances.
+        holders: Porteurs
+        holders_title: Comptes avec ce badge
+        icon: Icône
+        icon_hint: Choisis l’icône affichée sur le badge. Elle est teintée avec la couleur ci-dessus.
+        icon_more: Voir plus d’icônes
+        inactive: Inactif
+        is_active: Actif
+        is_active_hint: Un badge inactif reste attribué mais est masqué partout.
+        manage_holders: Gérer les porteurs
+        name: Nom
+        name_hint: Affiché comme libellé du badge et texte d’accessibilité.
+        new: Nouveau badge
+        no_holders: Aucun compte ne porte ce badge pour l’instant.
+        no_pending: Aucun grant en attente.
+        pending_email: E-mail
+        pending_hint: E-mails en attente d’un compte. Le badge est attribué automatiquement dès qu’un compte est confirmé avec cet e-mail.
+        pending_removed: Grant en attente retiré.
+        pending_title: Grants en attente (pas encore inscrits)
+        position: Priorité
+        position_hint: Les plus petits nombres s’affichent en premier. Le badge du haut est celui épinglé sur les posts.
+        remove_button: Retirer
+        remove_confirm: Retirer ce badge de @%{acct} ?
+        remove_pending_confirm: Retirer le grant en attente pour %{email} ?
+        removed: Badge retiré.
+        save: Enregistrer
+        status: Statut
+        title: Badges
+        updated: Badge %{name} mis à jour.
+      categorization:
+        add_category: Ajouter une catégorie
+        add_hashtags_button: Ajouter les hashtags
+        add_hashtags_hint: Un ou plusieurs hashtags, séparés par des espaces, virgules ou retours à la ligne. Les hashtags inconnus sont acceptés — le lien se fait automatiquement dès qu'un post les utilise.
+        add_hashtags_placeholder: chats, chiens, faune
+        add_hashtags_title: Ajouter des hashtags
+        add_to_category: Ajouter à une catégorie
+        all_categories: Toutes les catégories Epsilon
+        categories: Catégories
+        category_created: Catégorie %{name} ajoutée.
+        category_deleted: Catégorie %{name} supprimée.
+        category_name: Nom de la catégorie
+        category_updated: Catégorie mise à jour.
+        column_title: Catégories
+        copy_button: Copier
+        create_button: Ajouter
+        dashboard_title: Catégories Epsilon
+        delete_button: Supprimer
+        delete_confirm: Supprimer %{name} ? Ses associations de hashtags et les abonnements des utilisateurs seront supprimés.
+        hashtags_added:
+          one: "%{count} hashtag ajouté."
+          other: "%{count} hashtags ajoutés."
+        hashtags_copied:
+          one: "%{count} hashtag copié vers %{category}."
+          other: "%{count} hashtags copiés vers %{category}."
+        hashtags_migrated:
+          one: "%{count} hashtag déplacé vers %{category}."
+          other: "%{count} hashtags déplacés vers %{category}."
+        hashtags_removed:
+          one: "%{count} hashtag retiré."
+          other: "%{count} hashtags retirés."
+        migrate_button: Migrer
+        migrate_confirm: Déplacer les hashtags sélectionnés vers la catégorie choisie ?
+        migrate_target_missing: Catégorie cible introuvable.
+        migrate_target_prompt: Déplacer vers une catégorie…
+        no_categories: Ce tag n’est lié à aucune catégorie Epsilon.
+        no_hashtags: Aucun hashtag associé à cette catégorie pour le moment.
+        no_results: Aucune catégorie n’est associée à ce hashtag.
+        remove_button: Retirer
+        remove_confirm: Retirer les hashtags sélectionnés de cette catégorie ?
+        rename_button: Renommer
+        search_button: Rechercher
+        search_hashtag: Hashtag
+        search_placeholder: ex. ruby
+        search_results: Résultats de la recherche
+        tag_categories: Catégories Epsilon
+        view_all_hashtags:
+          one: Voir le seul hashtag
+          other: Voir les %{count} hashtags
+      curated_feeds:
+        create_button: Créer le fil
+        created: Fil d'actu créé
+        delete: Supprimer
+        deleted: Fil d'actu supprimé
+        description_label: Description (%{lang})
+        draft_count: Brouillons
+        edit: Modifier
+        edit_title: Modifier le fil d'actu
+        ends_at_label: Fin (optionnel)
+        feed_name: Nom
+        icon_label: Icône (optionnel)
+        name_label: Nom (%{lang})
+        new_title: Nouveau fil d'actu
+        no_feeds: Aucun fil d'actu — lance la tâche de seed ou crées-en un.
+        no_parent: "— fil de premier niveau"
+        parent_label: Fil parent
+        position_label: Position
+        protected: Le fil Découverte ne peut pas être supprimé.
+        published_count: Publiés
+        slug: Slug
+        slug_hint: Minuscules, chiffres et tirets — utilisé dans l'URL /discover.
+        slug_label: Slug (URL)
+        starts_at_label: Début (optionnel)
+        state: État
+        state_archived: Archivé
+        state_draft: Brouillon
+        state_label: État
+        state_published: Publié
+        studio_link: Ouvrir le studio de curation (la sélection du contenu se fait là-bas)
+        title: Fils d'actu
+        updated: Fil d'actu mis à jour
+        window: Fenêtre
+      settings_nav:
+        no_results: Aucune page trouvée
+        search: Rechercher un réglage
+        section_administration: Administration
+        section_settings: Paramètres
+        toggle_section: Afficher ou masquer cette section
     export_domain_allows:
       new:
         title: Importer les autorisations de domaine
@@ -1713,7 +1713,7 @@ fr:
       manual_review: Les inscriptions sur %{domain} passent par une revue manuelle de nos modérateurs. Pour les aider, écrivez un peu plus sur vous et pourquoi vous souhaitez créer un compte sur %{domain}.
       preamble: Avec un compte sur ce serveur Epsilon, vous pourrez suivre n'importe quelle autre personne du fediverse, quel que soit l'endroit où son compte est hébergé.
       title: Mettons les choses en place pour %{domain}.
-      username_example: "Exemple : jean_dupont75"
+      username_example: 'Exemple : jean_dupont75'
       vpn_warning: 'À noter : si vous utilisez un VPN, votre inscription a plus de chances d''être refusée.'
     status:
       account_status: État du compte
@@ -1864,55 +1864,55 @@ fr:
     auto: Auto
     native: Natif
     twemoji: Twemoji
-  epsilon_auth:
-    title: Un espace social plus sain.
-    description: Des profils mieux identifiés, une modération assistée par IA et un fil qui reste pertinent — sans le bruit habituel.
-    benefit_profiles_title: Profils fiables
-    benefit_profiles_copy: Des comptes mieux identifiés, moins de faux profils.
-    benefit_moderation_title: Modération par IA
-    benefit_moderation_copy: Les contenus sont vérifiés avant d'être diffusés.
-    benefit_feed_title: Fil pertinent
-    benefit_feed_copy: Choisissez vos thématiques, gardez la main sur votre feed.
-    show_password: Afficher le mot de passe
-    hide_password: Masquer le mot de passe
-    support_hint_html: Un problème pour vous connecter ou créer votre compte ? Si le souci persiste, écrivez-nous à %{email}.
-  epsilon_cat:
-    category_saved: "Abonnements mis à jour !"
-    save: "Sauvegarder mes choix"
-    vote:
-      has_voted: "a déjà voté pour cette catégorie sur ce post"
   epsilon:
-    categories:
-      news: "Actualités"
-      politics: "Politique"
-      economy: "Économie"
-      technology: "Technologie"
-      science: "Sciences"
-      health: "Santé"
-      education: "Éducation"
-      history: "Histoire"
-      philosophy: "Philosophie"
-      religion: "Religion & Spiritualité"
-      environment: "Environnement"
-      space: "Espace & Astronomie"
-      sports: "Sport"
-      gaming: "Jeux vidéo"
-      entertainment: "Divertissement"
-      movies_tv: "Cinéma & TV"
-      music: "Musique"
-      literature: "Livres & Littérature"
-      art_design: "Art & Design"
-      photography_video: "Photographie & Vidéo"
-      fashion_beauty: "Mode & Beauté"
-      food_gastronomy: "Cuisine & Gastronomie"
-      travel: "Voyage"
-      automotive: "Automobile & Mobilité"
-      home_garden: "Maison & Jardin"
-      animals: "Animaux"
-      family_lifestyle: "Famille & Lifestyle"
-      humor_memes: "Humour & Mèmes"
-      business_career: "Business & Carrière"
-      hobbies: "Loisirs & Passions"
+    moderation:
+      message:
+        deleted:
+          dm: "@%{username} Désolé, votre message a été bloqué par notre système de sécurité automatique. Motif détecté : %{reason}. Nous veillons à garder cet espace sûr pour tous."
+          reason: |-
+            Votre message a été supprimé par notre système automatisé (Motif : %{reason}, Score : %{score}).
+
+            Contenu original bloqué : "%{content}"
+        edit_reverted:
+          dm: "@%{username} Désolé, votre modification a été bloquée par notre système de sécurité automatique (Motif détecté : %{reason}). Nous avons restauré la version précédente de votre post."
+          reason: |-
+            La modification de l'auteur a été bloquée par notre système automatisé (Motif : %{reason}, Score : %{score}).
+
+            Contenu de modification bloqué : "%{content}"
+        review: "@%{username} Bonjour, votre post est en attente de validation manuelle par nos modérateurs car notre IA a détecté un risque potentiel (%{reason}). Il sera publié dès qu'un humain aura validé."
+      system:
+        edit_reject_report: |
+          [MODÉRATION IA — ÉDITION REJETÉE]
+          L'auteur a tenté de modifier un post en contenu interdit (motif : %{reason}, score : %{score}) ; la modification a été automatiquement annulée vers la dernière version approuvée, le post visible est donc la version sûre. Contenu incriminé : "%{content}"
+        reaper_report: |
+          [MODÉRATION IA — FILET DE SÉCURITÉ]
+          Ce statut n'a jamais été analysé par l'IA (son job de modération a été perdu). Il a été publié par le filet de sécurité (reaper) et nécessite une vérification manuelle.
+        reject_report: |
+          [MODÉRATION IA — RETRAIT AUTOMATIQUE]
+          Ce statut a été retiré par le système automatisé (motif : %{reason}, score : %{score}) et conservé pour vérification. Restaurez-le s'il s'agit d'un faux positif.
+        report: |
+          [MODÉRATION IA COMPLÈTE]
+          Alerte principale : %{reason} (Score: %{score})
+
+          Détail des risques :
+          %{details}
+  epsilon_auth:
+    benefit_feed_copy: Choisissez vos thématiques, gardez la main sur votre feed.
+    benefit_feed_title: Fil pertinent
+    benefit_moderation_copy: Les contenus sont vérifiés avant d'être diffusés.
+    benefit_moderation_title: Modération par IA
+    benefit_profiles_copy: Des comptes mieux identifiés, moins de faux profils.
+    benefit_profiles_title: Profils fiables
+    description: Des profils mieux identifiés, une modération assistée par IA et un fil qui reste pertinent — sans le bruit habituel.
+    hide_password: Masquer le mot de passe
+    show_password: Afficher le mot de passe
+    support_hint_html: Un problème pour vous connecter ou créer votre compte ? Si le souci persiste, écrivez-nous à %{email}.
+    title: Un espace social plus sain.
+  epsilon_cat:
+    category_saved: Abonnements mis à jour !
+    save: Sauvegarder mes choix
+    vote:
+      has_voted: a déjà voté pour cette catégorie sur ce post
   errors:
     '400': La demande que vous avez soumise est invalide ou mal formée.
     '403': Vous n’avez pas accès à cette page.
@@ -2449,6 +2449,29 @@ fr:
     preamble: Vous pouvez perdre des abonnés et des abonnements lorsque vous bloquez un domaine ou lorsque vos modérateurs décident de suspendre un serveur distant. Lorsque cela arrive, vous êtes en mesure de télécharger une liste de vos relations rompues, afin de l'inspecter et d'éventuellement l'importer sur un autre serveur.
     purged: Les informations sur ce serveur ont été purgées par les administrateurs du serveur.
     type: Evènement
+  simple_form:
+    hints:
+      epsilon_ai_moderation_setting:
+        ban_sexual: Score au-dessus duquel le contenu est automatiquement rejeté pour contenu sexuel (0.0 à 1.0)
+        ban_violence: Score au-dessus duquel le contenu est automatiquement rejeté pour violence (0.0 à 1.0)
+        ban_vulgarity: Score au-dessus duquel le contenu est automatiquement rejeté pour vulgarité (0.0 à 1.0)
+        custom_prompt: Instructions personnalisées pour le modérateur IA. L'échelle de notation, la liste des catégories et les exigences de format JSON sont automatiquement ajoutées et ne doivent pas être incluses ici.
+        review_threshold: Score au-dessus duquel le contenu est envoyé pour révision manuelle (0.0 à 1.0)
+        sensitive_sexual: Score au-dessus duquel le contenu est marqué comme sensible pour contenu sexuel (0.0 à 1.0)
+        sensitive_violence: Score au-dessus duquel le contenu est marqué comme sensible pour violence (0.0 à 1.0)
+        sensitive_vulgarity: Score au-dessus duquel le contenu est marqué comme sensible pour vulgarité (0.0 à 1.0)
+        use_native_moderation: Utiliser l'API de modération native de Mistral au lieu de la complétion de chat LLM
+    labels:
+      epsilon_ai_moderation_setting:
+        ban_sexual: Seuil de Bannissement - Contenu Sexuel
+        ban_violence: Seuil de Bannissement - Violence
+        ban_vulgarity: Seuil de Bannissement - Vulgarité
+        custom_prompt: Prompt IA Personnalisé
+        review_threshold: Seuil de Révision Manuelle
+        sensitive_sexual: Seuil Sensible - Contenu Sexuel
+        sensitive_violence: Seuil Sensible - Violence
+        sensitive_vulgarity: Seuil Sensible - Vulgarité
+        use_native_moderation: Utiliser l'API de Modération Native
   statuses:
     attached:
       audio:
@@ -2746,55 +2769,6 @@ fr:
     not_supported: Ce navigateur ne prend pas en charge les clés de sécurité
     otp_required: Pour utiliser les clés de sécurité, veuillez d'abord activer l'authentification à deux facteurs.
     registered_on: Inscrit le %{date}
-  epsilon:
-      moderation:
-        system:
-          report: |
-            [MODÉRATION IA COMPLÈTE]
-            Alerte principale : %{reason} (Score: %{score})
-
-            Détail des risques :
-            %{details}
-          reaper_report: |
-            [MODÉRATION IA — FILET DE SÉCURITÉ]
-            Ce statut n'a jamais été analysé par l'IA (son job de modération a été perdu). Il a été publié par le filet de sécurité (reaper) et nécessite une vérification manuelle.
-          reject_report: |
-            [MODÉRATION IA — RETRAIT AUTOMATIQUE]
-            Ce statut a été retiré par le système automatisé (motif : %{reason}, score : %{score}) et conservé pour vérification. Restaurez-le s'il s'agit d'un faux positif.
-          edit_reject_report: |
-            [MODÉRATION IA — ÉDITION REJETÉE]
-            L'auteur a tenté de modifier un post en contenu interdit (motif : %{reason}, score : %{score}) ; la modification a été automatiquement annulée vers la dernière version approuvée, le post visible est donc la version sûre. Contenu incriminé : "%{content}"
-        message:
-          deleted:
-            reason: "Votre message a été supprimé par notre système automatisé (Motif : %{reason}, Score : %{score}).\n\nContenu original bloqué : \"%{content}\""
-            dm: "@%{username} Désolé, votre message a été bloqué par notre système de sécurité automatique. Motif détecté : %{reason}. Nous veillons à garder cet espace sûr pour tous."
-          review: "@%{username} Bonjour, votre post est en attente de validation manuelle par nos modérateurs car notre IA a détecté un risque potentiel (%{reason}). Il sera publié dès qu'un humain aura validé."
-          edit_reverted:
-            dm: "@%{username} Désolé, votre modification a été bloquée par notre système de sécurité automatique (Motif détecté : %{reason}). Nous avons restauré la version précédente de votre post."
-            reason: "La modification de l'auteur a été bloquée par notre système automatisé (Motif : %{reason}, Score : %{score}).\n\nContenu de modification bloqué : \"%{content}\""
-  simple_form:
-    labels:
-      epsilon_ai_moderation_setting:
-        use_native_moderation: Utiliser l'API de Modération Native
-        custom_prompt: Prompt IA Personnalisé
-        ban_violence: Seuil de Bannissement - Violence
-        ban_vulgarity: Seuil de Bannissement - Vulgarité
-        ban_sexual: Seuil de Bannissement - Contenu Sexuel
-        sensitive_violence: Seuil Sensible - Violence
-        sensitive_vulgarity: Seuil Sensible - Vulgarité
-        sensitive_sexual: Seuil Sensible - Contenu Sexuel
-        review_threshold: Seuil de Révision Manuelle
-    hints:
-      epsilon_ai_moderation_setting:
-        use_native_moderation: Utiliser l'API de modération native de Mistral au lieu de la complétion de chat LLM
-        custom_prompt: "Instructions personnalisées pour le modérateur IA. L'échelle de notation, la liste des catégories et les exigences de format JSON sont automatiquement ajoutées et ne doivent pas être incluses ici."
-        ban_violence: Score au-dessus duquel le contenu est automatiquement rejeté pour violence (0.0 à 1.0)
-        ban_vulgarity: Score au-dessus duquel le contenu est automatiquement rejeté pour vulgarité (0.0 à 1.0)
-        ban_sexual: Score au-dessus duquel le contenu est automatiquement rejeté pour contenu sexuel (0.0 à 1.0)
-        sensitive_violence: Score au-dessus duquel le contenu est marqué comme sensible pour violence (0.0 à 1.0)
-        sensitive_vulgarity: Score au-dessus duquel le contenu est marqué comme sensible pour vulgarité (0.0 à 1.0)
-        sensitive_sexual: Score au-dessus duquel le contenu est marqué comme sensible pour contenu sexuel (0.0 à 1.0)
-        review_threshold: Score au-dessus duquel le contenu est envoyé pour révision manuelle (0.0 à 1.0)
   wrapstodon:
     description: Voir comment %{name} a utilisé Mastodon cette année !
     title: Wrapstodon %{year} pour %{name}
