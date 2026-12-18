@@ -5,6 +5,8 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-18
+
 ### Added
 
 - **Badge « nouveau contenu » sur les fils d'actu** : compteur rouge (plafonné 99+) sur les pilules home et les onglets `/discover` indiquant le nombre d'items publiés depuis la dernière visite de l'appareil (delta de `statuses_count`, mémoire `localStorage`, aucune donnée serveur), point agrégé sur l'entrée Accueil (sidebar + navbar mobile) depuis les autres pages ; l'API expose `latest_item_at` (1 requête groupée en plus, constante) et la liste se revalide en arrière-plan (TTL 2 min, retour au premier plan). `api/v1/epsilon/curation/curated_feeds_controller.rb`, `epsilon/hooks/use_curated_feeds_{seen,revalidation}.ts`.
