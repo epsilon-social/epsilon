@@ -42,7 +42,9 @@ import { useLocation, Link } from 'react-router-dom';
 import classNames from 'classnames';
 import { openModal } from 'mastodon/actions/modal';
 import { useAppDispatch } from 'mastodon/store';
+import { useCuratedFeedsHaveUnseen } from 'mastodon/epsilon/hooks/use_curated_feeds_seen';
 import { useHomeFeedLabel } from 'mastodon/epsilon/hooks/use_home_feed_label';
+import { fetchEpsilonCuratedFeeds } from 'mastodon/epsilon/store/curated_feeds_slice';
 import { useEpsilonCompose } from 'mastodon/features/epsilon/compose_modal';
 
 import { ColumnLink } from 'mastodon/features/ui/components/column_link';
@@ -199,6 +201,16 @@ const EpsilonSidebar = () => {
   const { openCompose } = useEpsilonCompose();
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const account = useAppSelector((state) => state.accounts.get(me));
+  const curatedUnseen = useCuratedFeedsHaveUnseen();
+
+  // The sidebar lives on every page: make sure the curated feeds list is
+  // loaded even when the user never passes through home, so the unread dot
+  // can show from any timeline (deduped by the slice condition).
+  useEffect(() => {
+    if (signedIn) {
+      dispatch(fetchEpsilonCuratedFeeds());
+    }
+  }, [dispatch, signedIn]);
 
   const handleLogoutClick = (e) => {
     e.preventDefault();
@@ -276,7 +288,9 @@ const EpsilonSidebar = () => {
         )}
 
         {signedIn && (
-          <ColumnLink to='/home' icon='home' iconComponent={HomeIcon} activeIconComponent={HomeActiveIcon} text={homeFeedLabel} className={getNavClass('/home', true)} />
+          /* Unread curated content elsewhere than home: dot on the entry
+             that leads to the pills (hidden while already on home). */
+          <ColumnLink to='/home' icon='home' iconComponent={HomeIcon} activeIconComponent={HomeActiveIcon} text={homeFeedLabel} className={classNames(getNavClass('/home', true), { 'epsilon-sidebar__item--unread-feeds': curatedUnseen })} />
         )}
 
         {signedIn && showFirehose && (

@@ -17,6 +17,7 @@ import { fetchNotificationPolicy } from 'mastodon/actions/notification_policies'
 import { fetchServer } from 'mastodon/actions/server';
 import { Icon } from 'mastodon/components/icon';
 import type { MastodonLocationDescriptor } from 'mastodon/components/router';
+import { useCuratedFeedsHaveUnseen } from 'mastodon/epsilon/hooks/use_curated_feeds_seen';
 import { useHomeFeedLabel } from 'mastodon/epsilon/hooks/use_home_feed_label';
 import { useEpsilonCompose } from 'mastodon/features/epsilon/compose_modal';
 import { useIdentity } from 'mastodon/identity_context';
@@ -45,7 +46,8 @@ const IconLabelButton: React.FC<{
   icon?: React.ReactNode;
   activeIcon?: React.ReactNode;
   title: string;
-}> = ({ to, icon, activeIcon, title }) => {
+  badge?: boolean;
+}> = ({ to, icon, activeIcon, title, badge = false }) => {
   const match = useRouteMatch(
     typeof to === 'string' ? to : (to.pathname ?? ''),
   );
@@ -57,7 +59,12 @@ const IconLabelButton: React.FC<{
       to={to}
       aria-label={title}
     >
-      {match && activeIcon ? activeIcon : icon}
+      <span className='epsilon-bottom-navbar__icon-wrap'>
+        {match && activeIcon ? activeIcon : icon}
+        {/* Hidden on the active destination — its own page then carries
+            the detail (e.g. per-pill dots on home). */}
+        {badge && !match && <span className='epsilon-bottom-navbar__badge' />}
+      </span>
     </NavLink>
   );
 };
@@ -185,6 +192,7 @@ export const EpsilonNavigationBar: React.FC = () => {
   const { signedIn } = useIdentity();
   const intl = useIntl();
   const homeFeedLabel = useHomeFeedLabel();
+  const curatedUnseen = useCuratedFeedsHaveUnseen();
 
   return (
     <div className='epsilon-bottom-navbar'>
@@ -202,6 +210,7 @@ export const EpsilonNavigationBar: React.FC = () => {
               to='/home'
               icon={<Icon id='' icon={HomeIcon} />}
               activeIcon={<Icon id='' icon={HomeActiveIcon} />}
+              badge={curatedUnseen}
             />
             <IconLabelButton
               title={intl.formatMessage(messages.explore)}

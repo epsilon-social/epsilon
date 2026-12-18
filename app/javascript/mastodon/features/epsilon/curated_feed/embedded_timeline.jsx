@@ -14,6 +14,8 @@ import { List as ImmutableList } from 'immutable';
 import { Redirect } from 'react-router-dom';
 
 import StatusList from 'mastodon/components/status_list';
+import { markCuratedFeedSeen, curatedFeedTotalCount } from 'mastodon/epsilon/hooks/use_curated_feeds_seen';
+import { selectEpsilonCuratedFeedsFlat } from 'mastodon/epsilon/store/curated_feeds_slice';
 import { expandEpsilonCuratedTimeline, selectEpsilonCuratedTimeline } from 'mastodon/epsilon/store/curated_timelines_slice';
 import { useAppDispatch, useAppSelector } from 'mastodon/store';
 
@@ -22,9 +24,21 @@ export const EpsilonCuratedTimeline = ({ slug, bindToDocument, scrollKeyPrefix =
   const timeline = useAppSelector((state) => selectEpsilonCuratedTimeline(state, slug));
   const statusIds = useMemo(() => ImmutableList(timeline?.statusIds ?? []), [timeline?.statusIds]);
 
+  // Baseline for the unread badge: the feed's current total of published
+  // items (may be undefined until the feeds list loads — re-marked then).
+  const feedsFlat = useAppSelector(selectEpsilonCuratedFeedsFlat);
+  const currentFeed = feedsFlat.find((feed) => feed.slug === slug);
+  const totalCount = currentFeed ? curatedFeedTotalCount(currentFeed) : undefined;
+
   useEffect(() => {
     dispatch(expandEpsilonCuratedTimeline({ slug }));
   }, [dispatch, slug]);
+
+  // Visiting the feed is what "seen" means — clears the unread badge on the
+  // home pills and the /discover tabs for this device.
+  useEffect(() => {
+    markCuratedFeedSeen(slug, totalCount);
+  }, [slug, totalCount]);
 
   const handleLoadMore = useCallback(() => {
     dispatch(expandEpsilonCuratedTimeline({ slug, loadMore: true }));

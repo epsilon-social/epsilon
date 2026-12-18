@@ -16,7 +16,10 @@ module Api
         feeds = ::Epsilon::Curation::CuratedFeed.top_level.ordered.includes(:children)
         feeds = staff_curator? ? feeds.where.not(state: :archived) : feeds.currently_active
         counts = ::Epsilon::Curation::FeedItem.published.group(:curated_feed_id).count
-        render json: feeds.map { |feed| feed_payload(feed, counts, with_children: true) }
+        # updated_at rather than created_at: items are drafted ahead of time
+        # and publication bumps updated_at — created_at would date the draft.
+        latest_item_times = ::Epsilon::Curation::FeedItem.published.group(:curated_feed_id).maximum(:updated_at)
+        render json: feeds.map { |feed| feed_payload(feed, counts, latest_item_times, with_children: true) }
       end
 
       def statuses
@@ -42,7 +45,7 @@ module Api
         current_user&.can?(:manage_taxonomies)
       end
 
-      def feed_payload(feed, counts, with_children: false)
+      def feed_payload(feed, counts, latest_item_times, with_children: false)
         payload = {
           id: feed.id.to_s,
           slug: feed.slug,
@@ -58,11 +61,17 @@ module Api
           # Published items only — lets public surfaces (pills, sidebar, tabs)
           # hide feeds that have nothing to show yet.
           statuses_count: counts.fetch(feed.id, 0),
+          # Freshness signal for the client-side "new content" dot on the
+          # pills (compared against a per-device last-visit timestamp).
+          latest_item_at: latest_item_times[feed.id]&.iso8601,
         }
 
         if with_children
           children = staff_curator? ? feed.children.reject(&:archived?) : feed.children.select(&:currently_active?)
-          payload[:children] = children.sort_by { |child| [child.position, child.id] }.map { |child| feed_payload(child, counts) }
+          payload[:children] = children.sort_by { |child| [child.position, child.id] }.map { |child| feed_payload(child, counts, latest_item_times) }
+          # A parent aggregates its children's content, so its freshness is
+          # the newest item across itself and its children.
+          payload[:latest_item_at] = ([payload[:latest_item_at]] + payload[:children].pluck(:latest_item_at)).compact.max
         end
 
         payload

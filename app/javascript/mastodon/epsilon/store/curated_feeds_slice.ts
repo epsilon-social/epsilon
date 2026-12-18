@@ -26,6 +26,9 @@ export interface ApiEpsilonCuratedFeed {
   starts_at: string | null;
   ends_at: string | null;
   statuses_count: number;
+  // Newest published item (newest across self and children for a parent) —
+  // drives the per-device "new content" dot on the pills.
+  latest_item_at: string | null;
   children?: ApiEpsilonCuratedFeed[];
 }
 
@@ -34,19 +37,43 @@ type QueryStatus = 'idle' | 'loading' | 'ready' | 'error';
 interface EpsilonCuratedFeedsState {
   feeds: ApiEpsilonCuratedFeed[];
   status: QueryStatus;
+  fetchedAt: number | null;
 }
 
 const initialState: EpsilonCuratedFeedsState = {
   feeds: [],
   status: 'idle',
+  fetchedAt: null,
 };
 
-export const fetchEpsilonCuratedFeeds = createAppAsyncThunk(
+// Minimum age of the list before a { revalidate: true } dispatch re-fetches
+// it — keeps the unread dots reasonably fresh without a realtime channel.
+// At 2 min, 1000 concurrently-visible clients cost ~8 light req/s.
+const REVALIDATE_AFTER_MS = 2 * 60 * 1000;
+
+export const fetchEpsilonCuratedFeeds = createAppAsyncThunk<
+  ApiEpsilonCuratedFeed[],
+  { revalidate?: boolean } | undefined
+>(
   'epsilon/curatedFeeds/fetch',
   () => apiRequestGet<ApiEpsilonCuratedFeed[]>('v1/epsilon/curated_feeds'),
   {
-    condition: (_arg, { getState }) =>
-      getState().epsilonCuratedFeeds.status === 'idle',
+    condition: (arg, { getState }) => {
+      const { status, fetchedAt } = getState().epsilonCuratedFeeds;
+
+      if (status === 'idle') {
+        return true;
+      }
+
+      // Stale-while-revalidate: a ready list is silently re-fetched once it
+      // is old enough; consumers keep rendering the previous payload.
+      return (
+        !!arg?.revalidate &&
+        status === 'ready' &&
+        fetchedAt !== null &&
+        Date.now() - fetchedAt > REVALIDATE_AFTER_MS
+      );
+    },
   },
 );
 
@@ -62,6 +89,7 @@ const epsilonCuratedFeedsSlice = createSlice({
       .addCase(fetchEpsilonCuratedFeeds.fulfilled, (state, action) => {
         state.feeds = action.payload;
         state.status = 'ready';
+        state.fetchedAt = Date.now();
       })
       .addCase(fetchEpsilonCuratedFeeds.rejected, (state) => {
         state.status = 'error';

@@ -32,7 +32,7 @@ $eps-navbar-height: 56px;
   --eps-bg-base:
     radial-gradient(
       circle at 15% 10%,
-      rgba(215, 251, 252, 70%) 0%,
+      rgba(69, 113, 255, 20%) 0%,
       transparent 55%
     ),
     radial-gradient(
@@ -57,6 +57,11 @@ $eps-navbar-height: 56px;
   --eps-nav-active-text: #fff;
   --eps-brand-primary: #4571ff;
   --eps-text-on-brand: #fff;
+
+  // Sub-nav pills (Explore tabs, notification filters, feed pills…).
+  --eps-pill-text: var(--eps-text-secondary);
+  --eps-pill-active-bg: var(--eps-brand-primary);
+  --eps-pill-active-text: #fff;
   --eps-radius: 24px;
   --eps-radius-pill: 9999px;
   --eps-btn-primary-bg: #111;
@@ -123,11 +128,17 @@ $eps-navbar-height: 56px;
   --eps-nav-hover: rgba(255, 255, 255, 5%);
   --eps-nav-active-bg: #000;
   --eps-nav-active-text: #fff;
-  --eps-brand-primary: #84c3ff;
 
-  // Dark text on the light-blue dark-theme brand (same choice as the active
-  // filter pills), white would lack contrast.
-  --eps-text-on-brand: #16171a;
+  // Same blue as the compose "Post" button (--eps-button-brand): the former
+  // light blue (#84c3ff) read washed-out on filled surfaces.
+  --eps-brand-primary: #5d95ff;
+  --eps-text-on-brand: #fff;
+
+  // Sub-nav pills: inactive labels near-white instead of the grey
+  // secondary text.
+  --eps-pill-text: rgba(255, 255, 255, 88%);
+  --eps-pill-active-bg: var(--eps-brand-primary);
+  --eps-pill-active-text: #fff;
   --eps-compose-border: rgba(255, 255, 255, 8%);
   --eps-box-shadow: rgba(0, 0, 0, 35%) 0px 8px 13px;
   --eps-shadow-card:
@@ -2959,6 +2970,9 @@ body.theme-system {
 .notification__filter-bar a,
 .notification__filter-bar button {
   flex: 0 0 auto !important;
+
+  // Anchor for the absolutely-positioned unread dot (.epsilon-pill-dot).
+  position: relative !important;
   margin-inline: auto !important;
   width: auto !important;
   white-space: nowrap !important;
@@ -2971,7 +2985,7 @@ body.theme-system {
   padding: 10px 20px !important;
   font-size: 0.875rem !important;
   font-weight: 400 !important;
-  color: var(--eps-text-secondary) !important;
+  color: var(--eps-pill-text) !important;
   text-decoration: none !important;
   transition: all 0.25s ease !important;
   margin-bottom: 24px;
@@ -2994,9 +3008,31 @@ body.theme-system {
   &.active,
   &--active {
     font-weight: 800 !important;
-    color: #16171a !important;
-    background: linear-gradient(90deg, #ccdbff 0%, #a6c4ff 100%) !important;
+    color: var(--eps-pill-active-text) !important;
+    background: var(--eps-pill-active-bg) !important;
   }
+}
+
+// Unread count badge on the sub-nav pills: new curated items since this
+// device last opened the feed (capped at "99+" by the JS formatter). Never
+// rendered on the active pill — opening the feed marks it seen and unmounts
+// the badge. Same red as the notification badge: one alert hue across the
+// app, works in both themes.
+.epsilon-pill-badge {
+  position: absolute;
+  top: 1px;
+  inset-inline-end: 4px;
+  box-sizing: border-box;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--eps-radius-pill);
+  background: #ff5d5d;
+  color: #fff;
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
 }
 
 // ==========================================
@@ -3099,7 +3135,7 @@ body.theme-system {
   border: none;
   border-radius: var(--eps-radius-pill);
   background: transparent;
-  color: var(--eps-text-secondary);
+  color: var(--eps-pill-text);
   font-size: 0.8125rem;
   font-weight: 400;
   white-space: nowrap;
@@ -3112,8 +3148,8 @@ body.theme-system {
   }
 
   &.active {
-    background: linear-gradient(90deg, #ccdbff 0%, #a6c4ff 100%);
-    color: #16171a;
+    background: var(--eps-pill-active-bg);
+    color: var(--eps-pill-active-text);
     font-weight: 500;
   }
 }
@@ -4578,6 +4614,24 @@ html:not(.reduce-motion) {
 
 .epsilon-sidebar__item--active {
   font-weight: 700 !important;
+}
+
+// Curated-feeds unread dot on the sidebar "Home" entry — hidden while the
+// entry is active: the home pills then surface it feed by feed.
+.epsilon-sidebar__item--unread-feeds {
+  position: relative;
+
+  &:not(.epsilon-sidebar__item--active)::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    inset-inline-end: 12px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ff5d5d; // same red as the notification badge
+    transform: translateY(-50%);
+  }
 }
 
 // END EPSILON EXPERIMENT : NAV HIERARCHY BY WEIGHT

@@ -14,6 +14,7 @@ import { EpsilonHomeFilter } from './epsilon_home_filter';
 import { EpsilonHomeFeedPills } from './epsilon_home_feed_pills';
 import EpsilonStoreBadges from './epsilon_store_badges';
 
+import { useEpsilonCuratedFeedsRevalidation } from 'mastodon/epsilon/hooks/use_curated_feeds_revalidation';
 import { InlineFollowSuggestions } from 'mastodon/features/home_timeline/components/inline_follow_suggestions';
 import { useIdentity } from 'mastodon/identity_context';
 import { EpsilonAnnouncements } from 'mastodon/features/epsilon/announcements';
@@ -39,6 +40,10 @@ const EpsilonLayoutContent = ({ children }) => {
       !!state.compose.get('in_reply_to') ||
       !!state.compose.get('quoted_status_id'),
   );
+
+  // Keeps the curated feeds list (and thus the unread dots) fresh while the
+  // app stays open — foreground return + slow interval, TTL-gated.
+  useEpsilonCuratedFeedsRevalidation();
 
   useEffect(() => {
     let timer;

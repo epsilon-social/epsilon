@@ -7,11 +7,16 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Added
 
+- **Badge « nouveau contenu » sur les fils d'actu** : compteur rouge (plafonné 99+) sur les pilules home et les onglets `/discover` indiquant le nombre d'items publiés depuis la dernière visite de l'appareil (delta de `statuses_count`, mémoire `localStorage`, aucune donnée serveur), point agrégé sur l'entrée Accueil (sidebar + navbar mobile) depuis les autres pages ; l'API expose `latest_item_at` (1 requête groupée en plus, constante) et la liste se revalide en arrière-plan (TTL 2 min, retour au premier plan). `api/v1/epsilon/curation/curated_feeds_controller.rb`, `epsilon/hooks/use_curated_feeds_{seen,revalidation}.ts`.
 - **Catégories par compte (auto-catégorisation AUTHOR)** : un compte peut porter plusieurs catégories ; chacun de ses nouveaux posts est catégorisé source `AUTHOR` (confiance 100) en plus du scoring hashtag, qui n'est plus un fallback mais une union (cap 3 inchangé côté hashtags, distribution 3/h inchangée). Nouvelle table `epsilon_account_category_assignments` (remplace `account_category_overrides`, copie puis drop en post-migration, zero-downtime). Backfill optionnel sans injection de feed : `rake epsilon:categorization:backfill_author_categories[jours]`. `categorize_status_worker.rb`, `account_category_assignment.rb`.
 - **Admin catégories : gestion des comptes et imports CSV** : sur `/admin/epsilon/categories/:id`, section Comptes (ajout par handle avec récupération webfinger des fédérés inconnus, retrait, import CSV un compte par ligne) ; sur l'index, import global `compte,categorie` (catégorie par slug ou nom FR/EN, en-tête facultative, fédérés inconnus récupérés en arrière-plan, introuvables listés dans le résumé). CSV plafonnés à 1 Mo et nettoyés UTF-8. `admin/epsilon/categories_controller.rb`.
 
 ### Changed
 
+- **Labels de sous-page actifs en bleu marque** : les pilules de sous-navigation (onglets Explore/« Ce serveur », filtres de notifications, pilules des fils, scopes du Firehose) passent du gradient pastel à des tokens pilules dédiés (fond brand, texte blanc, labels inactifs quasi blancs en dark) ; fondu de débordement des pilules allongé 48 → 96 px pour signaler le scroll sur mobile (`styles/epsilon/layout.scss`, `epsilon_home_pills.scss`).
+- **Thème dark : bleu marque aligné sur le bouton Post** : `--eps-brand-primary` dark passe de `#84c3ff` à `#5d95ff`, texte on-brand en blanc, partout où le token est consommé (`styles/epsilon/layout.scss`).
+- **Dev : détection du dev-server Vite durcie** : `devServerConnectTimeout` monté à 500 ms (le défaut de 10 ms ratait sous charge et déclenchait des full builds parasites). `config/vite.json`.
+- **Fond light teinté marque** : le halo haut-gauche du mesh passe du cyan au bleu marque dilué (`styles/epsilon/layout.scss`).
 - **Refonte des pages admin catégories** : mise en page en cartes sur tokens `--eps-*` (la palette admin native fuyait du mauve), champs et tableaux stylisés, focus anneau marque, contraste élevé géré. `styles/epsilon/admin_categories.scss`.
 
 ## [0.10.4] - 2026-12-14

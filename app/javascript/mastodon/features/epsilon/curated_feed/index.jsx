@@ -19,6 +19,12 @@ import { NavLink } from 'react-router-dom';
 import BreakingNewsIcon from '@/material-icons/400-24px/breaking_news.svg?react';
 import Column from 'mastodon/components/column';
 import ColumnHeader from 'mastodon/components/column_header';
+import {
+  useCuratedFeedsSeen,
+  seedCuratedFeedsSeenBaseline,
+  curatedFeedUnseenCount,
+  formatUnseenCount,
+} from 'mastodon/epsilon/hooks/use_curated_feeds_seen';
 import { fetchEpsilonCuratedFeeds, selectEpsilonCuratedFeedsWithContent } from 'mastodon/epsilon/store/curated_feeds_slice';
 import { useAppDispatch, useAppSelector } from 'mastodon/store';
 
@@ -40,11 +46,20 @@ const EpsilonCuratedFeedPage = ({ params, multiColumn }) => {
   // land on the first non-empty feed (falls back to the default slug so the
   // page still renders — with its empty state — when everything is empty).
   const feeds = useAppSelector(selectEpsilonCuratedFeedsWithContent);
+  const seen = useCuratedFeedsSeen();
   const slug = params?.slug ?? feeds[0]?.slug ?? EPSILON_DEFAULT_CURATED_SLUG;
 
   useEffect(() => {
     dispatch(fetchEpsilonCuratedFeeds());
   }, [dispatch]);
+
+  // First load ever: baseline the current feeds as seen, so unread dots
+  // only ever point at content published from now on.
+  useEffect(() => {
+    if (feeds.length > 0) {
+      seedCuratedFeedsSeenBaseline(feeds);
+    }
+  }, [feeds]);
 
   const handleHeaderClick = useCallback(() => columnRef.current?.scrollTop(), []);
 
@@ -67,6 +82,12 @@ const EpsilonCuratedFeedPage = ({ params, multiColumn }) => {
             <NavLink key={feed.id} exact to={feed.slug === EPSILON_DEFAULT_CURATED_SLUG ? '/discover' : `/discover/${feed.slug}`}>
               <div>
                 {categoryDisplayName(intl, feed)}
+                {/* New items since this device last opened the feed. */}
+                {curatedFeedUnseenCount(feed, seen) > 0 && (
+                  <span className='epsilon-pill-badge' aria-hidden='true'>
+                    {formatUnseenCount(curatedFeedUnseenCount(feed, seen))}
+                  </span>
+                )}
                 {/* Non-live feed: the API only serves it to staff curators. */}
                 {feed.state === 'draft' && (
                   <span className='epsilon-curated-feed-badge'>

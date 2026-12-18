@@ -6,6 +6,7 @@
       "~/styles/entrypoints/*.scss"
     ],
     "devServerConnectionCheck": true,
+    "devServerConnectTimeout": 0.5,
     "watchAdditionalPaths": []
   },
   "production": {

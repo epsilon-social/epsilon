@@ -1,7 +1,7 @@
 // Epsilon — curated feed pills on top of the home column.
 // The bar itself rides on the themed .account__section-headline pills (same
-// gradient active state as the Explore tabs, defined in layout.scss); this
-// partial only hosts home-specific spacing tweaks.
+// brand-filled active state as the Explore tabs, defined in layout.scss);
+// this partial only hosts home-specific spacing tweaks.
 
 .epsilon-home-pills {
   margin-bottom: 0 !important;
@@ -33,12 +33,15 @@
   );
   scroll-snap-type: x proximity;
 
+  // Long fades: the partially-faded pill must clearly read as "there is
+  // more to scroll" on narrow screens, where a short fade looks like a
+  // finished row.
   &--fade-left {
-    --eps-pills-fade-left: 48px;
+    --eps-pills-fade-left: 96px;
   }
 
   &--fade-right {
-    --eps-pills-fade-right: 48px;
+    --eps-pills-fade-right: 96px;
   }
 
   a {
