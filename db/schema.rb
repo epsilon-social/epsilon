@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_03_094612) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_165530) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -22,13 +22,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_03_094612) do
     t.datetime "updated_at", precision: nil, null: false
     t.string "uri", default: "", null: false
     t.index ["account_id", "uri"], name: "index_account_aliases_on_account_id_and_uri", unique: true
-  end
-
-  create_table "account_category_overrides", primary_key: "account_id", force: :cascade do |t|
-    t.bigint "category_master_id"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["category_master_id"], name: "index_account_category_overrides_on_category_master_id"
   end
 
   create_table "account_conversations", force: :cascade do |t|
@@ -568,6 +561,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_03_094612) do
     t.index ["account_id", "epsilon_badge_id"], name: "idx_unique_epsilon_account_badges", unique: true
     t.index ["account_id"], name: "index_epsilon_account_badges_on_account_id"
     t.index ["epsilon_badge_id"], name: "index_epsilon_account_badges_on_epsilon_badge_id"
+  end
+
+  create_table "epsilon_account_category_assignments", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "category_master_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "category_master_id"], name: "idx_unique_epsilon_account_category_assignments", unique: true
+    t.index ["category_master_id"], name: "idx_epsilon_account_category_assignments_category"
   end
 
   create_table "epsilon_account_reviews", force: :cascade do |t|
@@ -1822,7 +1824,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_03_094612) do
   end
 
   add_foreign_key "account_aliases", "accounts", on_delete: :cascade
-  add_foreign_key "account_category_overrides", "category_masters"
   add_foreign_key "account_conversations", "accounts", on_delete: :cascade
   add_foreign_key "account_conversations", "conversations", on_delete: :cascade
   add_foreign_key "account_deletion_requests", "accounts", on_delete: :cascade
@@ -1879,6 +1880,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_03_094612) do
   add_foreign_key "email_domain_blocks", "email_domain_blocks", column: "parent_id", on_delete: :cascade
   add_foreign_key "email_subscriptions", "accounts", on_delete: :cascade
   add_foreign_key "epsilon_account_badges", "epsilon_badges"
+  add_foreign_key "epsilon_account_category_assignments", "accounts", on_delete: :cascade
+  add_foreign_key "epsilon_account_category_assignments", "category_masters"
   add_foreign_key "epsilon_account_reviews", "accounts", column: "decided_by_account_id", on_delete: :nullify
   add_foreign_key "epsilon_account_reviews", "accounts", on_delete: :cascade
   add_foreign_key "epsilon_ai_metadata", "statuses", on_delete: :cascade

@@ -783,6 +783,15 @@ fr:
         title: Badges
         updated: Badge %{name} mis à jour.
       categorization:
+        account: Compte
+        account_already_assigned: "@%{acct} est déjà dans cette catégorie."
+        account_assigned: "@%{acct} ajouté à cette catégorie."
+        account_not_found: Aucun compte %{acct} n'est connu de ce serveur.
+        account_removed: Compte retiré de cette catégorie.
+        accounts_hint: Les nouveaux posts de ces comptes sont automatiquement classés dans cette catégorie.
+        accounts_title: Comptes
+        add_account_button: Ajouter le compte
+        add_account_placeholder: "@utilisateur ou utilisateur@domaine"
         add_category: Ajouter une catégorie
         add_hashtags_button: Ajouter les hashtags
         add_hashtags_hint: Un ou plusieurs hashtags, séparés par des espaces, virgules ou retours à la ligne. Les hashtags inconnus sont acceptés — le lien se fait automatiquement dès qu'un post les utilise.
@@ -790,6 +799,7 @@ fr:
         add_hashtags_title: Ajouter des hashtags
         add_to_category: Ajouter à une catégorie
         all_categories: Toutes les catégories Epsilon
+        assigned_since: Ajouté le
         categories: Catégories
         category_created: Catégorie %{name} ajoutée.
         category_deleted: Catégorie %{name} supprimée.
@@ -798,6 +808,19 @@ fr:
         column_title: Catégories
         copy_button: Copier
         create_button: Ajouter
+        csv_category_button: Importer le CSV
+        csv_category_hint: Un compte par ligne (nom d'utilisateur local, ou utilisateur@domaine). Les comptes fédérés inconnus sont récupérés en arrière-plan, relancez l'import ensuite.
+        csv_category_title: Import en masse
+        csv_global_button: Importer le CSV
+        csv_global_hint: Un compte et une catégorie par ligne, au format utilisateur,categorie. La catégorie correspond à un slug ou à un nom anglais/français, sans tenir compte de la casse. Une ligne d'en-tête est ignorée. Les comptes fédérés inconnus sont récupérés en arrière-plan.
+        csv_global_title: Import global de comptes
+        csv_missing_file: Veuillez choisir un fichier CSV.
+        csv_not_found_list: 'Introuvables : %{list}.'
+        csv_resolving:
+          one: "%{count} compte fédéré inconnu : sa récupération est lancée en arrière-plan, relancez le même import dans quelques minutes pour l'assigner."
+          other: "%{count} comptes fédérés inconnus : leur récupération est lancée en arrière-plan, relancez le même import dans quelques minutes pour les assigner."
+        csv_summary: 'Import terminé : %{assigned} ajoutés, %{skipped} déjà assignés, %{account_not_found} comptes introuvables, %{category_not_found} lignes avec une catégorie inconnue.'
+        csv_too_large: Le fichier CSV est trop volumineux (1 Mo maximum).
         dashboard_title: Catégories Epsilon
         delete_button: Supprimer
         delete_confirm: Supprimer %{name} ? Ses associations de hashtags et les abonnements des utilisateurs seront supprimés.
@@ -817,12 +840,16 @@ fr:
         migrate_confirm: Déplacer les hashtags sélectionnés vers la catégorie choisie ?
         migrate_target_missing: Catégorie cible introuvable.
         migrate_target_prompt: Déplacer vers une catégorie…
+        no_accounts: Aucun compte assigné à cette catégorie pour le moment.
         no_categories: Ce tag n’est lié à aucune catégorie Epsilon.
         no_hashtags: Aucun hashtag associé à cette catégorie pour le moment.
         no_results: Aucune catégorie n’est associée à ce hashtag.
+        remove_account_button: Retirer
+        remove_account_confirm: Retirer @%{acct} de cette catégorie ? Ses futurs posts n'y seront plus classés automatiquement.
         remove_button: Retirer
         remove_confirm: Retirer les hashtags sélectionnés de cette catégorie ?
         rename_button: Renommer
+        rename_title: Noms
         search_button: Rechercher
         search_hashtag: Hashtag
         search_placeholder: ex. ruby

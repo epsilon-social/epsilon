@@ -5,7 +5,16 @@ module Admin
     class CategoriesController < Admin::BaseController
       CATEGORIES_PER_PAGE = 25
       HASHTAGS_PER_PAGE = 50
+      ACCOUNTS_PER_PAGE = 50
       PREVIEW_LIMIT = 20
+      # Far above any legitimate import (400 accounts ~ 10 KB); keeps a hostile
+      # or accidental upload from being slurped into memory.
+      MAX_CSV_SIZE = 1.megabyte
+      # Flash messages live in the session cookie (~4 KB): list only the first
+      # few unresolved identifiers.
+      NOT_FOUND_LIST_LIMIT = 10
+      HEADER_IDENTIFIER_CELLS = %w(username account acct compte utilisateur).freeze
+      HEADER_CATEGORY_CELLS = %w(category categorie catégorie).freeze
 
       def index
         authorize :tag, :index?
@@ -40,6 +49,11 @@ module Admin
         @hashtags = @category.hashtag_mappings.order(:hashtag).page(params[:page]).per(HASHTAGS_PER_PAGE)
         @tags = resolve_tags(@hashtags.map(&:hashtag))
         @other_categories = ::Epsilon::Categorization::CategoryMaster.active.where.not(id: @category.id).order(:name)
+        @account_assignments = @category.account_category_assignments
+          .includes(:account)
+          .order(created_at: :desc)
+          .page(params[:accounts_page])
+          .per(ACCOUNTS_PER_PAGE)
       end
 
       def create
@@ -114,6 +128,84 @@ module Admin
         redirect_to admin_epsilon_category_path(@category), notice: t('admin.epsilon.categorization.hashtags_added', count: added)
       end
 
+      def assign_account
+        authorize :tag, :update?
+
+        @category = ::Epsilon::Categorization::CategoryMaster.find(params[:id])
+        account = resolve_known_account(params[:acct]) || fetch_remote_account(params[:acct])
+
+        if account.nil?
+          redirect_to admin_epsilon_category_path(@category), alert: t('admin.epsilon.categorization.account_not_found', acct: params[:acct].to_s.strip)
+        elsif @category.account_category_assignments.find_or_create_by!(account: account).previously_new_record?
+          redirect_to admin_epsilon_category_path(@category), notice: t('admin.epsilon.categorization.account_assigned', acct: account.pretty_acct)
+        else
+          redirect_to admin_epsilon_category_path(@category), notice: t('admin.epsilon.categorization.account_already_assigned', acct: account.pretty_acct)
+        end
+      end
+
+      def remove_account
+        authorize :tag, :update?
+
+        @category = ::Epsilon::Categorization::CategoryMaster.find(params[:id])
+        @category.account_category_assignments.where(account_id: params[:account_id]).destroy_all
+
+        redirect_to admin_epsilon_category_path(@category), notice: t('admin.epsilon.categorization.account_removed')
+      end
+
+      # Per-category import: one account identifier per line (first column when
+      # the file has several).
+      def import_accounts_csv
+        authorize :tag, :update?
+
+        @category = ::Epsilon::Categorization::CategoryMaster.find(params[:id])
+
+        if (error = csv_file_error(params[:file]))
+          redirect_to admin_epsilon_category_path(@category), alert: error
+          return
+        end
+
+        result = new_import_result
+
+        csv_rows(params[:file]).each do |row|
+          identifier = row.first.to_s.strip
+          next if identifier.blank?
+
+          assign_identifier(@category, identifier, result)
+        end
+
+        redirect_to admin_epsilon_category_path(@category), notice: csv_summary(result)
+      end
+
+      # Global import: `identifier,category` rows, where the category cell
+      # matches a slug or an EN/FR name (case-insensitive).
+      def import_assignments_csv
+        authorize :tag, :update?
+
+        if (error = csv_file_error(params[:file]))
+          redirect_to admin_epsilon_categories_path, alert: error
+          return
+        end
+
+        lookup = category_lookup
+        result = new_import_result
+
+        csv_rows(params[:file]).each do |row|
+          identifier = row.first.to_s.strip
+          category_name = row.second.to_s.strip
+          next if identifier.blank? && category_name.blank?
+
+          category = lookup[category_name.downcase]
+
+          if category.nil?
+            result[:category_not_found] += 1
+          else
+            assign_identifier(category, identifier, result)
+          end
+        end
+
+        redirect_to admin_epsilon_categories_path, notice: csv_summary(result)
+      end
+
       private
 
       def parse_hashtags(raw)
@@ -178,6 +270,120 @@ module Admin
         end
 
         slug
+      end
+
+      # Resolves `username` or `username@domain` (leading @ tolerated) to a
+      # local or already-known federated account. No network here: the webfinger
+      # fallbacks below decide per flow how to fetch unknown remote accounts.
+      def resolve_known_account(identifier)
+        value = identifier.to_s.strip.delete_prefix('@')
+        return if value.blank?
+
+        username, domain = value.split('@', 2)
+        # A full handle on our own domain is a local account: locals are stored
+        # with a nil domain, so find_remote would never match (and the CSV flow
+        # would enqueue a webfinger fetch that can never assign it).
+        domain = nil if domain.present? && TagManager.instance.local_domain?(domain)
+        domain.present? ? Account.find_remote(username, domain) : Account.find_local(username)
+      end
+
+      # Single-account form only: one synchronous webfinger fetch lets admins
+      # paste any fediverse handle. CSV imports must stay off the network (400
+      # sequential fetches would time the request out) and enqueue instead.
+      def fetch_remote_account(identifier)
+        value = identifier.to_s.strip.delete_prefix('@')
+        return unless value.include?('@')
+
+        ResolveAccountService.new.call(value)
+      rescue => e
+        Rails.logger.warn("[Epsilon] Account fetch failed for #{value}: #{e.class}")
+        nil
+      end
+
+      def assign_identifier(category, identifier, result)
+        value = identifier.strip.delete_prefix('@')
+        account = resolve_known_account(value)
+
+        if account
+          if category.account_category_assignments.find_or_create_by!(account: account).previously_new_record?
+            result[:assigned] += 1
+          else
+            result[:skipped] += 1
+          end
+        elsif value.include?('@')
+          # Unknown federated account: fetch it in the background; re-running
+          # the same import once resolved assigns it (idempotent).
+          ResolveAccountWorker.perform_async(value)
+          result[:resolving] += 1
+        else
+          result[:account_not_found] += 1
+          result[:not_found_list] << identifier
+        end
+      end
+
+      def csv_file_error(file)
+        return t('admin.epsilon.categorization.csv_missing_file') if file.blank?
+
+        t('admin.epsilon.categorization.csv_too_large') if file.size > MAX_CSV_SIZE
+      end
+
+      # Accepts a plain list or a CSV; blank rows and an optional header row
+      # are ignored. Invalid UTF-8 bytes are scrubbed out so a binary upload
+      # degrades into not-found rows instead of a database encoding error.
+      def csv_rows(file)
+        content = file.read.force_encoding(Encoding::UTF_8).scrub('')
+        rows = CSV.parse(content).reject { |row| row.all? { |cell| cell.to_s.strip.blank? } }
+        rows.shift if header_row?(rows.first)
+        rows
+      rescue CSV::MalformedCSVError
+        []
+      end
+
+      def header_row?(row)
+        return false if row.nil?
+
+        first = row.first.to_s.strip.delete_prefix('@').downcase
+        second = row.second.to_s.strip.downcase
+
+        HEADER_IDENTIFIER_CELLS.include?(first) || HEADER_CATEGORY_CELLS.include?(second)
+      end
+
+      # Matches a CSV category cell against slugs and EN/FR names, all
+      # case-insensitively.
+      def category_lookup
+        ::Epsilon::Categorization::CategoryMaster.active.each_with_object({}) do |category, lookup|
+          keys = [category.slug, category.name, *category.name_translations.to_h.values]
+          keys.each { |key| lookup[key.to_s.strip.downcase] = category if key.present? }
+        end
+      end
+
+      def new_import_result
+        result = Hash.new(0)
+        result[:not_found_list] = []
+        result
+      end
+
+      def csv_summary(result)
+        parts = [
+          t(
+            'admin.epsilon.categorization.csv_summary',
+            assigned: result[:assigned],
+            skipped: result[:skipped],
+            account_not_found: result[:account_not_found],
+            category_not_found: result[:category_not_found]
+          ),
+        ]
+
+        parts << t('admin.epsilon.categorization.csv_resolving', count: result[:resolving]) if result[:resolving].positive?
+        parts << t('admin.epsilon.categorization.csv_not_found_list', list: not_found_preview(result[:not_found_list])) if result[:not_found_list].any?
+
+        parts.join(' ')
+      end
+
+      def not_found_preview(identifiers)
+        shown = identifiers.first(NOT_FOUND_LIST_LIMIT)
+        rest = identifiers.size - shown.size
+        rest.positive? ? "#{shown.join(', ')} (+#{rest})" : shown.join(', ')
       end
 
       def resolve_tags(hashtags)

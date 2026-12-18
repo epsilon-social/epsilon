@@ -19,7 +19,8 @@ class Epsilon::Categorization::CategoryMaster < ApplicationRecord
   TRANSLATED_LOCALES = %w(en fr).freeze
 
   has_many :hashtag_mappings, dependent: :destroy
-  has_many :account_category_overrides, dependent: :destroy
+  has_many :account_category_assignments, class_name: 'Epsilon::Categorization::AccountCategoryAssignment', dependent: :destroy
+  has_many :assigned_accounts, through: :account_category_assignments, source: :account
   has_many :category_votes, dependent: :destroy
   has_many :local_post_categorizations, dependent: :destroy
   has_many :category_subscriptions, dependent: :destroy

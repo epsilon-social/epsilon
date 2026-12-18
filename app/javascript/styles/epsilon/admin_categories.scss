@@ -1,0 +1,262 @@
+// Admin categories pages (/admin/epsilon/categories): card-based layout on
+// epsilon tokens (the native --color-bg-* admin palette leaks mauve, so
+// surfaces, borders and fields are pinned to --eps-* directly). Sober,
+// server-rendered: hierarchy comes from type weight and spacing, not motion.
+
+.epsilon-admin-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 980px;
+}
+
+.epsilon-card {
+  padding: 24px 28px;
+  background: var(--eps-surface);
+  border: 1px solid var(--eps-border);
+  border-radius: var(--eps-radius-lg);
+
+  &__title {
+    margin-bottom: 4px;
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    color: var(--eps-text-primary);
+  }
+
+  &__subtitle {
+    margin-top: 24px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--eps-text-primary);
+  }
+
+  &__hint {
+    margin-bottom: 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--eps-text-secondary);
+  }
+
+  &__title + .simple_form,
+  &__title + .table-wrapper,
+  &__title + ul {
+    margin-top: 16px;
+  }
+
+  .muted-hint {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--eps-text-secondary);
+  }
+
+  // Breathing room between a form and whatever follows it (hashtag batch
+  // table, accounts table, pagination…).
+  form + form,
+  .simple_form + .table-wrapper,
+  .simple_form + .batch-table,
+  .simple_form + .epsilon-card__subtitle {
+    margin-top: 24px;
+  }
+
+  // ---- Form fields -------------------------------------------------------
+
+  .simple_form {
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--eps-text-secondary);
+    }
+
+    input[type='text'],
+    input[type='email'],
+    input[type='search'],
+    input[type='number'],
+    textarea {
+      padding: 10px 14px;
+      font-size: 15px;
+      line-height: 22px;
+      color: var(--eps-text-primary);
+      background: var(--eps-surface-solid);
+      border: 1px solid var(--eps-border);
+      border-radius: var(--eps-radius-sm);
+      outline: none;
+      transition:
+        border-color 0.15s ease-out,
+        box-shadow 0.15s ease-out;
+
+      &::placeholder {
+        color: var(--eps-text-secondary);
+        opacity: 0.7;
+      }
+
+      // Neutralize the native green "valid" border: quiet until focused.
+      &:required:valid {
+        border-color: var(--eps-border);
+      }
+
+      &:focus,
+      &:required:valid:focus {
+        border-color: var(--eps-brand-primary);
+        box-shadow: 0 0 0 3px
+          color-mix(in srgb, var(--eps-brand-primary) 18%, transparent);
+        outline: none;
+      }
+    }
+
+    input[type='file'] {
+      width: 100%;
+      padding: 8px;
+      font-size: 13px;
+      color: var(--eps-text-secondary);
+      background: var(--eps-surface-solid);
+      border: 1px dashed var(--eps-border-hover);
+      border-radius: var(--eps-radius-sm);
+
+      &::file-selector-button {
+        margin-inline-end: 12px;
+        padding: 6px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--eps-text-primary);
+        cursor: pointer;
+        background: var(--eps-surface-hover);
+        border: 1px solid var(--eps-border);
+        border-radius: var(--eps-radius-pill);
+      }
+    }
+
+    .fields-group {
+      margin-bottom: 14px;
+    }
+
+    .actions {
+      margin-top: 4px;
+      margin-bottom: 4px;
+    }
+  }
+
+  // ---- Tables ------------------------------------------------------------
+
+  .table-wrapper {
+    overflow: hidden;
+    background: var(--eps-surface-solid);
+    border: 1px solid var(--eps-border);
+    border-radius: var(--eps-radius-sm);
+  }
+
+  .table {
+    th,
+    td {
+      background: transparent;
+      border-bottom: 1px solid var(--eps-border);
+    }
+
+    > thead > tr > th {
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--eps-text-secondary);
+    }
+
+    > tbody > tr > td {
+      padding: 14px 16px;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    > tbody > tr:nth-child(odd) > td,
+    > tbody > tr:nth-child(odd) > th {
+      background: transparent;
+    }
+
+    @media (hover: hover) {
+      > tbody > tr:hover > td {
+        background: var(--eps-surface-hover);
+      }
+    }
+  }
+
+  // Batch table (hashtags): same shell, toolbar as a header strip.
+  .batch-table {
+    overflow: hidden;
+    border: 1px solid var(--eps-border);
+    border-radius: var(--eps-radius-sm);
+
+    .batch-table__toolbar {
+      gap: 8px;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--eps-surface-hover);
+      border: 0;
+      border-bottom: 1px solid var(--eps-border);
+      border-radius: 0;
+    }
+
+    .batch-table__body {
+      background: var(--eps-surface-solid);
+      border: 0;
+      border-radius: 0;
+    }
+
+    .table-wrapper {
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+    }
+
+    select {
+      padding: 8px 12px;
+      font-size: 13px;
+      color: var(--eps-text-primary);
+      background-color: var(--eps-surface-solid);
+      border: 1px solid var(--eps-border);
+      border-radius: var(--eps-radius-sm);
+
+      &:focus {
+        border-color: var(--eps-brand-primary);
+        outline: none;
+      }
+    }
+  }
+}
+
+.epsilon-account-row {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  text-decoration: none;
+
+  &__avatar {
+    width: 32px;
+    height: 32px;
+    object-fit: cover;
+    background: var(--eps-surface-hover);
+    border: 1px solid var(--eps-border);
+    border-radius: 50%;
+  }
+
+  &__acct {
+    font-weight: 500;
+    color: var(--eps-text-primary);
+  }
+
+  @media (hover: hover) {
+    &:hover .epsilon-account-row__acct {
+      color: var(--eps-brand-primary);
+    }
+  }
+}
+
+@media (prefers-contrast: more) {
+  .epsilon-card {
+    background: var(--eps-surface-solid);
+    border-color: var(--eps-border-hover);
+  }
+}

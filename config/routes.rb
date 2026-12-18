@@ -279,6 +279,13 @@ Rails.application.routes.draw do
         member do
           post :reassign_hashtags
           post :add_hashtags
+          post :assign_account
+          delete :remove_account
+          post :import_accounts_csv
+        end
+
+        collection do
+          post :import_assignments_csv
         end
       end
       # ==========================================

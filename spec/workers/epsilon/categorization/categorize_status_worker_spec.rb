@@ -54,16 +54,66 @@ RSpec.describe Epsilon::Categorization::CategorizeStatusWorker do
       end
     end
 
-    context 'when there are no hashtags but the author has an override' do
-      it 'categorizes the status by author' do
+    context 'when the author has assigned categories' do
+      it 'categorizes the status with every assigned category' do
         status = Fabricate(:status)
-        Fabricate(:epsilon_account_category_override, account: status.account, category_master: category)
+        other_category = Fabricate(:epsilon_category_master)
+        Fabricate(:epsilon_account_category_assignment, account: status.account, category_master: category)
+        Fabricate(:epsilon_account_category_assignment, account: status.account, category_master: other_category)
 
         worker.perform(status.id)
 
-        categorization = Epsilon::Categorization::LocalPostCategorization.find_by(status_id: status.id, category_master_id: category.id)
-        expect(categorization).to be_present
-        expect(categorization.source).to eq('AUTHOR')
+        categorizations = Epsilon::Categorization::LocalPostCategorization.where(status_id: status.id)
+        expect(categorizations.pluck(:category_master_id)).to contain_exactly(category.id, other_category.id)
+        expect(categorizations.pluck(:source).uniq).to eq(['AUTHOR'])
+        expect(categorizations.pluck(:confidence_score).uniq).to eq([100])
+        expect(categorizations.pluck(:is_validated).uniq).to eq([true])
+      end
+
+      it 'unions author categories with hashtag scoring and distributes to both audiences' do
+        other_category = Fabricate(:epsilon_category_master)
+        Fabricate(:epsilon_hashtag_mapping, category_master: category, hashtag: 'science')
+        science_subscriber = Fabricate(:account)
+        author_subscriber = Fabricate(:account)
+        Fabricate(:epsilon_category_subscription, account: science_subscriber, category_master: category)
+        Fabricate(:epsilon_category_subscription, account: author_subscriber, category_master: other_category)
+
+        status = tagged_status('science')
+        Fabricate(:epsilon_account_category_assignment, account: status.account, category_master: other_category)
+
+        allow(FeedInsertWorker).to receive(:push_bulk)
+
+        worker.perform(status.id)
+
+        expect(Epsilon::Categorization::LocalPostCategorization.where(status_id: status.id).pluck(:category_master_id))
+          .to contain_exactly(category.id, other_category.id)
+        expect(FeedInsertWorker).to have_received(:push_bulk).with(contain_exactly(science_subscriber.id, author_subscriber.id))
+      end
+
+      it 'keeps the AUTHOR source when hashtag scoring lands on an assigned category' do
+        Fabricate(:epsilon_hashtag_mapping, category_master: category, hashtag: 'science')
+        status = tagged_status('science')
+        Fabricate(:epsilon_account_category_assignment, account: status.account, category_master: category)
+
+        expect { worker.perform(status.id) }.to_not raise_error
+
+        categorizations = Epsilon::Categorization::LocalPostCategorization.where(status_id: status.id)
+        expect(categorizations.count).to eq(1)
+        expect(categorizations.first.source).to eq('AUTHOR')
+        expect(categorizations.first.confidence_score).to eq(100)
+      end
+
+      it 'applies every assigned category even beyond the hashtag cap' do
+        extra_categories = Array.new(described_class::MAX_CATEGORIES + 1) { Fabricate(:epsilon_category_master) }
+        status = Fabricate(:status)
+        extra_categories.each do |extra|
+          Fabricate(:epsilon_account_category_assignment, account: status.account, category_master: extra)
+        end
+
+        worker.perform(status.id)
+
+        expect(Epsilon::Categorization::LocalPostCategorization.where(status_id: status.id).count)
+          .to eq(described_class::MAX_CATEGORIES + 1)
       end
     end
 

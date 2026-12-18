@@ -783,6 +783,15 @@ en:
         title: Badges
         updated: Badge %{name} updated.
       categorization:
+        account: Account
+        account_already_assigned: "@%{acct} is already in this category."
+        account_assigned: "@%{acct} added to this category."
+        account_not_found: No account named %{acct} is known to this server.
+        account_removed: Account removed from this category.
+        accounts_hint: New posts by these accounts are automatically filed in this category.
+        accounts_title: Accounts
+        add_account_button: Add account
+        add_account_placeholder: "@username or username@domain"
         add_category: Add a category
         add_hashtags_button: Add hashtags
         add_hashtags_hint: One or more hashtags, separated by spaces, commas or new lines. Unknown hashtags are fine — they get linked automatically once a post uses them.
@@ -790,6 +799,7 @@ en:
         add_hashtags_title: Add hashtags
         add_to_category: Add to a category
         all_categories: All Epsilon categories
+        assigned_since: Added on
         categories: Categories
         category_created: Category %{name} added.
         category_deleted: Category %{name} deleted.
@@ -798,6 +808,19 @@ en:
         column_title: Categories
         copy_button: Copy
         create_button: Add
+        csv_category_button: Import CSV
+        csv_category_hint: One account per line (local username, or username@domain). Unknown federated accounts are fetched in the background, run the import again afterwards.
+        csv_category_title: Batch import
+        csv_global_button: Import CSV
+        csv_global_hint: One account and category per line, like username,category. The category matches a slug or an English/French name, case does not matter. A header row is skipped. Unknown federated accounts are fetched in the background.
+        csv_global_title: Global account import
+        csv_missing_file: Please choose a CSV file.
+        csv_not_found_list: 'Not found: %{list}.'
+        csv_resolving:
+          one: "%{count} unknown federated account is being fetched in the background: run the same import again in a few minutes to assign it."
+          other: "%{count} unknown federated accounts are being fetched in the background: run the same import again in a few minutes to assign them."
+        csv_summary: 'Import done: %{assigned} added, %{skipped} already assigned, %{account_not_found} accounts not found, %{category_not_found} rows with an unknown category.'
+        csv_too_large: The CSV file is too large (1 MB maximum).
         dashboard_title: Epsilon Categories
         delete_button: Delete
         delete_confirm: Delete %{name}? Its hashtag mappings and user subscriptions will be removed.
@@ -817,12 +840,16 @@ en:
         migrate_confirm: Move the selected hashtags to the chosen category?
         migrate_target_missing: Target category not found.
         migrate_target_prompt: Move to a category…
+        no_accounts: No accounts assigned to this category yet.
         no_categories: This tag is not linked to any Epsilon category.
         no_hashtags: No hashtags mapped to this category yet.
         no_results: No category is mapped to this hashtag.
+        remove_account_button: Remove
+        remove_account_confirm: Remove @%{acct} from this category? Their future posts will no longer be filed here automatically.
         remove_button: Remove
         remove_confirm: Remove the selected hashtags from this category?
         rename_button: Rename
+        rename_title: Names
         search_button: Search
         search_hashtag: Hashtag
         search_placeholder: e.g. ruby

@@ -9,6 +9,9 @@ class Epsilon::Categorization::CategorizeStatusWorker
   HASHTAG_WEIGHT = 10
   WORD_WEIGHT = 2
   MIN_SCORE = 4
+  # Caps hashtag-scored categories only. Author-assigned categories are an
+  # explicit editorial decision and are always all applied, so a status can
+  # carry more than MAX_CATEGORIES in total.
   MAX_CATEGORIES = 3
   CONFIDENCE_THRESHOLD = 50
 
@@ -32,7 +35,12 @@ class Epsilon::Categorization::CategorizeStatusWorker
 
     @validated_category_ids = []
 
-    run_categorization_cascade(status)
+    # Author-assigned categories first (strongest source), hashtag scoring on
+    # top: when scoring lands on a category already filed as AUTHOR, the
+    # find_or_create_by! in save_categorization returns the existing row and
+    # the AUTHOR source wins.
+    categorize_by_author(status)
+    categorize_by_hashtag_and_content(status)
 
     # ==========================================
     # EPSILON : CATEGORIZATION SYSTEM
@@ -41,19 +49,6 @@ class Epsilon::Categorization::CategorizeStatusWorker
   end
 
   private
-
-  def run_categorization_cascade(status)
-    # --- CASCADE NIVEAU 1 : LES HASHTAGS ET MOTS CLES ---
-    if categorize_by_hashtag_and_content(status)
-      Rails.logger.info("[Categorization] Status #{status.id} catégorisé par HASHTAG")
-    # --- CASCADE NIVEAU 2 : LA WHITELIST AUTEUR ---
-    elsif categorize_by_author(status)
-      Rails.logger.info("[Categorization] Status #{status.id} catégorisé par AUTHOR")
-    # --- CASCADE NIVEAU 3 : FALLBACK ---
-    else
-      Rails.logger.info("[Categorization] Status #{status.id} non classé (en attente Crowdsourcing)")
-    end
-  end
 
   def categorize_by_hashtag_and_content(status)
     tag_names = status.tags.pluck(:name).map(&:downcase)
@@ -129,21 +124,22 @@ class Epsilon::Categorization::CategorizeStatusWorker
   end
 
   def categorize_by_author(status)
-    override = Epsilon::Categorization::AccountCategoryOverride.find_by(account_id: status.account_id)
-    return false unless override
+    category_ids = Epsilon::Categorization::AccountCategoryAssignment
+      .where(account_id: status.account_id)
+      .pluck(:category_master_id)
 
-    categorization = Epsilon::Categorization::LocalPostCategorization.find_or_create_by!(
-      status: status,
-      category_master: override.category_master
-    ) do |record|
-      record.source = 'AUTHOR'
-      record.confidence_score = 100
-      record.is_validated = true
+    category_ids.each do |category_id|
+      categorization = Epsilon::Categorization::LocalPostCategorization.find_or_create_by!(
+        status_id: status.id,
+        category_master_id: category_id
+      ) do |record|
+        record.source = 'AUTHOR'
+        record.confidence_score = 100
+        record.is_validated = true
+      end
+
+      @validated_category_ids << category_id if categorization.previously_new_record?
     end
-
-    @validated_category_ids << categorization.category_master_id if categorization.previously_new_record? && categorization.is_validated?
-
-    true
   end
 
   # ==========================================

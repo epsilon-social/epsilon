@@ -5,6 +5,15 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Catégories par compte (auto-catégorisation AUTHOR)** : un compte peut porter plusieurs catégories ; chacun de ses nouveaux posts est catégorisé source `AUTHOR` (confiance 100) en plus du scoring hashtag, qui n'est plus un fallback mais une union (cap 3 inchangé côté hashtags, distribution 3/h inchangée). Nouvelle table `epsilon_account_category_assignments` (remplace `account_category_overrides`, copie puis drop en post-migration, zero-downtime). Backfill optionnel sans injection de feed : `rake epsilon:categorization:backfill_author_categories[jours]`. `categorize_status_worker.rb`, `account_category_assignment.rb`.
+- **Admin catégories : gestion des comptes et imports CSV** : sur `/admin/epsilon/categories/:id`, section Comptes (ajout par handle avec récupération webfinger des fédérés inconnus, retrait, import CSV un compte par ligne) ; sur l'index, import global `compte,categorie` (catégorie par slug ou nom FR/EN, en-tête facultative, fédérés inconnus récupérés en arrière-plan, introuvables listés dans le résumé). CSV plafonnés à 1 Mo et nettoyés UTF-8. `admin/epsilon/categories_controller.rb`.
+
+### Changed
+
+- **Refonte des pages admin catégories** : mise en page en cartes sur tokens `--eps-*` (la palette admin native fuyait du mauve), champs et tableaux stylisés, focus anneau marque, contraste élevé géré. `styles/epsilon/admin_categories.scss`.
+
 ## [0.10.4] - 2026-12-14
 
 ### Added
